@@ -13,7 +13,7 @@ import {
   invoiceFromRows, round2, rowsFromSpreadsheet, validateCheque, validateInvoice,
 } from './extract.ts'
 import {
-  CHEQUE_INSTRUCTIONS, CHEQUE_SCHEMA, fallbackModel, geminiExtract, INVOICE_INSTRUCTIONS, INVOICE_SCHEMA,
+  CHEQUE_INSTRUCTIONS, CHEQUE_SCHEMA, chequeGapInstructions, fallbackModel, geminiExtract, INVOICE_INSTRUCTIONS, INVOICE_SCHEMA,
 } from './gemini.ts'
 import {
   convertToPdf, downloadStorage, extOf, IMAGE_EXT, isPdf, mimeFor, sha256Hex, SPREADSHEET_EXT, uploadStorage,
@@ -188,19 +188,12 @@ async function processCheque(admin: SupabaseClient, job: Job, actor: Actor): Pro
   const mime = isPdf(bytes) ? 'application/pdf' : mimeFor(filename, job.mime_type ?? 'image/jpeg')
   const file = { bytes, mimeType: mime }
 
-  // First read with the fast model; if the numbers don't add up, re-read with the stronger model.
-  let fields = chequeFromAi(await geminiExtract<Record<string, unknown>>(CHEQUE_INSTRUCTIONS, file, CHEQUE_SCHEMA))
+  // Fast read first; if rows are missing / numbers don't add up, re-read with the stronger model,
+  // merge the reads and ask once more specifically for the missing rows.
+  const read = await readChequeWithAi(file)
+  let fields = read.fields
   let checks: Check[] = validateCheque(fields)
-  let model = 'primary'
-  if (!allOk(checks)) {
-    try {
-      const second = chequeFromAi(await geminiExtract<Record<string, unknown>>(CHEQUE_INSTRUCTIONS, file, CHEQUE_SCHEMA, fallbackModel()))
-      const secondChecks = validateCheque(second)
-      if (failures(secondChecks) < failures(checks)) { fields = second; checks = secondChecks; model = 'fallback' }
-    } catch (err) {
-      console.warn('fallback cheque read failed:', err)
-    }
-  }
+  const model = read.model
   // Misread / shifted invoice NUMBERS: there is no approval step, so each line is matched to
   // the invoice it pays by AMOUNT (see matchLinesToInvoices). Lines that can't be matched are
   // reported and never mark anything Paid.
@@ -208,8 +201,12 @@ async function processCheque(admin: SupabaseClient, job: Job, actor: Actor): Pro
   const matchedLines = await matchLinesToInvoices(admin, fields)
   fields = matchedLines.fields
   const unmatchedLines = matchedLines.unmatched
-  if (matchedLines.corrections.length || unmatchedLines.length) {
-    corrections = [...matchedLines.corrections]
+  // A row the AI never printed back: if the cheque total is short by exactly one (or two) open
+  // invoices' amounts near these invoice numbers, add them (flagged as a correction).
+  const filled = await fillGapFromPortal(admin, fields)
+  fields = filled.fields
+  if (matchedLines.corrections.length || unmatchedLines.length || filled.corrections.length) {
+    corrections = [...matchedLines.corrections, ...filled.corrections]
     checks = [
       ...validateCheque(fields),
       ...(corrections.length ? [{ name: 'Misread invoice lines corrected', ok: true, detail: corrections.join(', ') }] : []),
@@ -394,6 +391,109 @@ async function matchLinesToInvoices(
 // ── AI reading with a second opinion ─────────────────────────
 
 const failures = (checks: Check[]) => checks.filter((c) => !c.ok).length
+
+type ChequeRead = { fields: ChequeFields; rows: number | null; model: string }
+
+/** Union of two reads of the same cheque: header from `a` (gaps filled from `b`), rows from both, keyed by invoice number. */
+function mergeCheques(a: ChequeFields, b: ChequeFields): ChequeFields {
+  const seen = new Set(a.lines.map((l) => l.invoice_number))
+  return {
+    ...a,
+    check_number: a.check_number ?? b.check_number,
+    micr_check_number: a.micr_check_number ?? b.micr_check_number,
+    check_date: a.check_date ?? b.check_date,
+    batch_number: a.batch_number ?? b.batch_number,
+    amount: a.amount ?? b.amount,
+    lines: [...a.lines, ...b.lines.filter((l) => !seen.has(l.invoice_number))],
+  }
+}
+
+/** Lower = better: failed checks, plus 1 when fewer rows were returned than the table prints. */
+function chequeBadness(r: ChequeRead): number {
+  return failures(validateCheque(r.fields)) + (r.rows && r.fields.lines.length < r.rows ? 1 : 0)
+}
+
+/**
+ * Reads a cheque so that no remittance row is dropped. A read is "complete" when its checks pass
+ * AND it returned as many rows as the table prints. Otherwise: re-read with the stronger model,
+ * try the union of both reads, then ask once for the specific missing rows. The best read wins.
+ */
+async function readChequeWithAi(file: { bytes: Uint8Array; mimeType: string }): Promise<ChequeRead> {
+  const ask = async (instructions: string, model?: string): Promise<{ fields: ChequeFields; rows: number | null }> => {
+    const raw = await geminiExtract<Record<string, unknown>>(instructions, file, CHEQUE_SCHEMA, model)
+    const rows = Number(raw.row_count)
+    return { fields: chequeFromAi(raw), rows: Number.isFinite(rows) && rows > 0 ? rows : null }
+  }
+  const pickBest = (reads: ChequeRead[]) =>
+    [...reads].sort((x, y) => chequeBadness(x) - chequeBadness(y) || y.fields.lines.length - x.fields.lines.length)[0]
+
+  const first = { ...(await ask(CHEQUE_INSTRUCTIONS)), model: 'primary' }
+  let best: ChequeRead = first
+  if (chequeBadness(best) === 0) return best
+
+  try {
+    const second = { ...(await ask(CHEQUE_INSTRUCTIONS, fallbackModel())), model: 'fallback' }
+    const rows = Math.max(first.rows ?? 0, second.rows ?? 0) || null
+    const merged = { fields: mergeCheques(first.fields, second.fields), rows, model: 'merged' }
+    best = pickBest([first, second, merged].map((r) => ({ ...r, rows: r.model === 'merged' ? rows : r.rows })))
+  } catch (err) {
+    console.warn('fallback cheque read failed:', err)
+  }
+
+  const f = best.fields
+  const total = round2(f.lines.reduce((s, l) => s + (l.amount_paid ?? 0), 0))
+  if (chequeBadness(best) > 0 && f.amount !== null && total < f.amount - 0.009) {
+    try {
+      const gap = await ask(chequeGapInstructions(f.lines, total, f.amount), fallbackModel())
+      const merged = { fields: mergeCheques(f, gap.fields), rows: Math.max(best.rows ?? 0, gap.rows ?? 0) || null, model: 'gap' }
+      best = pickBest([best, { ...gap, model: 'gap' }, merged])
+    } catch (err) {
+      console.warn('gap cheque read failed:', err)
+    }
+  }
+  return best
+}
+
+/**
+ * Last resort for a row the AI never returned. Ryder pays each invoice in full, so if the cheque total
+ * is short by exactly the amount of ONE open invoice (or the sum of TWO) numbered close to the invoices
+ * already read, those are the missing rows. Only applied when exactly one combination fits.
+ */
+async function fillGapFromPortal(
+  admin: SupabaseClient, f: ChequeFields,
+): Promise<{ fields: ChequeFields; corrections: string[] }> {
+  const none = { fields: f, corrections: [] as string[] }
+  if (f.amount === null || !f.lines.length) return none
+  const gap = round2(f.amount - f.lines.reduce((s, l) => s + (l.amount_paid ?? 0), 0))
+  if (gap <= 0.009) return none
+  const have = new Set(f.lines.map((l) => l.invoice_number).filter(Boolean))
+  const nums = [...have].map(Number).filter(Number.isFinite)
+  if (!nums.length) return none
+  const lo = Math.min(...nums) - 1000, hi = Math.max(...nums) + 1000
+
+  const { data } = await admin.from('invoices').select('invoice_number, invoice_amount')
+    .not('status', 'in', '(Paid,Void,Cancelled)').lte('invoice_amount', gap + 0.01).limit(2000)
+  const pool = (data ?? [])
+    .map((i) => ({ n: i.invoice_number as string, a: Number(i.invoice_amount) }))
+    .filter((i) => !have.has(i.n) && Number(i.n) >= lo && Number(i.n) <= hi)
+
+  const solutions: { n: string; a: number }[][] = []
+  for (let i = 0; i < pool.length; i++) {
+    if (Math.abs(pool[i].a - gap) <= 0.009) solutions.push([pool[i]])
+    for (let j = i + 1; j < pool.length; j++) {
+      if (Math.abs(pool[i].a + pool[j].a - gap) <= 0.009) solutions.push([pool[i], pool[j]])
+    }
+  }
+  if (solutions.length !== 1) return none   // none or ambiguous → leave it for the admin
+  const add = solutions[0]
+  return {
+    fields: {
+      ...f,
+      lines: [...f.lines, ...add.map((i) => ({ invoice_number: i.n, invoice_amount: i.a, amount_paid: i.a, deduction: null }))],
+    },
+    corrections: add.map((i) => `${i.n} ($${i.a.toFixed(2)}) added — row missing from the read; matches the cheque total`),
+  }
+}
 
 /** Reads an invoice with the fast model; if any check fails, re-reads with the stronger model and keeps the better read. */
 async function readInvoiceWithAi(

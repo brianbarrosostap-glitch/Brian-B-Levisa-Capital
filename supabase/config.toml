@@ -69,6 +69,9 @@ verify_jwt = true
 [functions.toggle-audit-todo]
 verify_jwt = true
 
+[functions.fix-cheque-lines]
+verify_jwt = true
+
 [functions.agree-advance]
 verify_jwt = true
 

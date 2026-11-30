@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react'
 import { Check, Landmark, Banknote, ChevronDown, ChevronUp, MailWarning, Upload } from 'lucide-react'
 import { C, R, shadow, FONT_MONO } from '../../tokens'
-import { useIsMobile, PartyTag } from '../../components/ui'
+import { useIsMobile, PartyTag, Modal, ModalBody, ModalFooter, Btn } from '../../components/ui'
 import { supabase, callFunction } from '../../lib/supabase'
 import InvoiceDetailModal from './InvoiceDetailModal'
 import { usePersistentState } from '../../hooks/usePersistentState'
@@ -88,8 +88,86 @@ const AdvLink = ({ n, onOpenMaster, style, children }) => onOpenMaster ? (
   </button>
 ) : <span style={style}>{children ?? fmtAdv(n)}</span>
 
+// Edge-function errors arrive as a generic FunctionsHttpError — pull the real message out of the response.
+const fnErrorMessage = async (e) => {
+  try { const b = await e.context.json(); if (b?.error) return b.error } catch { /* fall through */ }
+  return e?.message || 'Something went wrong'
+}
+
+/* ── Fix a cheque the AI read wrongly: add a missing / misread invoice, or remove a wrong one ── */
+function FixChequeModal({ todo, onClose, onChanged }) {
+  const lines     = chequeInvoices(todo)
+  const diff      = todo.cheque_amount != null && todo.cheque_invoice_total != null
+    ? Math.round((Number(todo.cheque_amount) - Number(todo.cheque_invoice_total)) * 100) / 100 : null
+  const [num, setNum]     = useState('')
+  const [amt, setAmt]     = useState(diff && diff > 0 ? diff.toFixed(2) : '')
+  const [busy, setBusy]   = useState('')
+  const [msg, setMsg]     = useState({ ok: '', err: '' })
+  const inputStyle = {
+    height: 36, padding: '0 10px', borderRadius: 8, border: `1px solid ${C.borderMd}`, fontSize: 14,
+    fontFamily: FONT_MONO, color: C.text, boxSizing: 'border-box', width: '100%', background: '#fff',
+  }
+
+  const run = async (action, invoice_number, amount) => {
+    setBusy(action + invoice_number); setMsg({ ok: '', err: '' })
+    try {
+      const r = await callFunction('fix-cheque-lines', { cheque_id: todo.cheque_id, action, invoice_number, amount })
+      setMsg({
+        ok: r.matches ? '✓ Invoices now match the cheque amount.' : `Saved. Invoices total ${fmt(r.invoices_total)} vs cheque ${fmt(r.cheque_amount)}.`,
+        err: r.warning || '',
+      })
+      if (action === 'add') { setNum(''); setAmt('') }
+      await onChanged()
+      if (r.matches && !r.warning) onClose()
+    } catch (e) {
+      setMsg({ ok: '', err: await fnErrorMessage(e) })
+    } finally { setBusy('') }
+  }
+
+  return (
+    <Modal onClose={onClose} width={520} title={`Fix cheque #${todo.check_number || ''}`}
+      subtitle={`Cheque ${fmt(todo.cheque_amount)} · invoices ${fmt(todo.cheque_invoice_total)}${diff ? ` · ${diff > 0 ? 'missing' : 'extra'} ${fmt(Math.abs(diff))}` : ''}`}>
+      <ModalBody>
+        <div style={{ fontSize: 13, fontWeight: 700, color: C.textSm, marginBottom: 6 }}>Invoices on this cheque</div>
+        <div style={{ border: `1px solid ${C.border}`, borderRadius: 8, marginBottom: 16, maxHeight: 190, overflowY: 'auto' }}>
+          {lines.length === 0 && <div style={{ padding: 12, fontSize: 13, color: C.textMut }}>No invoices linked yet.</div>}
+          {lines.map(({ n, amt: a }) => (
+            <div key={n} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '7px 10px', borderBottom: `1px solid ${C.borderLt}`, fontSize: 13.5 }}>
+              <span style={{ fontFamily: FONT_MONO, fontWeight: 600, flex: 1 }}>{n}</span>
+              <span style={{ color: C.textSm, fontVariantNumeric: 'tabular-nums' }}>{a}</span>
+              <button type="button" disabled={!!busy} onClick={() => run('remove', n)} title="Remove — this invoice is NOT on the cheque"
+                style={{ border: `1px solid ${C.border}`, background: '#fff', color: C.red, borderRadius: 6, fontSize: 12, fontWeight: 600, padding: '2px 8px', cursor: 'pointer', fontFamily: 'inherit' }}>
+                {busy === 'remove' + n ? '…' : 'Remove'}
+              </button>
+            </div>
+          ))}
+        </div>
+
+        <div style={{ fontSize: 13, fontWeight: 700, color: C.textSm, marginBottom: 6 }}>Add the missing / misread invoice</div>
+        <div style={{ display: 'grid', gridTemplateColumns: '1.4fr 1fr', gap: 10 }}>
+          <label style={{ fontSize: 12.5, color: C.textSm }}>Invoice #
+            <input value={num} onChange={e => setNum(e.target.value)} placeholder="e.g. 22156850" style={{ ...inputStyle, marginTop: 4 }} />
+          </label>
+          <label style={{ fontSize: 12.5, color: C.textSm }}>Amount paid on the cheque
+            <input value={amt} onChange={e => setAmt(e.target.value)} placeholder="blank = invoice amount" style={{ ...inputStyle, marginTop: 4 }} />
+          </label>
+        </div>
+        <div style={{ fontSize: 12, color: C.textMut, marginTop: 8, lineHeight: 1.45 }}>
+          Read the invoice number and amount off the cheque stub. The invoice is linked to this cheque and marked Paid. The invoice must already exist in the portal.
+        </div>
+        {msg.ok && <div style={{ marginTop: 10, fontSize: 13.5, color: C.primary, fontWeight: 600 }}>{msg.ok}</div>}
+        {msg.err && <div style={{ marginTop: 10, fontSize: 13.5, color: C.red, background: C.redLt, border: '1px solid #fecaca', borderRadius: 8, padding: '8px 12px' }}>{msg.err}</div>}
+      </ModalBody>
+      <ModalFooter>
+        <Btn variant="secondary" onClick={onClose} disabled={!!busy}>Close</Btn>
+        <Btn onClick={() => run('add', num.trim(), amt.trim())} disabled={!!busy || !num.trim()}>{busy.startsWith('add') ? 'Saving…' : 'Add invoice'}</Btn>
+      </ModalFooter>
+    </Modal>
+  )
+}
+
 /* ── One checkable row ── */
-function TodoRow({ todo, selected, busy, onSelect, onOpenInvoice, onOpenMaster }) {
+function TodoRow({ todo, selected, busy, onSelect, onOpenInvoice, onOpenMaster, onFix }) {
   const [open, setOpen] = useState(false)
   const isCheque  = todo.kind === 'cheque'
   const isUnconf  = todo.kind === 'unconfirmed'
@@ -178,8 +256,16 @@ function TodoRow({ todo, selected, busy, onSelect, onOpenInvoice, onOpenMaster }
               <span style={metaText}>Received {fmtDate(todo.cheque_received_at)}</span>
               <Dot />
               {invoices.length === 0 ? (
-                <span style={{ ...metaText, color: C.amber, fontWeight: 600 }}>No invoice matched</span>
-              ) : invoices.length === 1 ? (
+                <>
+                  <span style={{ ...metaText, color: C.amber, fontWeight: 600 }}>No invoice matched</span>
+                  {onFix && todo.cheque_id && (
+                    <button type="button" onClick={() => onFix(todo)} className="lc-link lc-focus"
+                      style={{ padding: 0, border: 'none', background: 'none', cursor: 'pointer', fontFamily: 'inherit', fontSize: 12.5, fontWeight: 700, color: C.primary, textDecoration: 'underline' }}>
+                      Add invoices
+                    </button>
+                  )}
+                </>
+              ) : invoices.length === 1 && !mismatch ? (
                 <span style={metaText}>Inv <InvLink n={invoices[0].n} onOpen={onOpenInvoice} /></span>
               ) : (
                 <button type="button" onClick={() => setOpen(o => !o)} style={{
@@ -216,7 +302,7 @@ function TodoRow({ todo, selected, busy, onSelect, onOpenInvoice, onOpenMaster }
         </div>
 
         {/* Expanded invoice list (multi-invoice cheques) */}
-        {open && invoices.length > 1 && (
+        {open && invoices.length >= 1 && (
           <div style={{ marginTop: 8, border: `1px solid ${C.border}`, borderRadius: 8, background: '#f8fafb', overflow: 'hidden' }}>
             <div style={{
               display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))',
@@ -238,6 +324,20 @@ function TodoRow({ todo, selected, busy, onSelect, onOpenInvoice, onOpenMaster }
                 <span style={{ fontVariantNumeric: 'tabular-nums' }}>{fmt(todo.cheque_invoice_total)}</span>
               </div>
             )}
+            {isCheque && onFix && todo.cheque_id && (
+              <div style={{ padding: '7px 10px', borderTop: `1px solid ${C.border}`, display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', background: '#fff' }}>
+                {mismatch && (
+                  <span style={{ fontSize: 12.5, color: C.red, fontWeight: 600 }}>
+                    {Number(todo.cheque_amount) > Number(todo.cheque_invoice_total) ? 'Missing' : 'Extra'} {fmt(Math.abs(Number(todo.cheque_amount) - Number(todo.cheque_invoice_total)))}
+                  </span>
+                )}
+                <button type="button" onClick={() => onFix(todo)} className="lc-focus" style={{
+                  marginLeft: 'auto', height: 26, padding: '0 10px', borderRadius: 7, cursor: 'pointer', fontFamily: 'inherit',
+                  fontSize: 12.5, fontWeight: 700, border: `1px solid ${mismatch ? C.red : C.primary}`,
+                  background: mismatch ? C.red : '#fff', color: mismatch ? '#fff' : C.primary,
+                }}>Fix invoices</button>
+              </div>
+            )}
           </div>
         )}
 
@@ -252,7 +352,7 @@ function TodoRow({ todo, selected, busy, onSelect, onOpenInvoice, onOpenMaster }
 }
 
 /* ── One column (cheques / advances / unconfirmed) ── */
-function TodoColumn({ icon: Icon, title, party, hint, items, selected, busy, onSelect, onSelectAll, onOpenInvoice, onOpenMaster, emptyText, action }) {
+function TodoColumn({ icon: Icon, title, party, hint, items, selected, busy, onSelect, onSelectAll, onOpenInvoice, onOpenMaster, onFix, emptyText, action }) {
   const allOn  = items.length > 0 && items.every(t => selected.has(t.id))
   const someOn = !allOn && items.some(t => selected.has(t.id))
   return (
@@ -289,7 +389,7 @@ function TodoColumn({ icon: Icon, title, party, hint, items, selected, busy, onS
       <div style={{ maxHeight: 330, overflowY: 'auto', flex: 1 }}>
         {items.length === 0
           ? <div style={{ padding: '28px 18px', textAlign: 'center', fontSize: 14, color: C.textMut }}>{emptyText}</div>
-          : items.map(t => <TodoRow key={t.id} todo={t} selected={selected.has(t.id)} busy={busy} onSelect={onSelect} onOpenInvoice={onOpenInvoice} onOpenMaster={onOpenMaster} />)}
+          : items.map(t => <TodoRow key={t.id} todo={t} selected={selected.has(t.id)} busy={busy} onSelect={onSelect} onOpenInvoice={onOpenInvoice} onOpenMaster={onOpenMaster} onFix={onFix} />)}
       </div>
     </div>
   )
@@ -308,6 +408,7 @@ export default function AuditTodos({ onOpenMaster }) {
   // saved together and move out of the to-do list.
   const [selected, setSelected]     = useState(() => new Set())
   const [openInv, setOpenInv]       = useState(null)   // { id } for InvoiceDetailModal
+  const [fixId, setFixId]           = useState(null)   // to-do id of the cheque being corrected (FixChequeModal)
   const [submitting, setSubmitting] = useState(false)
   const [uploadOpen, setUploadOpen] = useState(false)   // "Upload cheques" from the cheque column
   const submittingRef = useRef(false)   // read by the focus listener (state would be a stale closure)
@@ -454,7 +555,7 @@ export default function AuditTodos({ onOpenMaster }) {
     if (id) setOpenInv({ id })
   }
 
-  const colProps = { selected, busy: submitting, onSelect: toggleSelect, onSelectAll: selectAll, onOpenInvoice: openInvoice, onOpenMaster }
+  const colProps = { selected, busy: submitting, onSelect: toggleSelect, onSelectAll: selectAll, onOpenInvoice: openInvoice, onOpenMaster, onFix: (t) => setFixId(t.id) }
 
   return (
     <div style={{
@@ -542,6 +643,10 @@ export default function AuditTodos({ onOpenMaster }) {
       {uploadOpen && (
         <UploadDocumentModal kind="cheque" role="admin" onClose={() => setUploadOpen(false)} onDone={() => load()} />
       )}
+      {fixId && (() => {
+        const t = items.find(x => x.id === fixId)
+        return t ? <FixChequeModal todo={t} onClose={() => setFixId(null)} onChanged={load} /> : null
+      })()}
       {openInv && <InvoiceDetailModal invoice={openInv} onClose={() => setOpenInv(null)} onRefresh={load} />}
     </div>
   )

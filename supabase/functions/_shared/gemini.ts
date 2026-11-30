@@ -88,7 +88,10 @@ Do NOT use "Total Estimate for Parts & Labor" as a total. If a field is absent, 
 
 export const CHEQUE_SCHEMA = {
   type: 'OBJECT',
+  // row_count is answered BEFORE the rows, so the model counts the table first and then lists every row.
+  propertyOrdering: ['payer', 'check_number', 'micr_check_number', 'check_date', 'batch_number', 'amount', 'row_count', 'lines'],
   properties: {
+    row_count:    { type: 'INTEGER', nullable: true, description: 'How many invoice rows the remittance table prints (count the rows first, top to bottom). `lines` must contain exactly this many items.' },
     payer:        { type: 'STRING', nullable: true, description: 'Who issued the cheque, e.g. Ryder System, Inc.' },
     check_number: { type: 'STRING', nullable: true, description: '"Check Number" exactly as printed, keep leading zeros' },
     micr_check_number: { type: 'STRING', nullable: true, description: 'The cheque number in the MICR line at the very bottom (first group of digits), keep leading zeros' },
@@ -116,4 +119,17 @@ export const CHEQUE_SCHEMA = {
 
 export const CHEQUE_INSTRUCTIONS = `This is a photo of a Ryder remittance advice with the attached cheque (it may be skewed or partly shadowed).
 Read the cheque number, date, batch number, the cheque amount, and every row of the remittance table.
-Numbers as plain numbers. Keep leading zeros in the cheque number. If something is unreadable, return null for it.`
+Numbers as plain numbers. Keep leading zeros in the cheque number. If something is unreadable, return null for it.
+
+IMPORTANT — do not skip rows:
+- First count the printed rows of the remittance table (row_count), then return exactly that many items in "lines", in the order printed, top to bottom.
+- Rows are often tightly spaced and look alike (e.g. 22156850 sits right between 22156842 and 22156851). One output line per printed row; never merge, drop or deduplicate rows.
+- The AMOUNT PAID values of all rows add up to the cheque amount. After reading, add them up; if the total is lower than the cheque amount, you missed a row — look again.`
+
+/** Second-chance prompt: the first read(s) did not add up to the cheque amount, so rows are missing. */
+export const chequeGapInstructions = (found: { invoice_number: string; amount_paid: number | null }[], total: number, amount: number) =>
+  `${CHEQUE_INSTRUCTIONS}
+
+A previous read found only these rows: ${found.map((l) => `${l.invoice_number} (${l.amount_paid ?? '?'})`).join(', ')}.
+They add up to ${total.toFixed(2)} but the cheque amount is ${amount.toFixed(2)}, so about ${(amount - total).toFixed(2)} is missing — at least one row of the remittance table was skipped.
+Look at the table again, row by row, and return ALL rows (including the ones listed above) in "lines".`
