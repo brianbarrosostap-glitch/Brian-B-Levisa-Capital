@@ -72,6 +72,9 @@ verify_jwt = true
 [functions.fix-cheque-lines]
 verify_jwt = true
 
+[functions.send-to-ryder]
+verify_jwt = true
+
 [functions.agree-advance]
 verify_jwt = true
 

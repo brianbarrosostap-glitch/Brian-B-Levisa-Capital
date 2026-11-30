@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react'
-import { Check, Landmark, Banknote, ChevronDown, ChevronUp, MailWarning, Upload } from 'lucide-react'
+import { Check, Landmark, Banknote, ChevronDown, ChevronUp, MailWarning, Upload, Send } from 'lucide-react'
 import { C, R, shadow, FONT_MONO } from '../../tokens'
 import { useIsMobile, PartyTag, Modal, ModalBody, ModalFooter, Btn } from '../../components/ui'
 import { supabase, callFunction } from '../../lib/supabase'
@@ -524,6 +524,29 @@ export default function AuditTodos({ onOpenMaster }) {
     setSubmitting(false); submittingRef.current = false
   }
 
+  // Manually email the selected "Ryder — no confirmation" invoices to Ryder AP.
+  // ONE invoice = ONE email (the function queues a separate email per invoice).
+  const ryderSel = selectedItems.filter(t => t.kind === 'unconfirmed')
+  const sendToRyder = async () => {
+    if (!ryderSel.length) return
+    const k = ryderSel.length
+    if (!window.confirm(`Send ${k} invoice${k === 1 ? '' : 's'} to Ryder AP now?\n\n${k === 1 ? 'One email' : `${k} separate emails (one per invoice)`} will be sent, each with its own PDF.`)) return
+    setSubmitting(true); submittingRef.current = true; setError(''); setNotice('')
+    try {
+      const r = await callFunction('send-to-ryder', { invoice_ids: ryderSel.map(t => t.invoice_id) })
+      const sent = new Set(r.queued || [])
+      const skipped = r.skipped || []
+      if (sent.size) setNotice(`${sent.size} email${sent.size === 1 ? '' : 's'} to Ryder queued — one per invoice: ${[...sent].join(', ')}.`)
+      if (skipped.length) setError(`Not sent: ${skipped.map(s => `${s.invoice} (${s.reason})`).join('; ')}`)
+      setSelected(new Set(ryderSel.filter(t => !sent.has(t.invoice_number)).map(t => t.id)))
+      // The status flips to "Submitted to Ryder" when each email actually goes out — refresh shortly after.
+      setTimeout(() => load(), 4000)
+      await load()
+    } catch (e) {
+      setError(await fnErrorMessage(e))
+    } finally { setSubmitting(false); submittingRef.current = false }
+  }
+
   const tabBtn = (key, label, count) => {
     const on = view === key
     return (
@@ -628,6 +651,17 @@ export default function AuditTodos({ onOpenMaster }) {
               border: '1px solid rgba(255,255,255,0.35)', background: 'transparent', color: '#fff',
               fontSize: 14.5, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit',
             }}>Clear</button>
+            {ryderSel.length > 0 && (
+              <button type="button" onClick={sendToRyder} disabled={submitting}
+                title="Emails each selected invoice to Ryder AP — one email per invoice" style={{
+                flex: isMobile ? 2 : undefined, height: 34, padding: '0 14px', borderRadius: 8,
+                border: '1px solid rgba(255,255,255,0.55)', background: 'rgba(255,255,255,0.12)', color: '#fff',
+                fontSize: 14.5, fontWeight: 700, cursor: submitting ? 'wait' : 'pointer', fontFamily: 'inherit',
+                display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 6, opacity: submitting ? 0.7 : 1,
+              }}>
+                <Send size={14} /> {submitting ? 'Sending…' : `Send ${ryderSel.length} to Ryder`}
+              </button>
+            )}
             <button type="button" onClick={submit} disabled={submitting} style={{
               flex: isMobile ? 2 : undefined, height: 34, padding: '0 18px', borderRadius: 8, border: 'none',
               background: '#fff', color: C.primary, fontSize: 14.5, fontWeight: 800,

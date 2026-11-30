@@ -17,6 +17,7 @@ type Invoice = Record<string, any>
  */
 export async function queueRyderSubmission(
   admin: SupabaseClient, inv: Invoice, attempt: number, createdBy: string | null = null,
+  dedupeKey?: string,
 ): Promise<QueueResult> {
   const settings = await getSettings(admin)
   const to = String(settings.ryder_ap_email ?? '')
@@ -30,7 +31,7 @@ export async function queueRyderSubmission(
     text,
     attachments: [{ bucket: pdf.bucket, path: pdf.path, filename: pdf.filename, content_type: 'application/pdf' }],
     relatedInvoiceIds: [inv.id],
-    dedupeKey: `ryder_submit:${inv.id}:${attempt}`,
+    dedupeKey: dedupeKey ?? `ryder_submit:${inv.id}:${attempt}`,
     createdBy,
   })
 }
