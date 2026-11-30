@@ -34,9 +34,8 @@ Deno.serve(async (req) => {
     if (ids.length > MAX) throw new HttpError(400, `Send at most ${MAX} invoices at a time`)
 
     const settings = await getSettings(admin)
-    // DEV safety net (same as the scheduler): never mail Ryder for invoices outside this list.
-    const only = Array.isArray(settings.ryder_only_invoices) && settings.ryder_only_invoices.length
-      ? settings.ryder_only_invoices.map(String) : null
+    // A manual send is an explicit admin action — the scheduler's DEV allow-list
+    // (ryder_only_invoices) deliberately does NOT apply here. Emails go to app_settings.ryder_ap_email.
     if (!settings.ryder_ap_email) throw new HttpError(400, 'Ryder AP email is not configured (app_settings.ryder_ap_email)')
 
     const { data: invoices, error } = await admin.from('invoices').select('*').in('id', ids)
@@ -51,7 +50,6 @@ Deno.serve(async (req) => {
       const inv = byId.get(id)
       if (!inv) { skipped.push({ invoice: id, reason: 'Invoice not found' }); continue }
       const label = inv.invoice_number as string
-      if (only && !only.includes(label)) { skipped.push({ invoice: label, reason: 'Blocked on DEV (ryder_only_invoices)' }); continue }
       if (!SENDABLE.includes(inv.status)) { skipped.push({ invoice: label, reason: `Status is "${inv.status}" — only invoices waiting on Ryder can be sent` }); continue }
       if (inv.ryder_confirmed_at) { skipped.push({ invoice: label, reason: 'Ryder already confirmed this invoice' }); continue }
 
