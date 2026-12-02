@@ -5,7 +5,15 @@ PROD = Supabase `fhmdtbvpjqftwsbdihcu` · DEV = `zwvjkhtehkpdjjrfyhhv`.
 n8n keeps running until each step below switches it off — never run an n8n workflow and its portal job at the same time.
 The job switches ("Automation `<job>` = …" below) are in the collapsed **Advanced — automation switches** card at the bottom of the Automation tab.
 
-## 0. Before you start
+## Progress (2026-12-02)
+- [x] PROD backup → `.dbclone/prod-before-golive-20261202-1309.dump` (+ n8n webhook trigger definitions in `.dbclone/prod-n8n-webhook-triggers.sql`).
+- [x] Step 1 — all 12 PROD function secrets set (new PROD `INTERNAL_SECRET`, values cross-checked against DEV by hash; Composio account ids = the ACTIVE Gmail/Drive/Sheets accounts DEV uses). No DEV-only secrets.
+- [x] Step 2 — all 9 migrations applied (incl. 000007 PO fix: 0 "O…" POs left) + Vault secrets; PROD schema = DEV schema.
+- [x] Step 3 — all 20 functions deployed (CLI 3.x: `npx supabase functions deploy <fn> --remote=fhmdtbvpjqftwsbdihcu --yes`); DB webhook "Advance Invoice Requested By RzR" dropped 07:48 UTC; Connections check: 8/8 green.
+- [ ] Step 3 — n8n: deactivate the two webhook flows (owner does this after testing on PROD; they no longer fire anyway).
+- [ ] Merge `develop` → `main`.
+- [ ] Steps 4–8.
+
 - [ ] Preview testing signed off (uploads, cheques, advance request → reply → paid → Ryder (kapil) → resubmit, deleted/restore, Automation tab).
 - [ ] Rotate the keys that appeared in the n8n exports / chat: Supabase **service_role** key (update n8n credentials if anything still uses it) and the **Composio API key**.
 - [ ] Pick a quiet time (no advance requests in flight).
