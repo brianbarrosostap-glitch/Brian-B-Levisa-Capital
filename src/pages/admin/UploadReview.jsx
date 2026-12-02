@@ -9,7 +9,7 @@ import StatusPill from '../../components/StatusPill'
 import { jobFileRef } from '../../lib/files'
 import { errorMessage } from '../../lib/errors'
 import {
-  ADMIN_JOB_STATUS, REVIEW_JOB_STATUSES, adminJobStatus,
+  ADMIN_JOB_STATUS, REVIEW_JOB_STATUSES, adminJobStatus, jobDisplayStatus,
   fmtMoney, fmtDateTime, jobFileName,
 } from '../../lib/documentJobs'
 
@@ -148,7 +148,7 @@ function ReviewPanel({ job, names, onDone, framed }) {
     run('reject', { note: note.trim() })
   }
 
-  const s = adminJobStatus(job.status)
+  const s = adminJobStatus(jobDisplayStatus(job))
   const checks = Array.isArray(job.checks) ? job.checks : []
   const passed = checks.filter(c => c.ok).length
   const failed = checks.length - passed
@@ -438,7 +438,7 @@ export default function UploadReview({ onChanged }) {
   const kindKey = kindFilter === 'Cheque' ? 'cheque' : kindFilter === 'Invoice' ? 'invoice' : ''
   const allList = jobs.filter(j =>
     matchesSearch(j)
-    && (!statusKey || j.status === statusKey)
+    && (!statusKey || jobDisplayStatus(j) === statusKey)
     && (!kindKey || j.kind === kindKey))
   const shownReview = reviewList.filter(j => matchesSearch(j) && (!kindKey || j.kind === kindKey))
 
@@ -460,7 +460,7 @@ export default function UploadReview({ onChanged }) {
     {
       key: 'status', label: 'Status',
       render: j => {
-        const s = adminJobStatus(j.status)
+        const s = adminJobStatus(jobDisplayStatus(j))
         return (
           <div>
             <StatusPill label={s.label} tone={s.tone} />

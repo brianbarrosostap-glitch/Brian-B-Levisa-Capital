@@ -12,17 +12,24 @@ export const ADMIN_JOB_STATUS = {
   needs_review: { label: 'Needs review', tone: 'warn' },
   failed:       { label: 'Failed',       tone: 'danger' },
   rejected:     { label: 'Rejected',     tone: 'danger' },
+  deleted:      { label: 'Deleted',      tone: 'muted' },   // shown, not stored: see jobDisplayStatus
 }
 export const adminJobStatus = (s) => ADMIN_JOB_STATUS[s] || { label: s || '—', tone: 'muted' }
 
+/** Status to SHOW for an upload. An upload that was saved ('added') but whose invoice/cheque
+ *  has since been deleted has lost its link (FK set null on delete) → 'deleted'. */
+export const jobDisplayStatus = (job) =>
+  job?.status === 'added' && !job.invoice_id && !job.cheque_id ? 'deleted' : job?.status
+
 /* ── Customer: friendly words only (never status_reason / checks) ── */
-export const CUSTOMER_JOB_LABELS = ['Processing', 'Added', 'Already uploaded', 'Under review', 'Not accepted']
+export const CUSTOMER_JOB_LABELS = ['Processing', 'Added', 'Deleted', 'Already uploaded', 'Under review', 'Not accepted']
 
 export function customerJobStatus(job) {
-  switch (job?.status) {
+  switch (jobDisplayStatus(job)) {
     case 'pending':
     case 'processing':   return { label: 'Processing', tone: 'info', note: 'We are reading your file…' }
     case 'added':        return { label: 'Added', tone: 'success', note: 'Ready to advance' }
+    case 'deleted':      return { label: 'Deleted', tone: 'muted', note: 'This invoice was deleted — upload it again to add it back' }
     case 'duplicate':    return { label: 'Already uploaded', tone: 'muted', note: 'This invoice number was uploaded before' }
     case 'needs_review':
     case 'failed':       return { label: 'Under review', tone: 'warn', note: 'Our team is checking this file' }
