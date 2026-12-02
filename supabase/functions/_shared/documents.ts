@@ -444,7 +444,7 @@ async function readChequeWithAi(file: { bytes: Uint8Array; mimeType: string }): 
   const total = round2(f.lines.reduce((s, l) => s + (l.amount_paid ?? 0), 0))
   if (chequeBadness(best) > 0 && f.amount !== null && total < f.amount - 0.009) {
     try {
-      const gap = await ask(chequeGapInstructions(f.lines, total, f.amount), fallbackModel())
+      const gap = await ask(chequeGapInstructions(f.lines.map((l) => ({ ...l, amount_paid: l.amount_paid ?? null })), total, f.amount), fallbackModel())
       const merged = { fields: mergeCheques(f, gap.fields), rows: Math.max(best.rows ?? 0, gap.rows ?? 0) || null, model: 'gap' }
       best = pickBest([best, { ...gap, model: 'gap' }, merged])
     } catch (err) {
@@ -560,10 +560,13 @@ async function findChequeByNumber(admin: SupabaseClient, checkNumber: string | n
 // ── Duplicate file detection ─────────────────────────────────
 
 async function findDuplicateFile(admin: SupabaseClient, kind: 'invoice' | 'cheque', sha: string, jobId: string) {
+  // Only an earlier upload whose invoice/cheque STILL EXISTS counts: deleting the
+  // invoice sets document_jobs.invoice_id to null, so the same file can be uploaded again.
   const { data } = await admin
     .from('document_jobs')
     .select('id, invoice_id, cheque_id')
     .eq('kind', kind).eq('file_sha256', sha).eq('status', 'added').neq('id', jobId)
+    .not(kind === 'invoice' ? 'invoice_id' : 'cheque_id', 'is', null)
     .limit(1).maybeSingle()
   if (data) return data
   const table = kind === 'invoice' ? 'invoices' : 'cheques'

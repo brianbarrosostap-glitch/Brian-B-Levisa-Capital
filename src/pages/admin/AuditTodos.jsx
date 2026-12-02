@@ -8,6 +8,7 @@ import { usePersistentState } from '../../hooks/usePersistentState'
 import FileLink from '../../components/FileLink'
 import UploadDocumentModal from '../../components/UploadDocumentModal'
 import { hasFile, invoiceFileRef, chequeFileRef } from '../../lib/files'
+import { useRefreshOnReturn } from '../../hooks/useRefreshOnReturn'
 
 const fmt = n => n == null ? '—' : '$' + Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 const fmtAdv = n => 'ADV-' + String(n).padStart(4, '0')
@@ -472,12 +473,9 @@ export default function AuditTodos({ onOpenMaster }) {
       }))
   }
 
-  useEffect(() => {
-    load()
-    const onFocus = () => { if (!submittingRef.current) load() }
-    window.addEventListener('focus', onFocus)
-    return () => window.removeEventListener('focus', onFocus)
-  }, [])
+  useEffect(() => { load() }, [])   // eslint-disable-line react-hooks/exhaustive-deps
+  // Quiet refresh only after 2+ minutes away — not on every tab switch.
+  useRefreshOnReturn(() => { if (!submittingRef.current) load() })
 
   const items    = [...groupCheques(todos.filter(t => t.kind === 'cheque' || t.kind === 'advance')), ...unconfirmed]
   const shown    = items.filter(t => (view === 'done') === t.done)

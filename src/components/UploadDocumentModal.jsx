@@ -1,10 +1,11 @@
 import React, { useState, useRef, useEffect } from 'react'
-import { Upload, Loader2, Circle, XCircle, X, Link2, FileText } from 'lucide-react'
+import { Upload, Loader2, Circle, XCircle, X, Link2, FileText, Eye, ExternalLink, ArrowLeft } from 'lucide-react'
 import { C } from '../tokens'
 import { Modal, ModalBody, ModalFooter, Btn } from './ui'
 import StatusPill from './StatusPill'
+import FilePreview from './FilePreview'
 import { callFunction } from '../lib/supabase'
-import { uploadDocumentFile, MAX_UPLOAD_BYTES } from '../lib/files'
+import { uploadDocumentFile, MAX_UPLOAD_BYTES, jobFileRef, existingFileRef } from '../lib/files'
 import { adminJobStatus, customerJobStatus, fmtMoney } from '../lib/documentJobs'
 import { errorMessage } from '../lib/errors'
 
@@ -28,6 +29,20 @@ const labelStyle = { display: 'block', fontSize: 13, fontWeight: 700, color: C.t
 let seq = 0
 const nextKey = () => `u${++seq}`
 
+const previewBtn = {
+  display: 'inline-flex', alignItems: 'center', gap: 5, height: 26, padding: '0 9px', boxSizing: 'border-box',
+  borderRadius: 6, border: `1px solid ${C.border}`, background: C.linkBg, color: C.link,
+  fontSize: 12.5, fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap', fontFamily: 'inherit', textDecoration: 'none',
+}
+
+/** Small "Preview" / "View file" button — the file opens inside this window (see FilePreview). */
+const PreviewBtn = ({ onClick, label = 'Preview', title }) => (
+  <button type="button" onClick={e => { e.stopPropagation(); onClick() }} className="lc-focus" style={previewBtn} title={title}>
+    <Eye size={12} /> {label}
+  </button>
+)
+
+
 /**
  * Upload invoices (customer or admin) or cheques (admin) into Storage and
  * have them read by `process-document`, one at a time.
@@ -49,6 +64,7 @@ export default function UploadDocumentModal({ kind = 'invoice', clientId, client
   const [finished, setFinished] = useState(false)
   const [formError, setFormError] = useState('')
   const [dragOver, setDragOver] = useState(false)
+  const [preview, setPreview]   = useState(null)    // { id, name, file? | load? } shown inside this window
   const inputRef = useRef(null)
 
   // Client list may arrive after the modal opens → default to the first.
@@ -74,7 +90,7 @@ export default function UploadDocumentModal({ kind = 'invoice', clientId, client
 
   const start = async () => {
     if (count === 0) { setFormError(`Choose at least one file${kind === 'invoice' ? ' or paste a link' : ''}.`); return }
-    if (sheet && !SHEET_RE.test(sheet)) { setFormError('The link must be a Google Sheets or Google Drive link (https://docs.google.com/… or https://drive.google.com/…).'); return }
+    if (sheet && !SHEET_RE.test(sheet)) { setFormError('The link must be a Google Sheets link (it starts with https://docs.google.com/…).'); return }
     if (kind === 'invoice' && !effectiveClient) { setFormError(isAdmin ? 'Pick a client first.' : 'Your account is not linked to a client yet. Please contact Levisa Capital.'); return }
     setFormError('')
 
@@ -82,7 +98,7 @@ export default function UploadDocumentModal({ kind = 'invoice', clientId, client
       ...files.map(f => ({ key: nextKey(), name: f.name, file: f })),
       ...(sheet ? [{ key: nextKey(), name: sheet, sheet_url: sheet }] : []),
     ]
-    setItems(queue.map(q => ({ key: q.key, name: q.name, isLink: !!q.sheet_url, phase: 'queued' })))
+    setItems(queue.map(q => ({ key: q.key, name: q.name, isLink: !!q.sheet_url, file: q.file || null, url: q.sheet_url || null, phase: 'queued' })))
     setRunning(true)
 
     // One at a time — reading can take up to a minute per file, and a
@@ -123,12 +139,24 @@ export default function UploadDocumentModal({ kind = 'invoice', clientId, client
   const started = items.length > 0
 
   return (
-    <Modal onClose={handleClose} width={600}
-      title={kind === 'cheque' ? 'Upload cheques' : 'Upload invoices'}
-      subtitle={kind === 'cheque'
+    <Modal onClose={handleClose} width={preview ? 980 : 600}
+      title={preview ? preview.name : (kind === 'cheque' ? 'Upload cheques' : 'Upload invoices')}
+      subtitle={preview ? 'Preview — nothing changes until you go back and upload' : kind === 'cheque'
         ? 'Photos or PDFs of Ryder cheques — each is read automatically, matched to its invoices, and those invoices are marked Paid (no approval needed)'
         : 'PDF, Excel or CSV files — each one is read automatically'}
       accentHeader>
+      {preview && (
+        <>
+          <ModalBody>
+            <FilePreview key={preview.id} name={preview.name} file={preview.file} load={preview.load} />
+          </ModalBody>
+          <ModalFooter>
+            <Btn variant="secondary" onClick={() => setPreview(null)}><ArrowLeft size={13} /> Back to upload</Btn>
+          </ModalFooter>
+        </>
+      )}
+      {/* The upload screen stays mounted (hidden) during a preview, so nothing is lost and uploads keep running. */}
+      <div style={{ display: preview ? 'none' : 'contents' }}>
       <ModalBody>
         {!started && (
           <>
@@ -172,6 +200,7 @@ export default function UploadDocumentModal({ kind = 'invoice', clientId, client
                     <span style={{ color: f.size > MAX_UPLOAD_BYTES ? C.red : C.textMut, fontSize: 12.5, whiteSpace: 'nowrap' }}>
                       {(f.size / 1024 / 1024).toFixed(1)} MB
                     </span>
+                    <PreviewBtn title="Look at this file before uploading" onClick={() => setPreview({ id: `pick-${i}-${f.name}`, name: f.name, file: f })} />
                     <button type="button" onClick={() => removeFile(i)} title="Remove" style={{
                       width: 22, height: 22, borderRadius: 5, border: `1px solid ${C.border}`, background: C.card,
                       cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0,
@@ -183,15 +212,20 @@ export default function UploadDocumentModal({ kind = 'invoice', clientId, client
 
             {kind === 'invoice' && (
               <div style={{ marginTop: 16 }}>
-                <label style={labelStyle}>Or paste a Google Sheet / Drive link</label>
+                <label style={labelStyle}>Or paste a Google Sheets link</label>
                 <div style={{ position: 'relative' }}>
                   <Link2 size={14} color={C.textMut} style={{ position: 'absolute', left: 11, top: '50%', transform: 'translateY(-50%)' }} />
                   <input value={sheetUrl} onChange={e => { setSheetUrl(e.target.value); setFormError('') }}
                     placeholder="https://docs.google.com/spreadsheets/d/…"
                     style={{ ...inputStyle, paddingLeft: 32 }} />
                 </div>
-                <div style={{ fontSize: 12.5, color: C.textMut, marginTop: 5 }}>
-                  Make sure the link is shared so “anyone with the link” can view it.
+                <div style={{ fontSize: 12.5, color: C.textMut, marginTop: 5, display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+                  <span>Make sure the link is shared so “anyone with the link” can view it.</span>
+                  {SHEET_RE.test(sheet) && (
+                    <a href={sheet} target="_blank" rel="noopener noreferrer" className="lc-focus" style={previewBtn}>
+                      <ExternalLink size={12} /> Open link
+                    </a>
+                  )}
                 </div>
               </div>
             )}
@@ -203,7 +237,7 @@ export default function UploadDocumentModal({ kind = 'invoice', clientId, client
         {started && (
           <div style={{ border: `1px solid ${C.border}`, borderRadius: 10, overflow: 'hidden' }}>
             {items.map((it, i) => (
-              <ItemRow key={it.key} item={it} first={i === 0} isAdmin={isAdmin} noun={noun} />
+              <ItemRow key={it.key} item={it} first={i === 0} isAdmin={isAdmin} noun={noun} onPreview={setPreview} />
             ))}
           </div>
         )}
@@ -229,11 +263,12 @@ export default function UploadDocumentModal({ kind = 'invoice', clientId, client
           </>
         )}
       </ModalFooter>
+      </div>
     </Modal>
   )
 }
 
-function ItemRow({ item, first, isAdmin, noun }) {
+function ItemRow({ item, first, isAdmin, noun, onPreview }) {
   const { phase, job } = item
   let icon, line1, line2 = null
 
@@ -279,6 +314,19 @@ function ItemRow({ item, first, isAdmin, noun }) {
           {line1}
           {line2 && <span style={{ fontSize: 12.5, color: C.textSm }}>{line2}</span>}
         </div>
+        {(phase === 'done' || phase === 'error') && (
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginTop: 8 }}>
+            {item.file
+              ? <PreviewBtn label="View file" onClick={() => onPreview({ id: `item-${item.key}`, name: item.name, file: item.file })} />
+              : job?.storage_path
+                ? <PreviewBtn label="View file" onClick={() => onPreview({ id: `job-${job.id}`, name: job.original_filename || 'file', load: async () => jobFileRef(job) })} />
+                : item.url && <a href={item.url} target="_blank" rel="noopener noreferrer" style={previewBtn}><ExternalLink size={12} /> Open link</a>}
+            {job?.status === 'duplicate' && (job.invoice_id || job.cheque_id) && (
+              <PreviewBtn label={`View existing ${noun}`} title={`The ${noun} that is already in the portal`}
+                onClick={() => onPreview({ id: `existing-${job.id}`, name: `Existing ${noun}${job.extracted?.invoice_number ? ` ${job.extracted.invoice_number}` : ''}`, load: () => existingFileRef(job) })} />
+            )}
+          </div>
+        )}
       </div>
     </div>
   )

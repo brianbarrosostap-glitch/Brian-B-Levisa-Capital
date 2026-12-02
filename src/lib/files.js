@@ -61,6 +61,19 @@ export const jobFileRef = (job) => ({
   fallbackUrl: job?.sheet_url || null,
 })
 
+/** File of the invoice / cheque an upload was a duplicate of (looked up on click; RLS decides what can be read). */
+export async function existingFileRef(job) {
+  if (job?.invoice_id) {
+    const { data } = await supabase.from('invoices').select('storage_path, pdf_path, drive_file_url').eq('id', job.invoice_id).maybeSingle()
+    return data ? invoiceFileRef(data) : undefined
+  }
+  if (job?.cheque_id) {
+    const { data } = await supabase.from('cheques').select('storage_path, drive_file_url').eq('id', job.cheque_id).maybeSingle()
+    return data ? chequeFileRef(data) : undefined
+  }
+  return undefined
+}
+
 /* ── Uploads ─────────────────────────────────────────────────── */
 
 export const MAX_UPLOAD_BYTES = 25 * 1024 * 1024   // matches the bucket limit

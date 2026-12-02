@@ -1,9 +1,11 @@
 import React, { useState, useEffect } from 'react'
+import { X } from 'lucide-react'
 import { C, customerStatus } from '../../tokens'
-import { Card, Badge, TH, TD, useIsMobile } from '../../components/ui'
+import { Card, Badge, TH, TD, SearchBar, FilterChip, Pager, useIsMobile } from '../../components/ui'
 import { supabase } from '../../lib/supabase'
 import FileLink from '../../components/FileLink'
 import { invoiceFileRef } from '../../lib/files'
+import { usePersistentState } from '../../hooks/usePersistentState'
 
 const fmt = n => '$' + Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 
@@ -19,10 +21,42 @@ const CustomerBadge = ({ status }) => (
   <Badge status={CUSTOMER_COLOUR_KEY[status] || status} label={customerStatus(status)} />
 )
 
+// Filter options use the customer's words, in lifecycle order.
+const STATUS_OPTIONS = ['Submitted', 'Pending Your Confirmation', 'Advance Approved', 'Paid', 'Cancelled']
+const PERIODS = {
+  'Last 30 days': () => Date.now() - 30 * 86400000,
+  'Last 90 days': () => Date.now() - 90 * 86400000,
+  'This year':    () => new Date(new Date().getFullYear(), 0, 1).getTime(),
+}
+const PAGE_SIZES = [10, 25, 50, 100]
+
 export default function AdvancedInvoices() {
   const isMobile = useIsMobile()
   const [invoices, setInvoices] = useState([])
   const [loading, setLoading]   = useState(true)
+  const [search, setSearch]     = usePersistentState('customer.advanced.search', '')
+  const [statusFilter, setStatusFilter] = usePersistentState('customer.advanced.status', '')
+  const [period, setPeriod]     = usePersistentState('customer.advanced.period', '')
+  const [pageSize, setPageSize] = usePersistentState('customer.advanced.pageSize', 10)
+
+  // Search + filters (all invoices are loaded; there are only a few hundred per customer).
+  const q = search.trim().toLowerCase()
+  const since = PERIODS[period]?.() ?? null
+  const filtered = invoices.filter(inv =>
+    (!q || String(inv.invoice_number || '').toLowerCase().includes(q) || String(inv.po_number || '').toLowerCase().includes(q))
+    && (!statusFilter || customerStatus(inv.status) === statusFilter)
+    && (since == null || (inv.submitted_at && new Date(inv.submitted_at).getTime() >= since)))
+  const anyFilter = !!(q || statusFilter || period)
+
+  // The page belongs to the current filters: change one and you're back on page 1.
+  const filterKey = JSON.stringify([q, statusFilter, period, pageSize])
+  const [pageState, setPageState] = useState({ key: filterKey, page: 1 })
+  const pages = Math.max(1, Math.ceil(filtered.length / pageSize))
+  const page = Math.min(pageState.key === filterKey ? pageState.page : 1, pages)
+  const setPage = (p) => setPageState({ key: filterKey, page: p })
+  const rows = filtered.slice((page - 1) * pageSize, page * pageSize)
+  const clearFilters = () => { setSearch(''); setStatusFilter(''); setPeriod('') }
+  const emptyText = anyFilter ? 'No invoices match your search or filters.' : 'No advanced invoices yet.'
 
   useEffect(() => { fetchInvoices() }, [])
 
@@ -45,15 +79,34 @@ export default function AdvancedInvoices() {
   return (
     <div>
       <Card noPad>
+        <div style={{ padding: '14px 16px', borderBottom: `1px solid ${C.border}`, display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+          <SearchBar placeholder="Search invoice # or PO #…" value={search} onChange={setSearch} />
+          <FilterChip label="Status" options={STATUS_OPTIONS} value={statusFilter} onChange={setStatusFilter} />
+          <FilterChip label="Submitted" options={Object.keys(PERIODS)} value={period} onChange={setPeriod} />
+          {anyFilter && (
+            <button type="button" onClick={clearFilters} className="lc-focus" style={{
+              display: 'flex', alignItems: 'center', gap: 6, height: 36, boxSizing: 'border-box', padding: '0 12px',
+              borderRadius: 8, border: `1px solid ${C.red}`, background: C.redLt, color: C.red,
+              fontSize: 14, fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap', fontFamily: 'inherit',
+            }}>
+              <X size={13} strokeWidth={2.5} /> Clear filters
+            </button>
+          )}
+          {!loading && (
+            <span style={{ marginLeft: 'auto', fontSize: 13, color: C.textMut }}>
+              {anyFilter ? `${filtered.length} of ${invoices.length} invoices` : `${invoices.length} invoice${invoices.length === 1 ? '' : 's'}`}
+            </span>
+          )}
+        </div>
         {loading ? (
           <div style={{ padding: 32, textAlign: 'center', fontSize: 14.5, color: C.textMut }}>Loading…</div>
         ) : isMobile ? (
           /* ── Mobile: stacked cards ── */
           <div style={{ display: 'flex', flexDirection: 'column', gap: 10, padding: 10 }}>
-            {invoices.length === 0 && (
-              <div style={{ padding: 24, textAlign: 'center', fontSize: 14.5, color: C.textMut }}>No advanced invoices yet.</div>
+            {rows.length === 0 && (
+              <div style={{ padding: 24, textAlign: 'center', fontSize: 14.5, color: C.textMut }}>{emptyText}</div>
             )}
-            {invoices.map(inv => {
+            {rows.map(inv => {
               const approved = APPROVED.includes(inv.status)
               const pendingConf = inv.status === 'Advance Confirmed'
               return (
@@ -100,7 +153,7 @@ export default function AdvancedInvoices() {
                 </tr>
               </thead>
               <tbody>
-                {invoices.map(inv => {
+                {rows.map(inv => {
                   const approved   = APPROVED.includes(inv.status)
                   const pendingConf = inv.status === 'Advance Confirmed'   // awaiting customer email confirmation
                   return (
@@ -133,12 +186,16 @@ export default function AdvancedInvoices() {
                     </React.Fragment>
                   )
                 })}
-                {invoices.length === 0 && (
-                  <tr><td colSpan={7} style={{ padding: 32, textAlign: 'center', fontSize: 14.5, color: C.textMut }}>No advanced invoices yet.</td></tr>
+                {rows.length === 0 && (
+                  <tr><td colSpan={7} style={{ padding: 32, textAlign: 'center', fontSize: 14.5, color: C.textMut }}>{emptyText}</td></tr>
                 )}
               </tbody>
             </table>
           </div>
+        )}
+        {!loading && filtered.length > 0 && (
+          <Pager page={page} pages={pages} pageSize={pageSize} total={filtered.length} rowsShown={rows.length}
+            onPage={setPage} onPageSize={setPageSize} sizes={PAGE_SIZES} noun="invoices" compact={isMobile} />
         )}
       </Card>
     </div>

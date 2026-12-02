@@ -11,7 +11,7 @@ import { fmtMoney } from '../../lib/documentJobs'
 
 const PAST_STATUSES = ['Paid', 'Void', 'Cancelled']
 const PAGE_SIZE = 50
-const SOURCE_DRIVE  = 'Drive-era'
+const SOURCE_DRIVE  = 'Before portal uploads'   // older invoices (file kept in the old Drive folder)
 const SOURCE_PORTAL = 'Portal uploads'
 const fmtAdv  = n => n == null ? '—' : 'ADV-' + String(n).padStart(4, '0')
 const fmtDate = d => d ? new Date(d).toLocaleDateString() : '—'
@@ -23,7 +23,7 @@ export default function PastInvoices() {
   const [detail, setDetail]     = useState(null)
   const [page, setPage]         = useState(0)
   const [tab, setTab]           = usePersistentState('admin.past.tab', 'all')        // all | paid | void
-  const [source, setSource]     = usePersistentState('admin.past.source', '')
+  const [source, setSource]     = usePersistentState('admin.past.source.v2', '')
   const [search, setSearch]     = usePersistentState('admin.past.search', '')
 
   const fetchInvoices = async (silent = false) => {

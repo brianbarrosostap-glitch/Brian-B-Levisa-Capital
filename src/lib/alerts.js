@@ -87,7 +87,7 @@ function fromUpload(r) {
     return { title, tech: why, detail: 'This kind of file can’t be read.', fix: 'Upload a PDF, a photo, an Excel file or a Google Sheet link instead.' }
   }
   if (has(why, /composio|drive|sheet/i)) {
-    return { title, tech: why, detail: 'The Google Sheet / Drive link couldn’t be opened.', fix: 'Check the link is shared, and Connections → Google Drive / Sheets. Then “Retry reading” in Upload Review.' }
+    return { title, tech: why, detail: 'The Google Sheets link couldn’t be opened.', fix: 'Check the link is shared (“anyone with the link”), and Connections → Google Drive (Composio). Then “Retry reading” in Upload Review.' }
   }
   return { title, tech: why, detail: why ? why.slice(0, 220) : 'The file could not be processed.', fix: 'Open Upload Review: “Retry reading”, or enter the details by hand.' }
 }

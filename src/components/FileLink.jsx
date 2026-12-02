@@ -9,15 +9,16 @@ import { getFileUrl, hasFile } from '../lib/files'
  *
  * props
  *   fileRef     { bucket, path, fallbackUrl } — see src/lib/files.js
+ *   getRef      optional async () => fileRef, looked up on click (e.g. another invoice's file)
  *   label       text when a file exists (default "View")
  *   emptyLabel  text when there is no file (default = label)
  *   variant     'badge' (small pill, default) | 'button' (larger pill) | 'text' (inline link)
  *   style       extra styles
  */
-export default function FileLink({ fileRef, label = 'View', emptyLabel, variant = 'badge', style }) {
+export default function FileLink({ fileRef, getRef, label = 'View', emptyLabel, variant = 'badge', style }) {
   const [busy, setBusy] = useState(false)
   const [err, setErr]   = useState('')
-  const ok = hasFile(fileRef)
+  const ok = getRef ? true : hasFile(fileRef)
 
   const open = async (e) => {
     e.preventDefault()
@@ -30,7 +31,7 @@ export default function FileLink({ fileRef, label = 'View', emptyLabel, variant 
     if (win) win.opener = null
     setBusy(true)
     try {
-      const url = await getFileUrl(fileRef)
+      const url = await getFileUrl(getRef ? await getRef() : fileRef)
       if (!url) throw new Error('No file')
       if (win) win.location.replace(url)
       else window.open(url, '_blank', 'noopener')

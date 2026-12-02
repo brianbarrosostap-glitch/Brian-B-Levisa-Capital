@@ -40,10 +40,8 @@ export default function NotificationBell({ role = 'admin' }) {
     fetchItems()
     // Light polling so new notifications appear without a full refresh.
     const t = setInterval(fetchItems, 15000)
-    // Also refetch when the tab regains focus.
-    const onFocus = () => fetchItems()
-    window.addEventListener('focus', onFocus)
-    return () => { clearInterval(t); window.removeEventListener('focus', onFocus) }
+    // (No refetch on tab focus — the 15 s poll keeps it fresh without reloading on every tab switch.)
+    return () => clearInterval(t)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [role])
 

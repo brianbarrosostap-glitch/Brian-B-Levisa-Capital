@@ -41,18 +41,24 @@ export default function App() {
     return () => subscription.unsubscribe()
   }, [])
 
-  // ── Fetch profile whenever session changes ───────────────────
+  // ── Fetch profile whenever the signed-in USER changes ─────────
+  // Not on every new session object: Supabase re-issues the session when the
+  // tab regains focus (and on token refresh). Re-fetching then used to flash
+  // the loading screen, which unmounted the whole portal — closing any open
+  // window (e.g. an upload in progress, or after a file preview).
+  const userId = session?.user?.id
   useEffect(() => {
-    if (!session?.user) return
+    if (!userId) return
 
     let cancelled = false
+    setProfile(null)          // a different user: never show the previous user's portal
     setProfLoading(true)
     setProfError('')
 
     supabase
       .from('profiles')
       .select('role, full_name, initials')
-      .eq('id', session.user.id)
+      .eq('id', userId)
       .single()
       .then(({ data, error }) => {
         if (cancelled) return
@@ -70,10 +76,10 @@ export default function App() {
       })
 
     return () => { cancelled = true }
-  }, [session])
+  }, [userId])
 
-  // ── Loading splash ───────────────────────────────────────────
-  if (session === undefined || profLoading) {
+  // ── Loading splash (only until the first profile arrives) ────
+  if (session === undefined || (profLoading && !profile)) {
     return <LoadingScreen />
   }
 

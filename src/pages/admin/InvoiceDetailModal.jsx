@@ -64,7 +64,7 @@ export default function InvoiceDetailModal({ invoice: inv, onClose, onRefresh })
         .select('status, occurred_at, note')
         .eq('invoice_id', inv.id)
         .order('occurred_at', { ascending: true }),
-      // Cheques linked to this invoice (payment proof from Ryder, via Drive)
+      // Cheques linked to this invoice (payment proof from Ryder)
       supabase
         .from('cheque_invoices')
         .select('cheque:cheques(id, check_number, ryder_conf_number, amount, status, drive_file_url, storage_path, received_at)')
@@ -276,7 +276,7 @@ export default function InvoiceDetailModal({ invoice: inv, onClose, onRefresh })
                 </div>
               </div>
 
-              {/* Invoice File & Payment Proof (Google Drive) */}
+              {/* Invoice file & payment proof (cheques) */}
               <div>
                 <SectionTitle>Files &amp; Payment Proof</SectionTitle>
                 <div style={{ border: `1px solid ${C.border}`, borderRadius: 10, overflow: 'hidden' }}>
@@ -288,7 +288,7 @@ export default function InvoiceDetailModal({ invoice: inv, onClose, onRefresh })
                   {/* Linked checks */}
                   {checks.length === 0 ? (
                     <div style={{ padding: '12px 16px', fontSize: 14, color: C.textMut, background: C.panel, lineHeight: 1.5 }}>
-                      No checks linked yet — appears once Ryder’s payment lands in the Checks Drive folder.
+                      No cheque linked yet — it appears here once Ryder’s cheque is uploaded in Cheques.
                     </div>
                   ) : (
                     checks.map(c => (

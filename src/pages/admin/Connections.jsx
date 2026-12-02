@@ -40,7 +40,7 @@ const META = {
     ],
   },
   composio_drive: {
-    icon: FolderOpen, used: 'Opens Google Sheet / Drive links that RZR uploads.',
+    icon: FolderOpen, used: 'Opens Google Sheets links that RZR pastes instead of uploading a file.',
     fix: [
       'Composio dashboard → Connected accounts → Google Drive → Reconnect.',
       'Until then, ask RZR to upload the invoice as a PDF or Excel file instead of a link.',

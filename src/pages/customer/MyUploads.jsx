@@ -7,7 +7,7 @@ import { usePersistentState } from '../../hooks/usePersistentState'
 import FileLink from '../../components/FileLink'
 import StatusPill from '../../components/StatusPill'
 import UploadDocumentModal from '../../components/UploadDocumentModal'
-import { jobFileRef } from '../../lib/files'
+import { jobFileRef, existingFileRef } from '../../lib/files'
 import {
   ACTIVE_JOB_STATUSES, CUSTOMER_JOB_LABELS, customerJobStatus,
   fmtMoney, fmtDateTime, jobFileName,
@@ -15,7 +15,7 @@ import {
 
 // Customer's own invoice uploads. Shows friendly words only — never the
 // internal status_reason, validation checks, or anything about Ryder.
-const COLUMNS = 'id, kind, source, storage_bucket, storage_path, original_filename, sheet_url, status, extracted, review_note, created_at'
+const COLUMNS = 'id, kind, source, storage_bucket, storage_path, original_filename, sheet_url, status, extracted, review_note, created_at, invoice_id'
 
 export default function MyUploads() {
   const [jobs, setJobs]         = useState([])
@@ -85,6 +85,9 @@ export default function MyUploads() {
             {jobFileName(j)}
           </span>
           <FileLink fileRef={jobFileRef(j)} label={j.storage_path ? 'View' : 'Open link'} />
+          {j.status === 'duplicate' && j.invoice_id && (
+            <FileLink getRef={() => existingFileRef(j)} label="View existing invoice" />
+          )}
         </div>
       ),
     },

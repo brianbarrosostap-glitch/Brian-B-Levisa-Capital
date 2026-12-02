@@ -6,6 +6,7 @@ import { supabase, callFunction } from '../../lib/supabase'
 import InvoiceDetailModal from './InvoiceDetailModal'
 import { usePersistentState } from '../../hooks/usePersistentState'
 import { useDebounced } from '../../hooks/useDebounced'
+import { useRefreshOnReturn } from '../../hooks/useRefreshOnReturn'
 import UploadDocumentModal from '../../components/UploadDocumentModal'
 import { STATUS_GROUPS } from '../../lib/masterFilters'
 import { errorMessage } from '../../lib/errors'
@@ -517,20 +518,10 @@ export default function Master() {
   useEffect(() => { fetchInvoices() }, [requestKey])   // eslint-disable-line react-hooks/exhaustive-deps
 
   // Keep the list in sync with changes made elsewhere (customer submits,
-  // email/automation, etc.) — background refresh when the window regains focus.
-  const fetchRef = useRef(fetchInvoices)
-  useEffect(() => { fetchRef.current = fetchInvoices })
-  useEffect(() => {
-    fetchPendingBatch()
-    const refresh = () => { fetchRef.current(); fetchPendingBatch() }
-    const onVis = () => { if (!document.hidden) refresh() }
-    window.addEventListener('focus', refresh)
-    document.addEventListener('visibilitychange', onVis)
-    return () => {
-      window.removeEventListener('focus', refresh)
-      document.removeEventListener('visibilitychange', onVis)
-    }
-  }, [])
+  // email/automation, etc.): a quiet refresh when the admin comes back after
+  // 2+ minutes away. A quick tab switch does nothing (rows stay as they are).
+  useEffect(() => { fetchPendingBatch() }, [])
+  useRefreshOnReturn(() => { fetchInvoices(); fetchPendingBatch() })
 
   const list = invoices
   const pages = Math.max(1, Math.ceil(total / pageSize))

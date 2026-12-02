@@ -467,7 +467,7 @@ export default function HowItWorks({ onNavigate }) {
             [<>The portal emails {rzr} — subject <Code>Payment Request for #&lt;invoice numbers&gt;</Code> — with a table of each invoice, its PO, the amount and the <B>97% advance</B>, asking them to reply <B>Approved</B> or <B>Accepted</B>.</>, null],
             ['As soon as that email has been sent, the invoices move on automatically.', <S s="Advance Confirmed" />],
           ]} />
-          <Callout tone="info">RZR can delete an invoice only while it is still <B>Uploaded</B> (not yet requested). It disappears from the portal but is kept under <B>Deleted Invoices</B>, where you can restore it. Admins can delete any invoice in <B>Master</B>: one at a time from the row menu (<B>Delete Invoice</B>), or tick several rows and press <B>Delete selected</B>. Deleted invoices go to the same <B>Deleted Invoices</B> list. Restoring brings back the invoice itself, but not its status history, cheque links or Ryder send history.</Callout>
+          <Callout tone="info">RZR can delete an invoice only while it is still <B>Uploaded</B> (not yet requested). It disappears from the portal but is kept under <B>Deleted Invoices</B>, where you can restore it. Once deleted, the same file can be uploaded again (it no longer counts as “already uploaded”). Admins can delete any invoice in <B>Master</B>: one at a time from the row menu (<B>Delete Invoice</B>), or tick several rows and press <B>Delete selected</B>. Deleted invoices go to the same <B>Deleted Invoices</B> list. Restoring brings back the invoice itself, but not its status history, cheque links or Ryder send history.</Callout>
         </Section>
 
         {/* ── 3 ── */}
@@ -535,7 +535,7 @@ export default function HowItWorks({ onNavigate }) {
             ['RZR’s reply to a payment request', senders, '“Approved/Accepted” → Advance Agreed. Anything else → not-approved alert to you.'],
             ['Ryder invoice confirmation', confFrom, 'Reads the invoice # → Acknowledged, confirmation # saved, 60-day due date set.'],
           ]} />
-          <Callout tone="good" icon={Inbox}>The portal looks only at <B>unread</B> emails and <B>marks each one read</B> once it has handled it (as n8n did) — it never deletes or moves emails, and it handles each email once. One it couldn’t handle stays unread so you notice it. A failed send is retried automatically (up to 5 attempts); failures show in red in Automation → Emails.</Callout>
+          <Callout tone="good" icon={Inbox}>The portal looks only at <B>unread</B> emails and <B>marks each one read</B> once it has handled it — it never deletes or moves emails, and it handles each email once. One it couldn’t handle stays unread so you notice it. A failed send is retried automatically (up to 5 attempts); failures show in red in Automation → Emails.</Callout>
         </Section>
 
         {/* ── Needs you ── */}
