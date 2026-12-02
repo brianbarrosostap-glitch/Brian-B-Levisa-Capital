@@ -121,3 +121,6 @@ verify_jwt = true
 
 [functions.delete-invoice]
 verify_jwt = true
+
+[functions.admin-delete-invoices]
+verify_jwt = true

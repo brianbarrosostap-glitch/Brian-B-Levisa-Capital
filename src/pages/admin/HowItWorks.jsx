@@ -467,7 +467,7 @@ export default function HowItWorks({ onNavigate }) {
             [<>The portal emails {rzr} — subject <Code>Payment Request for #&lt;invoice numbers&gt;</Code> — with a table of each invoice, its PO, the amount and the <B>97% advance</B>, asking them to reply <B>Approved</B> or <B>Accepted</B>.</>, null],
             ['As soon as that email has been sent, the invoices move on automatically.', <S s="Advance Confirmed" />],
           ]} />
-          <Callout tone="info">RZR can delete an invoice only while it is still <B>Uploaded</B> (not yet requested). It disappears from the portal but is kept under <B>Deleted Invoices</B>, where you can restore it.</Callout>
+          <Callout tone="info">RZR can delete an invoice only while it is still <B>Uploaded</B> (not yet requested). It disappears from the portal but is kept under <B>Deleted Invoices</B>, where you can restore it. Admins can delete any invoice in <B>Master</B>: one at a time from the row menu (<B>Delete Invoice</B>), or tick several rows and press <B>Delete selected</B>. Deleted invoices go to the same <B>Deleted Invoices</B> list. Restoring brings back the invoice itself, but not its status history, cheque links or Ryder send history.</Callout>
         </Section>
 
         {/* ── 3 ── */}

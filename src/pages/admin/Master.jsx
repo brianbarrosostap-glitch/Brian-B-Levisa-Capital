@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react'
-import { Check, X, Upload } from 'lucide-react'
+import { Check, X, Upload, Trash2, AlertTriangle } from 'lucide-react'
 import { C, ROW_BG, adminStatus, ADMIN_STATUS_LABEL, FONT_MONO } from '../../tokens'
 import { Card, Btn, Badge, Tabs, SearchBar, FilterChip, KebabMenu, TH, TD, Modal, ModalBody, ModalFooter, Pager, Spinner, BusyPill, ToastStack, useIsMobile } from '../../components/ui'
 import { supabase, callFunction } from '../../lib/supabase'
@@ -230,6 +230,109 @@ function StatusActionModal({ inv, action, onClose, onDone }) {
     </Modal>
   )
 }
+
+// Deleting these loses nothing but the invoice itself; any other status is mid-process.
+const QUIET_DELETE = ['Uploaded', 'Eligible', 'Void', 'Cancelled']
+const SHOW_MAX = 8
+
+/** Confirm + run "Delete" for one or many invoices (archived first → Deleted Invoices, restorable). */
+function DeleteInvoicesModal({ invoices, onClose, onDone }) {
+  const [reason, setReason]   = useState('')
+  const [ack, setAck]         = useState(false)
+  const [loading, setLoading] = useState(false)
+  const [error, setError]     = useState('')
+
+  const many   = invoices.length > 1
+  const risky  = invoices.filter(i => !QUIET_DELETE.includes(i.status))
+  const total  = invoices.reduce((s, i) => s + Number(i.invoice_amount || 0), 0)
+  const canGo  = !loading && (!risky.length || ack)
+  const noun   = `${invoices.length} invoice${many ? 's' : ''}`
+
+  const run = async () => {
+    setLoading(true); setError('')
+    try {
+      const r = await callFunction('admin-delete-invoices', { invoice_ids: invoices.map(i => i.id), reason: reason.trim() || undefined })
+      onDone(r)
+      onClose()
+    } catch (e) {
+      setError(await errorMessage(e, 'the invoices could not be deleted'))
+      setLoading(false)
+    }
+  }
+
+  return (
+    <Modal onClose={loading ? () => {} : onClose} width={500}
+      title={many ? `Delete ${noun}?` : 'Delete invoice?'}
+      subtitle={many ? `${fmt(total)} in total` : `Invoice ${invoices[0].invoice_number}`}>
+      <ModalBody>
+        <div style={{ border: `1px solid ${C.border}`, borderRadius: 10, overflow: 'hidden', marginBottom: 14 }}>
+          {invoices.slice(0, SHOW_MAX).map((i, n) => (
+            <div key={i.id} style={{
+              display: 'flex', alignItems: 'center', gap: 10, padding: '8px 12px', fontSize: 14,
+              borderTop: n ? `1px solid ${C.border}` : 'none',
+            }}>
+              <span style={{ fontFamily: FONT_MONO, fontWeight: 700, color: C.text, minWidth: 90 }}>{i.invoice_number}</span>
+              <Badge status={i.status} label={adminStatus(i.status)} />
+              <span style={{ marginLeft: 'auto', fontVariantNumeric: 'tabular-nums', color: C.textSm }}>{fmt(i.invoice_amount)}</span>
+            </div>
+          ))}
+          {invoices.length > SHOW_MAX && (
+            <div style={{ padding: '8px 12px', fontSize: 13, color: C.textMut, borderTop: `1px solid ${C.border}`, background: C.bg }}>
+              + {invoices.length - SHOW_MAX} more
+            </div>
+          )}
+        </div>
+
+        <div style={{ fontSize: 14, color: C.textSm, lineHeight: 1.6, marginBottom: 14 }}>
+          {many ? 'They are' : 'It is'} removed from Master and the customer portal, and kept in <strong style={{ color: C.text }}>Deleted Invoices</strong>, where you can restore {many ? 'them' : 'it'}.
+        </div>
+
+        {risky.length > 0 && (
+          <div style={{ background: '#fffbeb', border: '1px solid #fde68a', borderRadius: 10, padding: '12px 14px', marginBottom: 14 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 7, fontSize: 14, fontWeight: 700, color: '#92400e', marginBottom: 6 }}>
+              <AlertTriangle size={15} /> {risky.length === invoices.length ? (many ? 'These invoices are' : 'This invoice is') : `${risky.length} of these ${risky.length === 1 ? 'is' : 'are'}`} already in progress
+            </div>
+            <div style={{ fontSize: 13.5, color: C.textSm, lineHeight: 1.55 }}>
+              Deleting also removes {risky.length === 1 && !many ? 'its' : 'their'} status history, cheque links and Ryder send history.
+              A restore brings back the invoice only, not that history.
+            </div>
+            <label style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 10, fontSize: 14, color: C.text, cursor: 'pointer' }}>
+              <input type="checkbox" checked={ack} onChange={e => setAck(e.target.checked)} disabled={loading}
+                style={{ width: 16, height: 16, accentColor: C.red, cursor: 'pointer' }} />
+              I understand — delete {risky.length === 1 ? 'it' : 'them'} anyway
+            </label>
+          </div>
+        )}
+
+        <label style={{ display: 'block', fontSize: 13, fontWeight: 700, color: C.textSm, marginBottom: 6 }}>
+          Reason <span style={{ fontWeight: 400, color: C.textMut }}>(optional — saved in Audit Logs)</span>
+        </label>
+        <input value={reason} onChange={e => setReason(e.target.value)} disabled={loading} maxLength={500}
+          placeholder="e.g. duplicate upload, test invoice"
+          style={{
+            width: '100%', boxSizing: 'border-box', padding: '9px 12px', borderRadius: 8,
+            border: `1.5px solid ${C.borderMd}`, fontSize: 14.5, color: C.text, outline: 'none',
+          }}
+          onKeyDown={e => e.key === 'Enter' && canGo && run()} />
+        {error && <div style={{ fontSize: 13.5, color: C.red, marginTop: 10 }}>{error}</div>}
+      </ModalBody>
+      <ModalFooter>
+        <Btn variant="secondary" onClick={onClose} disabled={loading}>Cancel</Btn>
+        <Btn variant="danger" onClick={run} disabled={!canGo}>
+          {loading ? <><Spinner /> Deleting…</> : <><Trash2 size={13} /> Delete {noun}</>}
+        </Btn>
+      </ModalFooter>
+    </Modal>
+  )
+}
+
+/** Row checkbox — clicks never open the invoice. */
+const RowCheck = ({ checked, onChange, label, indeterminate }) => (
+  <input type="checkbox" aria-label={label} checked={checked}
+    ref={el => { if (el) el.indeterminate = !!indeterminate }}
+    onClick={e => e.stopPropagation()} onChange={e => onChange(e.target.checked)}
+    style={{ width: 16, height: 16, margin: 0, accentColor: C.primary, cursor: 'pointer', verticalAlign: 'middle' }} />
+)
 
 let toastSeq = 0   // ids for the row-action notices
 
@@ -473,6 +576,44 @@ export default function Master() {
   // Open the status-action modal for the 4 new manual status transitions.
   const openStatusAction = (inv, targetStatus) => setStatusAction({ inv, action: targetStatus })
 
+  // ── Selection (for bulk delete). Kept across pages; cleared when the tab, search or status filter changes.
+  const selKey = JSON.stringify([tab, debouncedSearch, statusFilter])
+  const [selState, setSelState] = useState({ key: selKey, rows: {} })
+  const selected = selState.key === selKey ? selState.rows : {}
+  const updateSelected = (fn) => setSelState(s => ({ key: selKey, rows: fn(s.key === selKey ? s.rows : {}) }))
+  const selectedList = Object.values(selected)
+  const toggleRow = (inv, on) => updateSelected(rows => {
+    const next = { ...rows }
+    if (on) next[inv.id] = inv; else delete next[inv.id]
+    return next
+  })
+  const pageSelected = list.filter(i => selected[i.id]).length
+  const allPageSelected = list.length > 0 && pageSelected === list.length
+  const togglePage = (on) => updateSelected(rows => {
+    const next = { ...rows }
+    for (const i of list) { if (on) next[i.id] = i; else delete next[i.id] }
+    return next
+  })
+  const clearSelection = () => updateSelected(() => ({}))
+
+  const [deleteTarget, setDeleteTarget] = useState(null)   // invoices to confirm deleting
+  const onDeleted = ({ deleted = [], failed = [] } = {}) => {
+    updateSelected(rows => {
+      const next = { ...rows }
+      for (const d of deleted) delete next[d.id]
+      return next
+    })
+    if (deleted.length) {
+      pushToast('success', deleted.length === 1
+        ? `Invoice ${deleted[0].invoice_number} deleted — restore it from Deleted Invoices if needed.`
+        : `${deleted.length} invoices deleted — restore them from Deleted Invoices if needed.`)
+    }
+    if (failed.length) {
+      pushToast('danger', `Not deleted: ${failed.map(f => `${f.invoice_number || 'invoice'} (${f.error})`).join('; ')}`)
+    }
+    fetchInvoices()
+  }
+
   return (
     <div>
 
@@ -536,6 +677,28 @@ export default function Master() {
             </span>
           )}
         </div>
+        {selectedList.length > 0 && (
+          /* ── Bulk actions for the ticked invoices ── */
+          <div role="region" aria-label="Selected invoices" style={{
+            position: 'sticky', top: 0, zIndex: 3,
+            padding: '10px 16px', borderBottom: `1px solid ${C.border}`, background: C.infoLt,
+            display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap',
+          }}>
+            <span style={{ fontSize: 14.5, fontWeight: 700, color: C.text }}>
+              {selectedList.length} selected
+              <span style={{ fontWeight: 500, color: C.textSm }}> · {fmt(selectedList.reduce((s, i) => s + Number(i.invoice_amount || 0), 0))}</span>
+            </span>
+            {!allPageSelected && list.length > 0 && (
+              <Btn size="sm" variant="ghost" onClick={() => togglePage(true)}>Select all {list.length} on this page</Btn>
+            )}
+            <Btn size="sm" variant="ghost" onClick={clearSelection}>Clear</Btn>
+            <div style={{ marginLeft: 'auto' }}>
+              <Btn size="sm" variant="danger" onClick={() => setDeleteTarget(selectedList)}>
+                <Trash2 size={13} /> Delete selected
+              </Btn>
+            </div>
+          </div>
+        )}
         {loadError && (
           <div style={{ padding: '8px 16px', background: C.redLt, color: C.red, fontSize: 14, borderBottom: `1px solid ${C.border}` }}>{loadError}</div>
         )}
@@ -554,7 +717,10 @@ export default function Master() {
                 background: ROW_BG[inv.status] || '#fff', cursor: 'pointer',
               }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8, gap: 6 }}>
-                  <span style={{ fontFamily: 'monospace', fontWeight: 700, fontSize: 15.5 }}>{inv.invoice_number}</span>
+                  <span style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                    <RowCheck checked={!!selected[inv.id]} onChange={on => toggleRow(inv, on)} label={`Select invoice ${inv.invoice_number}`} />
+                    <span style={{ fontFamily: 'monospace', fontWeight: 700, fontSize: 15.5 }}>{inv.invoice_number}</span>
+                  </span>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                     {inv.resubmit_count > 0 && (
                       <span style={{ background: inv.resubmit_count >= 3 ? C.redLt : '#fef3c7', color: inv.resubmit_count >= 3 ? C.red : '#92400e', borderRadius: 9999, fontSize: 11, fontWeight: 700, padding: '1px 7px' }}>↻ {inv.resubmit_count}×</span>
@@ -590,6 +756,7 @@ export default function Master() {
                     { label: 'Mark Ryder Paid',   onClick: () => handleMarkStatus(inv, 'mark_ryder_paid') },
                     { label: 'Mark Paid (override)', onClick: () => handleMarkStatus(inv, 'mark_paid_override') },
                     { label: 'Cancel Invoice', danger: true, onClick: () => handleMarkStatus(inv, 'set_status', 'Cancelled') },
+                    { label: 'Delete Invoice', danger: true, onClick: () => setDeleteTarget([inv]) },
                   ]} />}
                 </div>
               </div>
@@ -606,6 +773,10 @@ export default function Master() {
           <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: 1040 }}>
             <thead>
               <tr>
+                <TH style={{ width: 36, padding: '0 4px 0 14px' }}>
+                  <RowCheck checked={allPageSelected} indeterminate={pageSelected > 0 && !allPageSelected}
+                    onChange={togglePage} label="Select all invoices on this page" />
+                </TH>
                 <TH>Invoice Date</TH>
                 <TH>Invoice #</TH>
                 <TH>PO #</TH>
@@ -625,6 +796,9 @@ export default function Master() {
                   style={{ background: ROW_BG[inv.status] || '#fff', cursor: 'pointer' }}
                   onClick={() => setDetailModal(inv)}
                 >
+                  <TD style={{ width: 36, padding: '0 4px 0 14px' }} onClick={e => { e.stopPropagation(); toggleRow(inv, !selected[inv.id]) }}>
+                    <RowCheck checked={!!selected[inv.id]} onChange={on => toggleRow(inv, on)} label={`Select invoice ${inv.invoice_number}`} />
+                  </TD>
                   <TD muted style={NOWRAP}>{new Date(inv.invoice_date).toLocaleDateString()}</TD>
                   <TD mono style={{ ...NOWRAP, fontWeight: 600, color: C.textB }}>{inv.invoice_number}</TD>
                   <TD mono muted style={NOWRAP}>{inv.po_number || <Dash />}</TD>
@@ -671,13 +845,14 @@ export default function Master() {
                       { label: 'Mark Paid (override)', onClick: () => handleMarkStatus(inv, 'mark_paid_override') },
                       { label: 'Resubmit',  onClick: () => handleMarkStatus(inv, 'resubmit') },
                       { label: 'Cancel Invoice', danger: true, onClick: () => handleMarkStatus(inv, 'set_status', 'Cancelled') },
+                      { label: 'Delete Invoice', danger: true, onClick: () => setDeleteTarget([inv]) },
                     ]} />}
                   </TD>
                 </tr>
               ))}
               {list.length === 0 && (
                 <tr>
-                  <td colSpan={11} style={{ padding: '36px 16px', textAlign: 'center', fontSize: 14.5, color: C.textMut }}>
+                  <td colSpan={12} style={{ padding: '36px 16px', textAlign: 'center', fontSize: 14.5, color: C.textMut }}>
                     {search || statusFilter ? 'No invoices match these filters.' : 'No invoices.'}
                   </td>
                 </tr>
@@ -687,7 +862,7 @@ export default function Master() {
               <tfoot>
                 <tr style={{ background: '#f0faf5', borderTop: `2px solid ${C.primary}` }}>
                   {/* Same side padding as the body cells (12px) so totals sit under their columns */}
-                  <td colSpan={4} style={{ padding: '12px 12px', fontSize: 12, fontWeight: 700, color: C.primary, textTransform: 'uppercase', letterSpacing: '0.06em' }}>
+                  <td colSpan={5} style={{ padding: '12px 12px', fontSize: 12, fontWeight: 700, color: C.primary, textTransform: 'uppercase', letterSpacing: '0.06em' }}>
                     {pages > 1 ? `Page total (${list.length} of ${total})` : `Total (${list.length} shown)`}
                   </td>
                   <td style={{ padding: '12px 12px', textAlign: 'right', fontSize: 15, fontWeight: 700, color: C.primary, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>{fmt(listTotalInvoice)}</td>
@@ -724,6 +899,10 @@ export default function Master() {
 
       {detailModal && (
         <InvoiceDetailModal invoice={detailModal} onClose={() => setDetailModal(null)} onRefresh={fetchInvoices} />
+      )}
+
+      {deleteTarget && (
+        <DeleteInvoicesModal invoices={deleteTarget} onClose={() => setDeleteTarget(null)} onDone={onDeleted} />
       )}
 
       {statusAction && (
