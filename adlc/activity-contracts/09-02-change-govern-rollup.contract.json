@@ -1,0 +1,62 @@
+{
+  "schema": "code-studio-activity-contract-v1",
+  "contractId": "EAC-09.02",
+  "name": "Change Govern Rollup Closure Contract",
+  "activityId": "09.02",
+  "activityKey": "change-govern-rollup",
+  "templateKind": "singleton",
+  "requiredOutputs": [
+    {
+      "key": "change-traceability",
+      "path": "stages/govern/change-control/change-traceability.md",
+      "required": true,
+      "minBytes": 900
+    },
+    {
+      "key": "latest-run",
+      "path": "stages/govern/change-control/latest-run.md",
+      "required": true,
+      "minBytes": 50
+    }
+  ],
+  "requiredRunRecordTriplets": [
+    {
+      "key": "run-record-triplet",
+      "root": "stages/govern/change-control/agent-run-record",
+      "required": true,
+      "requiredSuffixes": [
+        "-worklog.md",
+        "-traceability.md",
+        "-handoff.md"
+      ]
+    }
+  ],
+  "requiredEvidenceSignals": [
+    {
+      "key": "traceability",
+      "path": "stages/govern/change-control/change-traceability.md",
+      "mustContainAll": [
+        "What Changed",
+        "What It Touched",
+        "How It Was Validated",
+        "Selected Stack / Tool Family",
+        "What Risk Remains",
+        "Release Impact"
+      ]
+    },
+    {
+      "key": "cr-to-evidence-trace",
+      "path": "stages/govern/change-control/change-traceability.md",
+      "mustContainAll": [
+        "CR ID",
+        "Change Slice",
+        "Direct Validation Evidence",
+        "Impacted Regression Evidence",
+        "Defects/Waivers/Retests"
+      ]
+    }
+  ],
+  "validator": {
+    "command": "node codestudioSAA/scripts/validate-activity-contract.mjs --activity 09.02"
+  }
+}

@@ -1,0 +1,181 @@
+{
+  "schema": "code-studio-activity-contract-v1",
+  "contractId": "EAC-05.07",
+  "name": "QA Evidence And Exit Report Closure Contract",
+  "activityId": "05.07",
+  "activityKey": "05-7-qa-evidence-exit",
+  "templateKind": "singleton",
+  "purpose": "Executable Definition of Done for the final Test-stage QA evidence rollup and exit recommendation.",
+  "requiredOutputs": [
+    {
+      "key": "qa-status-dashboard",
+      "path": "stages/test/qa-status-dashboard.md",
+      "required": true,
+      "minBytes": 2000,
+      "description": "Central QA readiness dashboard updated with final Test-stage rollup."
+    },
+    {
+      "key": "test-exit-report",
+      "path": "stages/test/test-exit-report.md",
+      "required": true,
+      "minBytes": 1800,
+      "description": "Test exit report with recommendation basis and release impact."
+    },
+    {
+      "key": "activity-latest-run",
+      "path": "stages/test/qa-evidence-exit/latest-run.md",
+      "required": true,
+      "minBytes": 50,
+      "description": "QA Evidence And Exit latest run pointer."
+    }
+  ],
+  "requiredRunRecordTriplets": [
+    {
+      "key": "activity-run-record-triplet",
+      "root": "stages/test/qa-evidence-exit/agent-run-record",
+      "required": true,
+      "requiredSuffixes": [
+        "-worklog.md",
+        "-traceability.md",
+        "-handoff.md"
+      ],
+      "description": "QA Evidence And Exit worklog, traceability, and handoff records."
+    }
+  ],
+  "requiredHeadings": [
+    {
+      "key": "exit-source-context",
+      "path": "stages/test/test-exit-report.md",
+      "heading": "## Source Context"
+    },
+    {
+      "key": "exit-recommendation",
+      "path": "stages/test/test-exit-report.md",
+      "heading": "## Exit Recommendation"
+    },
+    {
+      "key": "exit-criteria-assessment",
+      "path": "stages/test/test-exit-report.md",
+      "heading": "## Exit Criteria Assessment"
+    },
+    {
+      "key": "defect-and-retest-posture",
+      "path": "stages/test/test-exit-report.md",
+      "heading": "## Defect And Retest Posture"
+    },
+    {
+      "key": "capability-readiness-rollup",
+      "path": "stages/test/test-exit-report.md",
+      "heading": "## Capability Readiness Rollup"
+    },
+    {
+      "key": "pending-evidence-and-release-impact",
+      "path": "stages/test/test-exit-report.md",
+      "heading": "## Pending Evidence And Release Impact"
+    },
+    {
+      "key": "waiver-and-accepted-risk-rollup",
+      "path": "stages/test/test-exit-report.md",
+      "heading": "## Waiver And Accepted Risk Rollup"
+    },
+    {
+      "key": "govern-traceability-handoff",
+      "path": "stages/test/test-exit-report.md",
+      "heading": "## Govern Traceability Handoff"
+    },
+    {
+      "key": "govern-and-deploy-handoff",
+      "path": "stages/test/test-exit-report.md",
+      "heading": "## Govern And Deploy Handoff"
+    },
+    {
+      "key": "qa-overall-readiness",
+      "path": "stages/test/qa-status-dashboard.md",
+      "heading": "## Overall QA Readiness"
+    },
+    {
+      "key": "qa-capability-evidence-status",
+      "path": "stages/test/qa-status-dashboard.md",
+      "heading": "## Capability Evidence Status"
+    },
+    {
+      "key": "qa-gate-notes",
+      "path": "stages/test/qa-status-dashboard.md",
+      "heading": "## QA Gate Notes"
+    }
+  ],
+  "requiredEvidenceSignals": [
+    {
+      "key": "exit-recommendation-vocabulary",
+      "path": "stages/test/test-exit-report.md",
+      "mustContainAny": [
+        "pass",
+        "conditional-pass",
+        "blocked",
+        "fail"
+      ]
+    },
+    {
+      "key": "capability-independence",
+      "path": "stages/test/test-exit-report.md",
+      "mustContainAll": [
+        "unit-validation",
+        "component-validation",
+        "browser-e2e-validation",
+        "visual-parity-validation"
+      ]
+    },
+    {
+      "key": "release-impact-trace",
+      "path": "stages/test/test-exit-report.md",
+      "mustContainAll": [
+        "Release impact",
+        "Defect",
+        "Waiver",
+        "Retest",
+        "Govern"
+      ]
+    },
+    {
+      "key": "qa-dashboard-truth-view",
+      "path": "stages/test/qa-status-dashboard.md",
+      "mustContainAll": [
+        "Requirements coverage",
+        "Flow coverage",
+        "Slice QA status",
+        "Release quality gate"
+      ]
+    }
+  ],
+  "forbiddenContent": [
+    {
+      "key": "template-placeholder-residue",
+      "path": "stages/test/test-exit-report.md",
+      "pattern": "<[^>\\n]+>",
+      "flags": "u",
+      "description": "Generated test-exit-report.md must not retain template placeholder tokens."
+    },
+    {
+      "key": "dashboard-template-placeholder-residue",
+      "path": "stages/test/qa-status-dashboard.md",
+      "pattern": "<[^>\\n]+>",
+      "flags": "u",
+      "description": "Generated qa-status-dashboard.md must not retain template placeholder tokens."
+    }
+  ],
+  "completionRules": [
+    "All requiredOutputs must exist and satisfy minBytes.",
+    "The QA Evidence And Exit run folder must include worklog, traceability, and handoff records.",
+    "The exit report and QA dashboard must preserve required template headings.",
+    "The recommendation must be one of pass, conditional-pass, blocked, or fail.",
+    "Capability evidence, defects, remediation status, waivers, blockers, retest status, pending evidence, and release impact must be visible.",
+    "Govern and Deploy handoff surfaces must be explicitly populated."
+  ],
+  "validator": {
+    "command": "node codestudioSAA/scripts/validate-activity-contract.mjs --activity 05.07",
+    "resultStatus": {
+      "pass": "contract-passed",
+      "fail": "contract-failed"
+    }
+  }
+}

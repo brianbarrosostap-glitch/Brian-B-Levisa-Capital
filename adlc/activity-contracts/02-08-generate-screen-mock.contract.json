@@ -1,0 +1,96 @@
+{
+  "schema": "code-studio-activity-contract-v1",
+  "contractId": "EAC-02.08",
+  "name": "Generate Screen Mock Closure Contract",
+  "activityId": "02.08",
+  "activityKey": "generate-screen-mock",
+  "templateKind": "repeatable",
+  "parameterKey": "mockId",
+  "purpose": "Executable Definition of Done for one repeatable Generate Screen Mock activity instance.",
+  "requiredOutputs": [
+    {
+      "key": "activity-latest-run",
+      "path": "stages/design/ui-design/screen-mocks/generate-screen-mock/latest-run.md",
+      "required": true,
+      "minBytes": 50,
+      "description": "Generate Screen Mock latest run pointer."
+    }
+  ],
+  "requiredRunRecordTriplets": [
+    {
+      "key": "activity-run-record-triplet",
+      "root": "stages/design/ui-design/screen-mocks/generate-screen-mock/agent-run-record",
+      "required": true,
+      "requiredSuffixes": [
+        "-worklog.md",
+        "-traceability.md",
+        "-handoff.md"
+      ],
+      "description": "Generate Screen Mock worklog, traceability, and handoff records."
+    }
+  ],
+  "screenMockInstanceRules": {
+    "inventoryPath": "stages/design/ui-design/screen-mocks/screen-mock-inventory.md",
+    "mockIdColumn": "Mock ID",
+    "mockPathColumn": "Mock Path",
+    "uiContractPathColumn": "UI Contract Path",
+    "authorityColumn": "Authority Level",
+    "readinessColumn": "Parity Readiness",
+    "allowedAuthorityLevels": [
+      "required parity",
+      "close reference",
+      "inspiration only"
+    ],
+    "allowedCompletionReadiness": [
+      "generated",
+      "review-ready",
+      "approved"
+    ]
+  },
+  "requiredHtmlSignals": [
+    "<!doctype html>",
+    "<html",
+    "<body",
+    "<main"
+  ],
+  "requiredUiContractHeadings": [
+    "## Contract Identity",
+    "## Source Trace",
+    "## Design System Dependencies",
+    "## Shell Contract",
+    "## Screen Region Contract",
+    "## Field, Action, And State Contract",
+    "## Accessibility And Responsive Contract"
+  ],
+  "forbiddenHtmlContent": [
+    {
+      "key": "visible-metadata-bloat",
+      "pattern": "Mock ID|Requirement References|Flow References|Authority Level|Route/workspace|Primary role|Material state note|Implementation guidance",
+      "flags": "iu",
+      "description": "Generated HTML must render only product UI; metadata belongs in the UI contract sidecar."
+    },
+    {
+      "key": "placeholder-screen-shell",
+      "pattern": "placeholder|lorem ipsum|sample dashboard|generic workspace",
+      "flags": "iu",
+      "description": "Generated HTML must not be a placeholder shell or generic sample screen."
+    }
+  ],
+  "completionRules": [
+    "Exactly one selected mock instance is generated or revised per run.",
+    "The selected mock row must exist in screen-mock-inventory.md and must not be blocked or not-applicable.",
+    "The selected HTML mock file must exist at the inventory Mock Path and start with <!doctype html>.",
+    "The selected UI contract sidecar must exist at the inventory UI Contract Path and preserve the required contract headings.",
+    "The HTML must render end-user product UI only; metadata, rationale, route, role, requirement, flow, and implementation guidance belong in the UI contract sidecar.",
+    "The HTML must use the approved global shell/design-system contract and contain substantive route-specific main content.",
+    "The activity run folder must include latest-run plus worklog, traceability, and handoff records.",
+    "The inventory selected row readiness must be generated, review-ready, or approved after successful generation."
+  ],
+  "validator": {
+    "command": "node codestudioSAA/scripts/validate-activity-contract.mjs --activity 02.08 --mock <mockId>",
+    "resultStatus": {
+      "pass": "contract-passed",
+      "fail": "contract-failed"
+    }
+  }
+}

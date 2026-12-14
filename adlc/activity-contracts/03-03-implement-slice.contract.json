@@ -1,0 +1,183 @@
+{
+  "schema": "code-studio-activity-contract-v1",
+  "contractId": "EAC-03.03",
+  "name": "Implement Slice Closure Contract",
+  "activityId": "03.03",
+  "activityKey": "implement-slice",
+  "templateKind": "repeatable",
+  "instanceKey": "sliceKey",
+  "purpose": "Executable Definition of Done for each 03.03 Implement Slice instance.",
+  "parameters": [
+    {
+      "key": "sliceKey",
+      "required": true,
+      "description": "Slice id or folder key, such as S6."
+    }
+  ],
+  "requiredOutputs": [
+    {
+      "key": "slice-low-level-design",
+      "path": "slices/{sliceKey}/low-level-design.md",
+      "required": true,
+      "minBytes": 200,
+      "description": "Slice-local low-level design."
+    },
+    {
+      "key": "slice-prompt",
+      "path": "slices/{sliceKey}/prompt.md",
+      "required": true,
+      "minBytes": 200,
+      "description": "Slice-local executable implementation prompt."
+    },
+    {
+      "key": "slice-implementation-evidence",
+      "path": "slices/{sliceKey}/implementation-evidence.md",
+      "required": true,
+      "minBytes": 200,
+      "description": "Slice-local implementation and verification evidence."
+    },
+    {
+      "key": "slice-latest-run",
+      "path": "slices/{sliceKey}/latest-run.md",
+      "required": true,
+      "minBytes": 50,
+      "description": "Slice-local latest run pointer."
+    },
+    {
+      "key": "activity-latest-run",
+      "path": "stages/develop/implement-slice/latest-run.md",
+      "required": true,
+      "minBytes": 50,
+      "description": "Activity-level latest run pointer for Implement Slice."
+    }
+  ],
+  "requiredRunRecordTriplets": [
+    {
+      "key": "slice-run-record-triplet",
+      "root": "slices/{sliceKey}/agent-run-record",
+      "required": true,
+      "requiredSuffixes": [
+        "-worklog.md",
+        "-traceability.md",
+        "-handoff.md"
+      ],
+      "description": "Slice-local worklog, traceability, and handoff records."
+    },
+    {
+      "key": "activity-run-record-triplet",
+      "root": "stages/develop/implement-slice/agent-run-record",
+      "required": true,
+      "requiredSuffixes": [
+        "-worklog.md",
+        "-traceability.md",
+        "-handoff.md"
+      ],
+      "description": "Activity-level worklog, traceability, and handoff records."
+    }
+  ],
+  "requiredEvidenceSignals": [
+    {
+      "key": "source-traceability",
+      "path": "slices/{sliceKey}/implementation-evidence.md",
+      "mustContainAny": [
+        "Requirement",
+        "Flow",
+        "Trace"
+      ]
+    },
+    {
+      "key": "qa-capability-disposition",
+      "path": "slices/{sliceKey}/implementation-evidence.md",
+      "mustContainAny": [
+        "Project Tool Capability Evidence",
+        "QA Overlay",
+        "unit-validation",
+        "component-validation"
+      ]
+    },
+    {
+      "key": "stack-tool-family-evidence",
+      "path": "slices/{sliceKey}/implementation-evidence.md",
+      "mustContainAny": [
+        "Selected Stack / Tool Family",
+        "selected stack",
+        "tool family"
+      ]
+    },
+    {
+      "key": "closure-status",
+      "path": "slices/{sliceKey}/implementation-evidence.md",
+      "mustContainAny": [
+        "pending",
+        "blocked",
+        "waived",
+        "not-applicable",
+        "pass",
+        "fail"
+      ]
+    }
+  ],
+  "validationCapabilityClosureRules": [
+    {
+      "key": "unit-validation-closure",
+      "path": "slices/{sliceKey}/implementation-evidence.md",
+      "capability": "unit-validation",
+      "required": true,
+      "allowedClosureDispositions": [
+        "pass",
+        "passed",
+        "fail",
+        "failed",
+        "blocked",
+        "waived",
+        "not-applicable",
+        "not applicable"
+      ],
+      "pendingRequiresExplicitDisposition": true,
+      "description": "Implemented slice closure cannot pass with unit-validation merely pending. Unit validation must have capability-specific evidence or an explicit blocked, waived, or not-applicable disposition."
+    },
+    {
+      "key": "component-validation-closure",
+      "path": "slices/{sliceKey}/implementation-evidence.md",
+      "capability": "component-validation",
+      "required": false,
+      "requiredWhenEvidenceMentionsAny": [
+        "component-validation",
+        "UI-bearing",
+        "Screen Mock",
+        "screen mock",
+        "Angular component",
+        "React component"
+      ],
+      "allowedClosureDispositions": [
+        "pass",
+        "passed",
+        "fail",
+        "failed",
+        "blocked",
+        "waived",
+        "not-applicable",
+        "not applicable"
+      ],
+      "pendingRequiresExplicitDisposition": true,
+      "description": "UI-bearing implemented slice closure cannot pass with component-validation merely pending. Component validation must have capability-specific evidence or an explicit blocked, waived, or not-applicable disposition."
+    }
+  ],
+  "completionRules": [
+    "All requiredOutputs must exist, be non-empty, and satisfy minBytes.",
+    "All requiredRunRecordTriplets must have at least one run folder containing every required suffix.",
+    "All requiredEvidenceSignals must be present or the run is incomplete.",
+    "unit-validation is required for implemented slice closure and cannot be left pending unless explicitly blocked, waived, or not-applicable with rationale.",
+    "component-validation is required for UI-bearing implemented slice closure and cannot be left pending unless explicitly blocked, waived, or not-applicable with rationale.",
+    "Implementation evidence must preserve selected stack/tool-family context for required project tool capability rows.",
+    "Missing required outputs cannot be silently treated as complete.",
+    "The slice cannot be reported as verified unless required validation capability evidence is present or explicitly dispositioned."
+  ],
+  "validator": {
+    "command": "node codestudioSAA/scripts/validate-activity-contract.mjs --activity 03.03 --slice {sliceKey}",
+    "resultStatus": {
+      "pass": "contract-passed",
+      "fail": "contract-failed"
+    }
+  }
+}

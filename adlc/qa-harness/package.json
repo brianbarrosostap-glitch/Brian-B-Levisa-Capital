@@ -1,0 +1,26 @@
+{
+  "name": "levisa-qa-harness",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "description": "CR-001 quality gate for the Levisa Capital portal. Read-only against the portal: no portal file, config or dependency is changed.",
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:deno": "deno test --config tests/deno/deno.json --no-lock --allow-env --allow-read tests/deno/",
+    "test:e2e": "node tests/e2e/smoke.mjs",
+    "test:e2e:dist": "node tests/e2e/smoke.mjs --use-dist",
+    "quality": "npm run test && npm run test:deno && npm run test:e2e",
+    "portal:build": "npm --prefix ../.. run build",
+    "portal:lint": "npm --prefix ../.. run lint"
+  },
+  "devDependencies": {
+    "@testing-library/dom": "10.4.2",
+    "@testing-library/jest-dom": "8.0.0",
+    "@testing-library/react": "16.3.3",
+    "axe-core": "4.14.1",
+    "jsdom": "31.3.0",
+    "playwright-core": "1.62.1",
+    "vitest": "5.1.2"
+  }
+}

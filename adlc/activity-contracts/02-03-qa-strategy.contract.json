@@ -1,0 +1,239 @@
+{
+  "schema": "code-studio-activity-contract-v1",
+  "contractId": "EAC-02.03",
+  "name": "QA Strategy Closure Contract",
+  "activityId": "02.03",
+  "activityKey": "qa-strategy",
+  "aliases": [
+    "EAC-02.03"
+  ],
+  "templateKind": "singleton",
+  "purpose": "Executable Definition of Done for the QA Strategy activity, including human-confirmed QA capability scope and project tool capability selection.",
+  "requiredOutputs": [
+    {
+      "key": "qa-strategy",
+      "path": "stages/design/architecture-hld/qa-strategy.md",
+      "required": true,
+      "minBytes": 1000,
+      "description": "Project-level QA Strategy artifact."
+    },
+    {
+      "key": "activity-latest-run",
+      "path": "stages/design/architecture-hld/qa-strategy/latest-run.md",
+      "required": true,
+      "minBytes": 50,
+      "description": "QA Strategy latest run pointer."
+    }
+  ],
+  "requiredRunRecordTriplets": [
+    {
+      "key": "activity-run-record-triplet",
+      "root": "stages/design/architecture-hld/qa-strategy/agent-run-record",
+      "required": true,
+      "requiredSuffixes": [
+        "-worklog.md",
+        "-traceability.md",
+        "-handoff.md"
+      ],
+      "description": "QA Strategy worklog, traceability, and handoff records."
+    }
+  ],
+  "requiredHeadings": [
+    {
+      "key": "decision-log",
+      "path": "stages/design/architecture-hld/qa-strategy.md",
+      "heading": "## Decision Log"
+    },
+    {
+      "key": "validation-capability-scope",
+      "path": "stages/design/architecture-hld/qa-strategy.md",
+      "heading": "## Required Validation Capability Scope"
+    },
+    {
+      "key": "project-tool-capability-selection",
+      "path": "stages/design/architecture-hld/qa-strategy.md",
+      "heading": "## Required Project Tool Capability Selection"
+    },
+    {
+      "key": "stack-aware-qa-tooling-matrix",
+      "path": "stages/design/architecture-hld/qa-strategy.md",
+      "heading": "## Required Stack-Aware QA Tooling Matrix"
+    },
+    {
+      "key": "capability-decision-matrix",
+      "path": "stages/design/architecture-hld/qa-strategy.md",
+      "heading": "### Capability Decision Matrix"
+    },
+    {
+      "key": "selection-criteria",
+      "path": "stages/design/architecture-hld/qa-strategy.md",
+      "heading": "### Selection Criteria And Constraints"
+    },
+    {
+      "key": "downstream-consumption-contract",
+      "path": "stages/design/architecture-hld/qa-strategy.md",
+      "heading": "### Downstream Consumption Contract"
+    },
+    {
+      "key": "failure-policy",
+      "path": "stages/design/architecture-hld/qa-strategy.md",
+      "heading": "### Failure, Defect, Waiver, And Retest Policy"
+    },
+    {
+      "key": "qa-coverage-model",
+      "path": "stages/design/architecture-hld/qa-strategy.md",
+      "heading": "## Required QA Coverage Model"
+    },
+    {
+      "key": "requirement-flow-feature-coverage",
+      "path": "stages/design/architecture-hld/qa-strategy.md",
+      "heading": "### Requirement / Flow / Feature Coverage Matrix"
+    },
+    {
+      "key": "persona-role-coverage",
+      "path": "stages/design/architecture-hld/qa-strategy.md",
+      "heading": "### Persona And Role Coverage Matrix"
+    },
+    {
+      "key": "data-state-coverage",
+      "path": "stages/design/architecture-hld/qa-strategy.md",
+      "heading": "### Data And State Coverage Matrix"
+    },
+    {
+      "key": "non-functional-coverage",
+      "path": "stages/design/architecture-hld/qa-strategy.md",
+      "heading": "### Non-Functional And Cross-Cutting Coverage Matrix"
+    },
+    {
+      "key": "test-case-evidence-inventory",
+      "path": "stages/design/architecture-hld/qa-strategy.md",
+      "heading": "### Test Case And Evidence Inventory Expectations"
+    }
+  ],
+  "requiredEvidenceSignals": [
+    {
+      "key": "capability-independence",
+      "path": "stages/design/architecture-hld/qa-strategy.md",
+      "mustContainAny": [
+        "Validation Capability Independence Rule",
+        "capability-specific evidence"
+      ]
+    },
+    {
+      "key": "human-confirmed-or-deferred-decisions",
+      "path": "stages/design/architecture-hld/qa-strategy.md",
+      "mustContainAny": [
+        "user-confirmed",
+        "user-overridden",
+        "user-deferred",
+        "externally-blocked",
+        "not-applicable"
+      ]
+    },
+    {
+      "key": "downstream-consumption",
+      "path": "stages/design/architecture-hld/qa-strategy.md",
+      "mustContainAny": [
+        "03.01",
+        "03.02",
+        "03.03",
+        "05 Test",
+        "Govern"
+      ]
+    },
+    {
+      "key": "stack-aware-tooling",
+      "path": "stages/design/architecture-hld/qa-strategy.md",
+      "mustContainAny": [
+        "Selected Stack / Surface",
+        "stack-aware",
+        "qa-tooling-stack-matrix"
+      ]
+    }
+  ],
+  "requiredContentRows": [
+    {
+      "key": "unit-validation",
+      "path": "stages/design/architecture-hld/qa-strategy.md",
+      "mustContain": "unit-validation"
+    },
+    {
+      "key": "component-validation",
+      "path": "stages/design/architecture-hld/qa-strategy.md",
+      "mustContain": "component-validation"
+    },
+    {
+      "key": "api-contract-validation",
+      "path": "stages/design/architecture-hld/qa-strategy.md",
+      "mustContain": "api-contract-validation"
+    },
+    {
+      "key": "browser-e2e-validation",
+      "path": "stages/design/architecture-hld/qa-strategy.md",
+      "mustContain": "browser-e2e-validation"
+    },
+    {
+      "key": "visual-parity-validation",
+      "path": "stages/design/architecture-hld/qa-strategy.md",
+      "mustContain": "visual-parity-validation"
+    },
+    {
+      "key": "accessibility-validation",
+      "path": "stages/design/architecture-hld/qa-strategy.md",
+      "mustContain": "accessibility-validation"
+    },
+    {
+      "key": "security-validation",
+      "path": "stages/design/architecture-hld/qa-strategy.md",
+      "mustContain": "security-validation"
+    },
+    {
+      "key": "test-data-management",
+      "path": "stages/design/architecture-hld/qa-strategy.md",
+      "mustContain": "test-data-management"
+    },
+    {
+      "key": "data-quality-validation",
+      "path": "stages/design/architecture-hld/qa-strategy.md",
+      "mustContain": "data-quality-validation"
+    },
+    {
+      "key": "performance-validation",
+      "path": "stages/design/architecture-hld/qa-strategy.md",
+      "mustContain": "performance-validation"
+    }
+  ],
+  "forbiddenContent": [
+    {
+      "key": "template-placeholder-residue",
+      "path": "stages/design/architecture-hld/qa-strategy.md",
+      "pattern": "<[^>\\n]+>",
+      "flags": "u",
+      "description": "Generated QA Strategy must not retain template placeholder tokens."
+    },
+    {
+      "key": "collapsed-unit-component-vocabulary",
+      "path": "stages/design/architecture-hld/qa-strategy.md",
+      "pattern": "unit-and-component-validation",
+      "flags": "iu",
+      "description": "unit-validation and component-validation must remain separate capabilities."
+    }
+  ],
+  "completionRules": [
+    "All requiredOutputs must exist and satisfy minBytes.",
+    "The QA Strategy activity run folder must include worklog, traceability, and handoff records.",
+    "All required template headings must be present without renaming or collapse.",
+    "The QA Strategy must include stack-aware tooling guidance mapped to selected or pending frontend, backend/runtime, and datastore decisions.",
+    "All required validation capabilities must be represented as independent rows or explicit records.",
+    "Testing type and project tool capability decisions must be user-confirmed, user-overridden, user-deferred, externally blocked, or marked not-applicable before the activity is reported complete.",
+    "The artifact must define downstream consumption into Develop, Test, and Govern.",
+    "Template placeholder residue and collapsed unit/component vocabulary fail closure."
+  ],
+  "validator": {
+    "command": "node codestudioSAA/scripts/validate-activity-contract.mjs --activity 02.03",
+    "resultStatus": {
+      "pass": "contract-passed",
+      "fail": "contract-failed"
+    }
+  }
+}

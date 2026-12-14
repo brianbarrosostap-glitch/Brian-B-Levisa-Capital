@@ -1,0 +1,55 @@
+{
+  "schema": "code-studio-activity-contract-v1",
+  "contractId": "EAC-03.06",
+  "name": "Change Slice Planning Closure Contract",
+  "activityId": "03.06",
+  "activityKey": "change-slice-planning",
+  "templateKind": "singleton",
+  "requiredOutputs": [
+    {
+      "key": "change-slice-plan",
+      "path": "stages/change-control/change-slice-plan.md",
+      "required": true,
+      "minBytes": 700
+    },
+    {
+      "key": "change-slice-index",
+      "path": "stages/change-control/change-slice-index.md",
+      "required": true,
+      "minBytes": 300
+    },
+    {
+      "key": "latest-run",
+      "path": "stages/change-control/change-slice-planning/latest-run.md",
+      "required": true,
+      "minBytes": 50
+    }
+  ],
+  "requiredRunRecordTriplets": [
+    {
+      "key": "run-record-triplet",
+      "root": "stages/change-control/change-slice-planning/agent-run-record",
+      "required": true,
+      "requiredSuffixes": [
+        "-worklog.md",
+        "-traceability.md",
+        "-handoff.md"
+      ]
+    }
+  ],
+  "requiredEvidenceSignals": [
+    {
+      "key": "slice-index",
+      "path": "stages/change-control/change-slice-index.md",
+      "mustContainAll": [
+        "Change Slice",
+        "CR-",
+        "Selected Stack / Tool Family",
+        "Status"
+      ]
+    }
+  ],
+  "validator": {
+    "command": "node codestudioSAA/scripts/validate-activity-contract.mjs --activity 03.06"
+  }
+}

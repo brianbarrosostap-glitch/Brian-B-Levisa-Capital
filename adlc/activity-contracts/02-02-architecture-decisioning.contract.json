@@ -1,0 +1,205 @@
+{
+  "schema": "code-studio-activity-contract-v1",
+  "contractId": "EAC-02.02",
+  "name": "Architecture Decisioning Closure Contract",
+  "activityId": "02.02",
+  "activityKey": "03-architecture",
+  "aliases": [
+    "EAC-02.02"
+  ],
+  "templateKind": "singleton",
+  "purpose": "Executable Definition of Done for Architecture Decisioning, including stack-neutral architecture ownership, stack decision checkpoint coverage, and downstream binding context.",
+  "requiredOutputs": [
+    {
+      "key": "high-level-design",
+      "path": "stages/design/architecture-hld/high-level-design.md",
+      "required": true,
+      "minBytes": 2500,
+      "description": "Authoritative high-level architecture baseline."
+    },
+    {
+      "key": "integration-architecture",
+      "path": "stages/design/architecture-hld/integration-architecture.md",
+      "required": true,
+      "minBytes": 300,
+      "description": "Integration architecture artifact or explicit not-applicable disposition."
+    },
+    {
+      "key": "data-architecture",
+      "path": "stages/design/architecture-hld/mongodb-data-architecture.md",
+      "required": true,
+      "minBytes": 300,
+      "description": "Data architecture artifact or explicit not-applicable/selection-pending disposition. The filename remains backward compatible until TSE3 neutralizes templates."
+    },
+    {
+      "key": "security-strategy",
+      "path": "stages/design/architecture-hld/security-strategy.md",
+      "required": true,
+      "minBytes": 500,
+      "description": "Security strategy artifact with implementation-significant security decisions."
+    },
+    {
+      "key": "activity-latest-run",
+      "path": "stages/design/architecture-hld/latest-run.md",
+      "required": true,
+      "minBytes": 50,
+      "description": "Architecture Decisioning latest run pointer."
+    }
+  ],
+  "requiredRunRecordTriplets": [
+    {
+      "key": "activity-run-record-triplet",
+      "root": "stages/design/architecture-hld/agent-run-record",
+      "required": true,
+      "requiredSuffixes": [
+        "-worklog.md",
+        "-traceability.md",
+        "-handoff.md"
+      ],
+      "description": "Architecture Decisioning worklog, traceability, and handoff records."
+    }
+  ],
+  "requiredHeadings": [
+    {
+      "key": "source-context",
+      "path": "stages/design/architecture-hld/high-level-design.md",
+      "heading": "## Source Context"
+    },
+    {
+      "key": "stack-decision-checkpoint",
+      "path": "stages/design/architecture-hld/high-level-design.md",
+      "heading": "## Stack Decision Checkpoint"
+    },
+    {
+      "key": "stack-decision-matrix",
+      "path": "stages/design/architecture-hld/high-level-design.md",
+      "heading": "### Stack Decision Matrix"
+    },
+    {
+      "key": "specialist-contributor-plan",
+      "path": "stages/design/architecture-hld/high-level-design.md",
+      "heading": "### Specialist Contributor Plan"
+    },
+    {
+      "key": "downstream-stack-consumption",
+      "path": "stages/design/architecture-hld/high-level-design.md",
+      "heading": "### Downstream Stack Consumption"
+    },
+    {
+      "key": "decision-log",
+      "path": "stages/design/architecture-hld/high-level-design.md",
+      "heading": "## Decision Log"
+    }
+  ],
+  "requiredEvidenceSignals": [
+    {
+      "key": "tech-stack-contract-consumed",
+      "path": "stages/design/architecture-hld/high-level-design.md",
+      "mustContainAny": [
+        "adlc-tech-stack-decision-contract.md",
+        "Tech Stack Decision Contract"
+      ]
+    },
+    {
+      "key": "canonical-backend-options",
+      "path": "stages/design/architecture-hld/high-level-design.md",
+      "mustContainAll": [
+        "backend-node-typescript",
+        "backend-python",
+        "backend-dotnet",
+        "backend-java"
+      ]
+    },
+    {
+      "key": "canonical-datastore-options",
+      "path": "stages/design/architecture-hld/high-level-design.md",
+      "mustContainAll": [
+        "datastore-mongodb",
+        "datastore-postgres",
+        "datastore-mssql"
+      ]
+    },
+    {
+      "key": "human-confirmed-or-dispositioned-stack-decisions",
+      "path": "stages/design/architecture-hld/high-level-design.md",
+      "mustContainAny": [
+        "selected",
+        "recommended-pending-confirmation",
+        "selection-pending",
+        "deferred",
+        "externally-blocked",
+        "not-applicable"
+      ]
+    },
+    {
+      "key": "downstream-consumption",
+      "path": "stages/design/architecture-hld/high-level-design.md",
+      "mustContainAny": [
+        "02.05",
+        "03.01",
+        "05 Test",
+        "09 Govern"
+      ]
+    }
+  ],
+  "requiredContentRows": [
+    {
+      "key": "frontend-row",
+      "path": "stages/design/architecture-hld/high-level-design.md",
+      "mustContain": "Frontend / user experience surface"
+    },
+    {
+      "key": "backend-row",
+      "path": "stages/design/architecture-hld/high-level-design.md",
+      "mustContain": "Backend / service layer"
+    },
+    {
+      "key": "datastore-row",
+      "path": "stages/design/architecture-hld/high-level-design.md",
+      "mustContain": "Datastore / persistence"
+    },
+    {
+      "key": "identity-row",
+      "path": "stages/design/architecture-hld/high-level-design.md",
+      "mustContain": "Identity and access management"
+    },
+    {
+      "key": "hosting-row",
+      "path": "stages/design/architecture-hld/high-level-design.md",
+      "mustContain": "Hosting / runtime deployment"
+    }
+  ],
+  "forbiddenContent": [
+    {
+      "key": "template-placeholder-residue",
+      "path": "stages/design/architecture-hld/high-level-design.md",
+      "pattern": "<[^>\\n]+>",
+      "flags": "u",
+      "description": "Generated HLD must not retain template placeholder tokens."
+    },
+    {
+      "key": "unexplained-architecture-tbd",
+      "path": "stages/design/architecture-hld/high-level-design.md",
+      "pattern": "\\bTBD\\b(?![^\\n]*(externally blocked|explicitly deferred|owner|resolution trigger|not applicable|not-applicable|selection-pending))",
+      "flags": "iu",
+      "description": "Architecture-level TBDs must be externally blocked, explicitly deferred, owned, not-applicable, or selection-pending."
+    }
+  ],
+  "completionRules": [
+    "All requiredOutputs must exist and satisfy minBytes.",
+    "The Architecture Decisioning run folder must include worklog, traceability, and handoff records.",
+    "high-level-design.md must preserve the required stack decision checkpoint headings.",
+    "Stack decisions must include backend/runtime and datastore options using canonical IDs from the Tech Stack Decision Contract.",
+    "Stack decision status must use selected, recommended-pending-confirmation, selection-pending, deferred, externally-blocked, or not-applicable.",
+    "Material stack decisions must be user-confirmed, user-overridden, user-deferred, externally blocked, selected from approved sources, or marked not-applicable before the activity is reported complete.",
+    "Downstream consumption for Solution Design, Develop, Test, Govern, and dashboard must be recorded.",
+    "Template placeholder residue and unexplained architecture TBDs fail closure."
+  ],
+  "validator": {
+    "command": "node codestudioSAA/scripts/validate-activity-contract.mjs --activity 02.02",
+    "resultStatus": {
+      "pass": "contract-passed",
+      "fail": "contract-failed"
+    }
+  }
+}

@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Records · CodeStudioSAA</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+    />
+    <link rel="stylesheet" href="./assets/saa-ui.css" />
+  </head>
+  <body>
+    <div id="app">
+      <main class="app-content">
+        <div class="loading-state" aria-busy="true" aria-label="Loading records">
+          <div class="skeleton" style="height: 40px; width: 280px"></div>
+          <div class="skeleton" style="height: 320px"></div>
+        </div>
+      </main>
+    </div>
+
+    <script src="./workflow-dashboard.generated.js"></script>
+    <script src="./assets/saa-ui.js"></script>
+    <script>
+      (function () {
+        'use strict';
+
+        if (window.__SAA_RECORDS_INITIALIZED__) {
+          return;
+        }
+        window.__SAA_RECORDS_INITIALIZED__ = true;
+
+        const ui = window.SAAUI;
+        const { esc, icon, badge, cssKey, humanize } = ui;
+        const PAGE_SIZE = 20;
+
+        const VIEWS = {
+          artifacts: { label: 'Artifacts', icon: 'file', description: 'Every stage artifact the generator tracks, with population status and file path.' },
+          handoffs: { label: 'Handoffs', icon: 'handoff', description: 'Populated handoff files under stage agent-run-record folders.', metric: 'handoffs populated' },
+          worklogs: { label: 'Worklogs', icon: 'worklog', description: 'Populated worklogs under stage agent-run-record folders, with run metrics when recorded.' },
+          traceability: { label: 'Traceability', icon: 'trace', description: 'Populated traceability records under stage agent-run-record folders.', metric: 'traceability records' },
+        };
+
+        const params = new URLSearchParams(window.location.search);
+        const state = {
+          view: VIEWS[params.get('view')] ? params.get('view') : 'artifacts',
+          query: params.get('q') || '',
+          phase: params.get('phase') || 'all',
+          status: params.get('status') || 'all',
+          page: 1,
+        };
+
+        const content = ui.mountShell({
+          active: `records:${state.view}`,
+          breadcrumbs: [{ label: 'Dashboard', href: ui.DASHBOARD }, { label: 'Records' }, { label: VIEWS[state.view].label }],
+        });
+
+        if (!ui.data) {
+          content.innerHTML = ui.snapshotMissing();
+          return;
+        }
+
+        const rowsFor = (view) =>
+          view === 'artifacts' ? ui.allArtifacts() : ui.allRecords(view === 'traceability' ? 'traceability' : view);
+        const phases = ui.phases();
+
+        content.innerHTML = `
+          <header class="page-header">
+            <div class="page-header-main">
+              <div class="page-eyebrow">${icon('file', 'icon-sm')}Records</div>
+              <h1 class="page-title" id="records-title"></h1>
+              <p class="page-desc" id="records-desc"></p>
+            </div>
+          </header>
+          <section class="card">
+            <div class="tabs" role="tablist" aria-label="Record type" style="padding:0 14px">
+              ${Object.entries(VIEWS)
+                .map(([key, view]) => `<button class="tab" role="tab" type="button" data-view="${key}" aria-selected="${key === state.view}">${icon(view.icon, 'icon-sm')}${esc(view.label)}<span class="count">${rowsFor(key).length}</span></button>`)
+                .join('')}
+            </div>
+            <div class="toolbar" style="padding:14px 22px;border-bottom:1px solid var(--c-border)">
+              <label class="search-input" style="flex:1;max-width:420px">${icon('search', 'icon-sm')}<input type="search" placeholder="Search by name or path" aria-label="Search records" data-records-search /></label>
+              <div class="row-wrap">
+                <select class="select" aria-label="Filter by phase" data-records-phase>
+                  <option value="all">All phases</option>
+                  ${phases.map((phase) => `<option value="${esc(phase.id)}">${esc(phase.number)} ${esc(phase.name)}</option>`).join('')}
+                </select>
+                <select class="select" aria-label="Filter by status" data-records-status></select>
+              </div>
+            </div>
+            <div id="records-note"></div>
+            <div id="records-body"></div>
+            <div class="pagination" id="records-pagination"></div>
+          </section>`;
+
+        const searchInput = content.querySelector('[data-records-search]');
+        const phaseSelect = content.querySelector('[data-records-phase]');
+        const statusSelect = content.querySelector('[data-records-status]');
+        searchInput.value = state.query;
+        phaseSelect.value = phases.some((phase) => phase.id === state.phase) ? state.phase : 'all';
+
+        function syncUrl() {
+          const next = new URLSearchParams({ view: state.view });
+          if (state.query) next.set('q', state.query);
+          if (state.phase !== 'all') next.set('phase', state.phase);
+          if (state.status !== 'all') next.set('status', state.status);
+          window.history.replaceState(null, '', `?${next.toString()}`);
+        }
+
+        function filtered() {
+          const query = state.query.trim().toLowerCase();
+          return rowsFor(state.view).filter((row) => {
+            if (state.phase !== 'all' && row.stageId !== state.phase) return false;
+            if (state.status === 'required' && row.required !== true) return false;
+            if (!['all', 'required'].includes(state.status) && cssKey(row.status) !== state.status) return false;
+            if (query && !`${row.artifactKey || ''} ${row.fileName || ''} ${row.path || ''}`.toLowerCase().includes(query)) return false;
+            return true;
+          });
+        }
+
+        function renderStatusOptions() {
+          const statuses = Array.from(new Set(rowsFor(state.view).map((row) => cssKey(row.status)))).sort();
+          const options = [['all', 'All statuses'], ...statuses.map((status) => [status, humanize(status)])];
+          if (state.view === 'artifacts') options.push(['required', 'Required only']);
+          if (!options.some(([value]) => value === state.status)) state.status = 'all';
+          statusSelect.innerHTML = options.map(([value, label]) => `<option value="${esc(value)}">${esc(label)}</option>`).join('');
+          statusSelect.value = state.status;
+        }
+
+        function renderNote() {
+          // Slice-level run records are counted in the dashboard totals but are not listed per stage in the snapshot.
+          const view = VIEWS[state.view];
+          const note = document.getElementById('records-note');
+          const total = view.metric ? Number(ui.metricValue(view.metric)) : NaN;
+          const listed = rowsFor(state.view).length;
+          note.innerHTML =
+            Number.isFinite(total) && total > listed
+              ? `<div class="next-step" style="margin:14px 22px 0">${icon('info')}<div>The dashboard counts <strong>${total}</strong> ${esc(view.label.toLowerCase())} in total. This list shows the <strong>${listed}</strong> stored under stage run-record folders. Slice-level records are not itemised in the snapshot.</div></div>`
+              : '';
+        }
+
+        function rowHtml(row) {
+          const phase = ui.phaseById(row.stageId);
+          const phaseCell = phase
+            ? `<a class="link" href="${esc(ui.phaseHref(phase))}"><span class="mono">${esc(phase.number)}</span> ${esc(phase.name)}</a>`
+            : esc(row.stageId || '—');
+          const metrics = row.metrics
+            ? [row.metrics.startTime && `Start ${row.metrics.startTime}`, row.metrics.elapsed && `Elapsed ${row.metrics.elapsed}`, row.metrics.totalTokens && `${row.metrics.totalTokens} tokens`].filter(Boolean).join(' · ')
+            : '';
+          return `
+            <tr>
+              <td data-label="${state.view === 'artifacts' ? 'Artifact' : 'Record'}">
+                <div class="file-cell">
+                  <span class="file-icon${cssKey(row.status) === 'present' ? ' tone-success' : ''}">${icon(VIEWS[state.view].icon, 'icon-sm')}</span>
+                  <div style="min-width:0"><div class="cell-strong">${esc(row.artifactKey || row.fileName)}</div><div class="cell-sub">${esc(state.view === 'artifacts' ? row.fileName : metrics || 'No run metrics recorded')}</div></div>
+                </div>
+              </td>
+              <td data-label="Phase">${phaseCell}</td>
+              ${state.view === 'artifacts' ? `<td data-label="Required"><span class="req${row.required ? ' is-required' : ''}">${row.required ? 'Required' : 'Optional'}</span></td>` : ''}
+              <td data-label="Status">${badge(row.status)}</td>
+              <td data-label="File path">${ui.pathCell(row.path)}</td>
+              <td class="cell-actions" data-label="">${ui.openFileButton(row.path, row.status) || '<span class="cell-sub">Not on disk yet</span>'}</td>
+            </tr>`;
+        }
+
+        function render() {
+          const view = VIEWS[state.view];
+          document.title = `${view.label} · Records · CodeStudioSAA`;
+          document.getElementById('records-title').textContent = view.label;
+          document.getElementById('records-desc').textContent = view.description;
+          content.querySelectorAll('[data-view]').forEach((tab) => tab.setAttribute('aria-selected', String(tab.dataset.view === state.view)));
+          document.querySelector('.breadcrumbs [aria-current="page"]').textContent = view.label;
+          ui.setActiveNav(`records:${state.view}`);
+          renderNote();
+
+          const rows = filtered();
+          const pages = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
+          state.page = Math.min(state.page, pages);
+          const start = (state.page - 1) * PAGE_SIZE;
+          const pageRows = rows.slice(start, start + PAGE_SIZE);
+          const body = document.getElementById('records-body');
+          const totalForView = rowsFor(state.view).length;
+
+          if (pageRows.length === 0) {
+            body.innerHTML =
+              totalForView === 0
+                ? ui.empty(`No ${view.label.toLowerCase()} yet`, state.view === 'artifacts' ? 'The snapshot tracks no artifacts.' : 'Records appear here once agents write them under stages/<stage>/…/agent-run-record/<runId>/ and the snapshot is regenerated.', view.icon)
+                : ui.empty('No records match these filters', 'Clear the search or choose a different phase or status.', 'search');
+          } else {
+            body.innerHTML = `
+              <div class="table-wrap"><table class="table responsive">
+                <thead><tr><th>${state.view === 'artifacts' ? 'Artifact' : 'Record'}</th><th>Phase</th>${state.view === 'artifacts' ? '<th>Required</th>' : ''}<th>Status</th><th>File path</th><th style="text-align:right">Action</th></tr></thead>
+                <tbody>${pageRows.map(rowHtml).join('')}</tbody>
+              </table></div>`;
+          }
+
+          const pagination = document.getElementById('records-pagination');
+          pagination.hidden = rows.length === 0;
+          pagination.innerHTML = `
+            <span>Showing ${rows.length === 0 ? 0 : start + 1}–${start + pageRows.length} of ${rows.length}${rows.length !== totalForView ? ` (filtered from ${totalForView})` : ''}</span>
+            <div class="row">
+              <button class="btn btn-sm" type="button" data-page="prev"${state.page <= 1 ? ' disabled' : ''}>${icon('left')}Previous</button>
+              <span class="mono">${state.page} / ${pages}</span>
+              <button class="btn btn-sm" type="button" data-page="next"${state.page >= pages ? ' disabled' : ''}>Next${icon('right')}</button>
+            </div>`;
+          syncUrl();
+        }
+
+        content.addEventListener('click', (event) => {
+          const tab = event.target.closest('[data-view]');
+          if (tab && tab.dataset.view !== state.view) {
+            state.view = tab.dataset.view;
+            state.page = 1;
+            renderStatusOptions();
+            render();
+            return;
+          }
+          const pager = event.target.closest('[data-page]');
+          if (pager && !pager.disabled) {
+            state.page += pager.dataset.page === 'next' ? 1 : -1;
+            render();
+            content.scrollIntoView({ block: 'start' });
+          }
+        });
+
+        content.addEventListener('input', (event) => {
+          if (event.target === searchInput) {
+            state.query = searchInput.value;
+            state.page = 1;
+            render();
+          }
+        });
+
+        content.addEventListener('change', (event) => {
+          if (event.target === phaseSelect) {
+            state.phase = phaseSelect.value;
+          } else if (event.target === statusSelect) {
+            state.status = statusSelect.value;
+          } else {
+            return;
+          }
+          state.page = 1;
+          render();
+        });
+
+        renderStatusOptions();
+        render();
+      })();
+    </script>
+  </body>
+</html>

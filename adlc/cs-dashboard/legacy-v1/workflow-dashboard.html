@@ -1,0 +1,1288 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Code Studio SAA Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Bricolage+Grotesque:wght@600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+    />
+    <style>
+      :root {
+        --bg: #f8fafc;
+        --surface: #ffffff;
+        --surface-low: #f1f5f9;
+        --border: #cbd5e1;
+        --text: #0f172a;
+        --muted: #64748b;
+        --blue: #2563eb;
+        --green: #15803d;
+        --amber: #b45309;
+        --red: #b91c1c;
+        --violet: #7c3aed;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family: Inter, ui-sans-serif, system-ui, "Segoe UI", Arial, sans-serif;
+      }
+
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+
+      .page {
+        width: min(1440px, calc(100% - 32px));
+        margin: 0 auto;
+        padding: 24px 0 48px;
+      }
+
+      .topbar {
+        display: flex;
+        justify-content: space-between;
+        gap: 16px;
+        align-items: flex-start;
+        margin-bottom: 18px;
+      }
+
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+
+      h1 {
+        margin-top: 4px;
+        font-size: 1.75rem;
+        line-height: 1.2;
+      }
+
+      h2 {
+        font-size: 1rem;
+      }
+
+      h3 {
+        font-size: 0.95rem;
+      }
+
+      .eyebrow {
+        color: var(--muted);
+        font-size: 0.72rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      .muted {
+        color: var(--muted);
+      }
+
+      .panel,
+      .metric,
+      .phase,
+      .coverage,
+      .action,
+      .risk {
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: var(--surface);
+      }
+
+      .panel {
+        padding: 18px;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+      }
+
+      .decision {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 16px;
+        align-items: center;
+        border-left: 4px solid var(--blue);
+      }
+
+      .decision.ready {
+        border-left-color: var(--green);
+      }
+
+      .decision.not-ready {
+        border-left-color: var(--red);
+      }
+
+      .score {
+        display: grid;
+        place-items: center;
+        width: 76px;
+        height: 76px;
+        border-radius: 50%;
+        background: var(--surface-low);
+        font-size: 1.5rem;
+        font-weight: 800;
+        color: var(--blue);
+      }
+
+      .grid {
+        display: grid;
+        gap: 16px;
+      }
+
+      .metric-grid {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+      }
+
+      .metric {
+        padding: 14px;
+      }
+
+      .metric strong {
+        display: block;
+        font-size: 1.55rem;
+      }
+
+      .main-grid {
+        grid-template-columns: minmax(0, 1.5fr) minmax(360px, 0.85fr);
+      }
+
+      .phase-rail {
+        display: grid;
+        grid-template-columns: repeat(var(--phase-count, 9), minmax(108px, 1fr));
+        gap: 10px;
+        overflow-x: auto;
+        padding-bottom: 2px;
+      }
+
+      .phase {
+        display: block;
+        min-height: 132px;
+        padding: 12px;
+      }
+
+      .phase[href] {
+        cursor: pointer;
+        transition:
+          border-color 140ms ease,
+          box-shadow 140ms ease,
+          transform 140ms ease;
+      }
+
+      .phase[href]:hover,
+      .phase[href]:focus-visible {
+        border-color: var(--blue);
+        box-shadow: 0 8px 18px rgba(37, 99, 235, 0.12);
+        transform: translateY(-1px);
+        outline: none;
+      }
+
+      .phase-number {
+        color: var(--muted);
+        font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+        font-size: 0.75rem;
+      }
+
+      .phase p,
+      .coverage p,
+      .action p,
+      .risk p {
+        margin-top: 8px;
+        color: var(--muted);
+        font-size: 0.86rem;
+        line-height: 1.45;
+      }
+
+      .status {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        margin-top: 10px;
+        border-radius: 999px;
+        background: var(--surface-low);
+        padding: 4px 8px;
+        font-size: 0.72rem;
+        font-weight: 800;
+        text-transform: uppercase;
+      }
+
+      .status::before {
+        content: "";
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: currentColor;
+      }
+
+      .approved,
+      .pass,
+      .ready,
+      .user-confirmed,
+      .complete {
+        color: var(--green);
+      }
+
+      .active,
+      .pending,
+      .warning,
+      .checkpoint-required,
+      .awaiting-decision,
+      .deferred {
+        color: var(--amber);
+      }
+
+      .blocked,
+      .not-ready,
+      .externally-blocked {
+        color: var(--red);
+      }
+
+      .matrix {
+        width: 100%;
+        border-collapse: collapse;
+        table-layout: fixed;
+      }
+
+      th,
+      td {
+        border-top: 1px solid var(--border);
+        padding: 10px 8px;
+        text-align: left;
+        vertical-align: top;
+        font-size: 0.84rem;
+      }
+
+      th {
+        border-top: 0;
+        color: var(--muted);
+        font-size: 0.7rem;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+      }
+
+      .section-head {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        align-items: end;
+        margin-bottom: 12px;
+      }
+
+      .coverage-list,
+      .action-list,
+      .risk-list {
+        display: grid;
+        gap: 10px;
+      }
+
+      .coverage,
+      .action,
+      .risk {
+        padding: 12px;
+      }
+
+      .slice-table {
+        width: 100%;
+        overflow-x: auto;
+      }
+
+      .source-note {
+        margin-top: 16px;
+        font-size: 0.78rem;
+        line-height: 1.45;
+      }
+
+      @media (max-width: 1180px) {
+        .metric-grid {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+
+        .main-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      @media (max-width: 720px) {
+        .page {
+          width: min(100% - 20px, 1440px);
+        }
+
+        .topbar,
+        .decision,
+        .section-head {
+          grid-template-columns: 1fr;
+          display: grid;
+        }
+
+        .metric-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+
+      /* ---------- GrowwStacks theme (layout + branding, matched to growwstacks.com) ---------- */
+      :root {
+        --green-50: #f0faf3;
+        --green-100: #dcf5e3;
+        --green-300: #86d49d;
+        --green-400: #4cbc6b;
+        --green-500: #22a447;
+        --green-600: #1f8a3c;
+        --green-700: #1a6e30;
+        --green-800: #145a27;
+        --ink: #0e1512;
+        --ink-600: #27352d;
+        --paper: #ffffff;
+        --paper-2: #f7f9f7;
+        --paper-3: #eef2ef;
+        --line: rgba(14, 21, 18, 0.1);
+        --line-strong: rgba(14, 21, 18, 0.16);
+        --orange: #e8590c;
+        --orange-pale: #fff7ed;
+        --font-display: "Bricolage Grotesque", "Plus Jakarta Sans", system-ui, sans-serif;
+        --font-body: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+        --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Consolas, monospace;
+        --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.06);
+        --shadow-card: 0 2px 12px rgba(0, 0, 0, 0.06);
+        --shadow-hover: 0 8px 30px rgba(0, 0, 0, 0.12);
+        --shadow-green: 0 4px 20px rgba(34, 164, 71, 0.15);
+
+        --bg: var(--paper-2);
+        --surface: var(--paper);
+        --surface-low: var(--paper-3);
+        --border: var(--line);
+        --text: var(--ink);
+        --muted: #5b6b62;
+        --blue: var(--green-600);
+        --green: var(--green-700);
+        --amber: #b45309;
+        --red: #c0362c;
+        --violet: var(--green-700);
+      }
+
+      body {
+        background:
+          radial-gradient(1100px 420px at 8% -8%, rgba(34, 164, 71, 0.09), transparent 62%),
+          radial-gradient(900px 380px at 100% 0%, rgba(232, 89, 12, 0.05), transparent 60%),
+          var(--bg);
+        background-attachment: fixed;
+        color: var(--text);
+        font-family: var(--font-body);
+        line-height: 1.55;
+        overflow-x: hidden;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      .page {
+        padding-top: 0;
+      }
+
+      h1,
+      h2,
+      h3 {
+        font-family: var(--font-display);
+        letter-spacing: -0.02em;
+        color: var(--ink);
+      }
+
+      h2 {
+        font-size: 1.2rem;
+        font-weight: 700;
+      }
+
+      h3 {
+        font-size: 1rem;
+        font-weight: 700;
+      }
+
+      .muted {
+        color: var(--muted);
+      }
+
+      /* Sticky glass top bar, full width like the site navigation */
+      .topbar {
+        position: sticky;
+        top: 0;
+        z-index: 50;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        margin: 0 calc(50% - 50vw) 24px;
+        padding: 12px calc(50vw - 50%);
+        background: rgba(255, 255, 255, 0.9);
+        backdrop-filter: blur(16px) saturate(180%);
+        -webkit-backdrop-filter: blur(16px) saturate(180%);
+        border-bottom: 1px solid var(--line);
+      }
+
+      .topbar .brand {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        min-width: 0;
+      }
+
+      .topbar .eyebrow {
+        color: var(--green-700);
+        font-family: var(--font-display);
+        font-size: 1.3rem;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        text-transform: none;
+      }
+
+      .topbar h1 {
+        margin: 0;
+        padding-left: 14px;
+        border-left: 1px solid var(--line-strong);
+        font-size: 1.05rem;
+        font-weight: 700;
+        line-height: 1.3;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      #generated-at {
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        background: var(--paper);
+        padding: 6px 12px;
+        color: var(--muted);
+        font-family: var(--font-mono);
+        font-size: 0.72rem;
+        white-space: nowrap;
+      }
+
+      .back {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        border: 1px solid var(--orange);
+        border-radius: 999px;
+        background: var(--orange);
+        padding: 9px 18px;
+        color: #fff;
+        font-size: 0.86rem;
+        font-weight: 700;
+        white-space: nowrap;
+        transition:
+          transform 0.2s ease,
+          box-shadow 0.2s ease;
+      }
+
+      .back:hover,
+      .back:focus-visible {
+        box-shadow: 0 6px 18px rgba(232, 89, 12, 0.28);
+        transform: translateY(-1px);
+        outline: none;
+      }
+
+      .page-intro {
+        max-width: 960px;
+        margin: 0 0 20px;
+        color: var(--ink-600);
+        font-size: 1rem;
+        line-height: 1.6;
+      }
+
+      /* Section labels: small green mono labels with a glowing dot */
+      .eyebrow {
+        color: var(--green-700);
+        font-family: var(--font-mono);
+        font-size: 0.68rem;
+        font-weight: 600;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+      }
+
+      .section-head {
+        align-items: flex-end;
+        margin-bottom: 14px;
+      }
+
+      .section-head .eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 6px;
+      }
+
+      .section-head .eyebrow::before {
+        content: "";
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--green-400);
+        box-shadow: 0 0 0 3px rgba(34, 164, 71, 0.16);
+      }
+
+      /* Cards */
+      .panel,
+      .metric,
+      .phase,
+      .coverage,
+      .action,
+      .risk,
+      .activity,
+      .artifact,
+      .gate {
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        background: var(--surface);
+      }
+
+      .panel {
+        padding: 22px;
+        border-radius: 18px;
+        box-shadow: var(--shadow-card);
+      }
+
+      .grid {
+        gap: 20px;
+      }
+
+      /* Status pills with a glowing dot */
+      .status {
+        gap: 7px;
+        border: 1px solid var(--line);
+        background: var(--paper-3);
+        padding: 4px 10px;
+        color: var(--ink-600);
+        font-family: var(--font-body);
+        font-size: 0.66rem;
+        font-weight: 800;
+        letter-spacing: 0.06em;
+      }
+
+      .status::before {
+        width: 6px;
+        height: 6px;
+        box-shadow: 0 0 0 3px color-mix(in srgb, currentColor 20%, transparent);
+      }
+
+      .status.approved,
+      .status.pass,
+      .status.present,
+      .status.ready,
+      .status.implemented,
+      .status.verified,
+      .status.user-confirmed,
+      .status.review-focus,
+      .status.complete {
+        border-color: var(--green-100);
+        background: var(--green-50);
+        color: var(--green-700);
+      }
+
+      .status.active,
+      .status.pending,
+      .status.warning,
+      .status.not-started,
+      .status.checkpoint-required,
+      .status.awaiting-decision,
+      .status.overridden,
+      .status.deferred,
+      .status.not-applicable {
+        border-color: #fde3c4;
+        background: var(--orange-pale);
+        color: var(--amber);
+      }
+
+      .status.blocked,
+      .status.missing,
+      .status.not-ready,
+      .status.externally-blocked {
+        border-color: #f6d4d0;
+        background: #fdf3f2;
+        color: var(--red);
+      }
+
+      /* Tables */
+      table {
+        border-collapse: separate;
+        border-spacing: 0;
+      }
+
+      th,
+      td {
+        border-top: 1px solid var(--line);
+        padding: 12px 10px;
+        font-size: 0.86rem;
+        line-height: 1.45;
+      }
+
+      th {
+        border-top: 0;
+        background: var(--paper-2);
+        color: var(--muted);
+        font-family: var(--font-mono);
+        font-size: 0.64rem;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+      }
+
+      th:first-child {
+        border-top-left-radius: 10px;
+      }
+
+      th:last-child {
+        border-top-right-radius: 10px;
+      }
+
+      tbody tr {
+        transition: background 0.15s ease;
+      }
+
+      tbody tr:hover {
+        background: var(--green-50);
+      }
+
+      td .status {
+        margin-top: 0;
+      }
+
+      td strong {
+        font-weight: 700;
+      }
+
+      .path {
+        color: var(--muted);
+        font-family: var(--font-mono);
+        font-size: 0.74rem;
+      }
+
+      /* Hero-style delivery decision */
+      .panel.decision {
+        position: relative;
+        overflow: hidden;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 32px;
+        border: 1px solid var(--line);
+        padding: 36px 40px;
+        background:
+          radial-gradient(520px 260px at 100% 0%, rgba(34, 164, 71, 0.12), transparent 70%),
+          linear-gradient(135deg, #ffffff 0%, var(--green-50) 100%);
+        color: var(--text);
+      }
+
+      .panel.decision::before {
+        content: "";
+        position: absolute;
+        inset: 0 auto 0 0;
+        width: 4px;
+        background: var(--green-500);
+      }
+
+      .panel.decision.not-ready::before {
+        background: var(--red);
+      }
+
+      .panel.decision.ready-with-conditions::before {
+        background: var(--orange);
+      }
+
+      .decision .eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        border: 1px solid var(--green-100);
+        border-radius: 999px;
+        background: #fff;
+        padding: 6px 12px 6px 10px;
+        box-shadow: var(--shadow-sm);
+      }
+
+      .decision .eyebrow::before {
+        content: "";
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--green-400);
+        box-shadow: 0 0 0 3px rgba(34, 164, 71, 0.18);
+      }
+
+      #decision-status {
+        margin-top: 18px;
+        font-size: clamp(2.2rem, 4.2vw, 3.6rem);
+        font-weight: 700;
+        line-height: 1.04;
+        letter-spacing: -0.03em;
+        color: var(--green-700);
+      }
+
+      .decision.not-ready #decision-status {
+        color: var(--red);
+      }
+
+      .decision.ready-with-conditions #decision-status {
+        color: var(--orange);
+      }
+
+      #decision-reason {
+        max-width: 760px;
+        margin-top: 14px;
+        color: var(--ink-600);
+        font-size: 1.08rem;
+        line-height: 1.6;
+      }
+
+      #description {
+        margin-top: 10px;
+        font-size: 0.86rem;
+      }
+
+      /* Score ring */
+      .score {
+        --score-value: calc(var(--score, 0) * 1%);
+        position: relative;
+        width: 132px;
+        height: 132px;
+        border-radius: 50%;
+        background:
+          radial-gradient(closest-side, #fff 80%, transparent 81% 100%),
+          conic-gradient(var(--green-500) var(--score-value), var(--paper-3) 0);
+        box-shadow: var(--shadow-green);
+        color: var(--green-700);
+        font-family: var(--font-display);
+        font-size: 2rem;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+      }
+
+      /* Metrics as one horizontal strip */
+      .metric-grid {
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 1px;
+        overflow: hidden;
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        background: var(--line);
+        box-shadow: var(--shadow-card);
+      }
+
+      .metric-grid .metric {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        border: 0;
+        border-radius: 0;
+        padding: 18px 20px;
+      }
+
+      .metric-grid .metric strong {
+        color: var(--ink);
+        font-family: var(--font-display);
+        font-size: 2rem;
+        font-weight: 700;
+        line-height: 1;
+        letter-spacing: -0.02em;
+      }
+
+      .metric-grid .metric .eyebrow {
+        color: var(--muted);
+        font-size: 0.62rem;
+      }
+
+      /* Lifecycle rail as connected steps */
+      .phase-rail {
+        grid-template-columns: repeat(var(--phase-count, 9), minmax(124px, 1fr));
+        gap: 14px;
+        padding: 4px 2px 8px;
+      }
+
+      .phase {
+        position: relative;
+        min-height: 150px;
+        padding: 14px;
+        border-radius: 14px;
+        background: linear-gradient(180deg, #ffffff 0%, var(--paper-2) 100%);
+      }
+
+      .phase:not(:last-child)::after {
+        content: "";
+        position: absolute;
+        top: 25px;
+        right: -15px;
+        width: 14px;
+        height: 2px;
+        background: var(--green-300);
+      }
+
+      .phase[href]:hover,
+      .phase[href]:focus-visible {
+        border-color: var(--green-400);
+        box-shadow: var(--shadow-green);
+        transform: translateY(-2px);
+      }
+
+      .phase-number {
+        display: inline-flex;
+        border: 1px solid var(--green-100);
+        border-radius: 999px;
+        background: var(--green-50);
+        padding: 2px 9px;
+        color: var(--green-700);
+        font-family: var(--font-mono);
+        font-size: 0.68rem;
+        font-weight: 600;
+      }
+
+      .phase h3 {
+        margin-top: 10px;
+      }
+
+      .phase p,
+      .coverage p,
+      .action p,
+      .risk p {
+        font-size: 0.82rem;
+      }
+
+      #active-phase {
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        background: var(--paper-2);
+        padding: 6px 12px;
+        font-family: var(--font-mono);
+        font-size: 0.72rem;
+      }
+
+      /* Action, coverage, and risk cards */
+      .coverage,
+      .action,
+      .risk {
+        padding: 14px 16px;
+        transition:
+          border-color 0.2s ease,
+          box-shadow 0.2s ease;
+      }
+
+      .coverage:hover,
+      .action:hover,
+      .risk:hover {
+        border-color: var(--line-strong);
+        box-shadow: var(--shadow-sm);
+      }
+
+      .action {
+        border-left: 3px solid var(--green-400);
+      }
+
+      .action:has(.status.blocked) {
+        border-left-color: var(--red);
+      }
+
+      .action:has(.status.pending) {
+        border-left-color: var(--amber);
+      }
+
+      .action-list > .action:first-child {
+        border-left-color: var(--orange);
+        background: linear-gradient(90deg, var(--orange-pale) 0%, #ffffff 55%);
+      }
+
+      .action h3,
+      .coverage h3 {
+        margin-top: 8px;
+      }
+
+      .action p:last-child {
+        font-family: var(--font-mono);
+        font-size: 0.72rem;
+      }
+
+      .risk {
+        border-left: 3px solid var(--amber);
+      }
+
+      .matrix td p {
+        margin-top: 6px;
+        font-size: 0.78rem;
+        line-height: 1.4;
+      }
+
+      .source-note {
+        border-top: 1px dashed var(--line-strong);
+        padding-top: 14px;
+        font-family: var(--font-mono);
+        font-size: 0.7rem;
+      }
+
+      @media (max-width: 720px) {
+        .panel.decision {
+          padding: 26px 22px;
+        }
+
+        .topbar {
+          flex-wrap: wrap;
+        }
+
+        .topbar h1 {
+          white-space: normal;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="page">
+      <header class="topbar">
+        <div class="brand">
+          <p class="eyebrow">codestudioSAA</p>
+          <h1 id="title">Code Studio SAA Dashboard</h1>
+        </div>
+        <p class="muted" id="generated-at"></p>
+      </header>
+
+      <section class="grid">
+        <article class="panel decision" id="decision-card">
+          <div>
+            <p class="eyebrow">Delivery Decision</p>
+            <h2 id="decision-status">Loading</h2>
+            <p class="muted" id="decision-reason"></p>
+            <p class="muted" id="description">Loading generated snapshot...</p>
+          </div>
+          <div class="score" id="decision-score">--</div>
+        </article>
+
+        <section class="grid metric-grid" id="metrics"></section>
+
+        <section class="panel">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">SAA Phase Rail</p>
+              <h2>Lifecycle Readiness</h2>
+            </div>
+            <p class="muted" id="active-phase"></p>
+          </div>
+          <div class="phase-rail" id="phase-rail"></div>
+        </section>
+
+        <section class="grid main-grid">
+          <article class="panel">
+            <div class="section-head">
+              <div>
+                <p class="eyebrow">Action Queue</p>
+                <h2>Next Best Actions</h2>
+              </div>
+            </div>
+            <div class="action-list" id="actions"></div>
+          </article>
+
+          <article class="panel">
+            <div class="section-head">
+              <div>
+                <p class="eyebrow">Coverage</p>
+                <h2>Evidence And Handoffs</h2>
+              </div>
+            </div>
+            <div class="coverage-list" id="coverage"></div>
+          </article>
+        </section>
+
+        <section class="panel" id="stack-visibility-panel" hidden>
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">Stack Visibility</p>
+              <h2>Selected Stack And Specialist Coverage</h2>
+            </div>
+          </div>
+          <div class="coverage-list" id="stack-summary" style="margin-top: 12px"></div>
+          <div class="slice-table">
+            <table>
+              <thead>
+                <tr>
+                  <th>Component</th>
+                  <th>Recommended / Selected</th>
+                  <th>Tools</th>
+                  <th>Status</th>
+                  <th>Specialists</th>
+                  <th>Downstream Impact</th>
+                </tr>
+              </thead>
+              <tbody id="stack-decision-table"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">Phase-Aware Overlays</p>
+              <h2>Quality, Automation, Security, Risk, Compliance</h2>
+            </div>
+          </div>
+          <div class="slice-table">
+            <table class="matrix">
+              <thead>
+                <tr>
+                  <th>Phase</th>
+                  <th>Quality</th>
+                  <th>Automation</th>
+                  <th>Security</th>
+                  <th>Risk</th>
+                  <th>Compliance</th>
+                </tr>
+              </thead>
+              <tbody id="overlay-matrix"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">Tranche And Slice Readiness</p>
+              <h2 id="slice-title">Slices</h2>
+            </div>
+          </div>
+          <div class="slice-table">
+            <table>
+              <thead>
+                <tr>
+                  <th>Slice</th>
+                  <th>Status</th>
+                  <th>Readiness</th>
+                  <th>Surface</th>
+                  <th>Stack / Tool Family</th>
+                  <th>Owner</th>
+                  <th>Next Action</th>
+                </tr>
+              </thead>
+              <tbody id="slice-table"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">Risks And Gaps</p>
+              <h2>What Could Block Progress</h2>
+            </div>
+          </div>
+          <div class="risk-list" id="risks"></div>
+          <p class="muted source-note" id="source-note"></p>
+        </section>
+      </section>
+    </main>
+
+    <script src="../workflow-dashboard.generated.js"></script>
+    <script>
+      const fallbackDashboard = {
+        summary: {
+          title: 'Code Studio SAA Dashboard',
+          description: 'No generated dashboard snapshot was found.',
+          snapshotGeneratedAt: '--',
+          decision: {
+            status: 'Not Ready',
+            reason: 'Run node codestudioSAA/cs-dashboard/scripts/update-saa-dashboard.js.',
+            score: 0,
+          },
+          activePhase: 'Project Intake',
+          activeTranche: 'No active tranche',
+          sourceOfTruth: 'codestudioSAA local artifacts',
+        },
+        metrics: [],
+        phases: [],
+        overlays: [],
+        nextActions: [],
+        slices: [],
+        coverage: [],
+        risks: [],
+        stackVisibility: { summary: {}, stackDecisions: [], qaTooling: [], capabilityObligations: [] },
+      };
+
+      const dashboard = window.CS_SAA_DASHBOARD_DATA || fallbackDashboard;
+      const byId = (id) => document.getElementById(id);
+      const cssKey = (value) => String(value || '').toLowerCase().replace(/\s+/g, '-');
+      const escapeHtml = (value) =>
+        String(value ?? '').replace(/[&<>"']/g, (character) => {
+          const entities = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+          return entities[character];
+        });
+
+      function render() {
+        byId('title').textContent = dashboard.summary.title;
+        byId('description').textContent = dashboard.summary.description;
+        byId('generated-at').textContent = `Generated ${dashboard.summary.snapshotGeneratedAt}`;
+        byId('decision-status').textContent = dashboard.summary.decision.status;
+        byId('decision-reason').textContent = dashboard.summary.decision.reason;
+        byId('decision-score').textContent = `${dashboard.summary.decision.score}%`;
+        byId('decision-score').style.setProperty('--score', String(Number(dashboard.summary.decision.score) || 0));
+        byId('active-phase').textContent =
+          `Active: ${dashboard.summary.activePhase} | Tranche: ${dashboard.summary.activeTranche}`;
+        byId('source-note').textContent = dashboard.summary.sourceOfTruth;
+        byId('decision-card').classList.add(cssKey(dashboard.summary.decision.status));
+
+        byId('metrics').innerHTML = dashboard.metrics
+          .map(
+            (metric) => `
+              <article class="metric">
+                <strong>${escapeHtml(metric.value)}</strong>
+                <span class="eyebrow">${escapeHtml(metric.label)}</span>
+              </article>
+            `,
+          )
+          .join('');
+
+        byId('phase-rail').style.setProperty('--phase-count', String(Math.max(dashboard.phases.length, 1)));
+        byId('phase-rail').innerHTML = dashboard.phases
+          .map(
+            (phase) => {
+              const tag = phase.workspaceHref ? 'a' : 'article';
+              const href = phase.workspaceHref ? ` href="${escapeHtml(phase.workspaceHref)}"` : '';
+              return `
+              <${tag} class="phase"${href}>
+                <span class="phase-number">${escapeHtml(phase.number)}</span>
+                <h3>${escapeHtml(phase.name)}</h3>
+                <span class="status ${cssKey(phase.status)}">${escapeHtml(phase.readiness)}</span>
+                <p>${escapeHtml(phase.nextAction)}</p>
+              </${tag}>
+            `;
+            },
+          )
+          .join('');
+
+        byId('actions').innerHTML = renderEmptyAware(
+          dashboard.nextActions,
+          'No next actions detected.',
+          (action) => `
+            <article class="action">
+              <span class="status ${cssKey(action.status)}">${escapeHtml(action.priority)}</span>
+              <h3>${escapeHtml(action.area)}</h3>
+              <p>${escapeHtml(action.item)}</p>
+              <p>${escapeHtml(action.route)}</p>
+            </article>
+          `,
+        );
+
+        byId('coverage').innerHTML = renderEmptyAware(
+          dashboard.coverage,
+          'No coverage signals detected.',
+          (item) => `
+            <article class="coverage">
+              <span class="status ${cssKey(item.status)}">${escapeHtml(item.value)}</span>
+              <h3>${escapeHtml(item.name)}</h3>
+              <p>${escapeHtml(item.detail)}</p>
+            </article>
+          `,
+        );
+        renderStackVisibility();
+
+        byId('overlay-matrix').innerHTML = dashboard.overlays
+          .map(
+            (row) => `
+              <tr>
+                <td><strong>${escapeHtml(row.stageName)}</strong></td>
+                ${row.cells
+                  .map(
+                    (cell) => `
+                      <td>
+                        <span class="status ${cssKey(cell.status)}">${escapeHtml(cell.status)}</span>
+                        <p class="muted">${escapeHtml(cell.detail)}</p>
+                      </td>
+                    `,
+                  )
+                  .join('')}
+              </tr>
+            `,
+          )
+          .join('');
+
+        byId('slice-title').textContent =
+          dashboard.slices.length === 0
+            ? 'No Registered Slices'
+            : `${dashboard.slices.length} Registered Slices`;
+        byId('slice-table').innerHTML =
+          dashboard.slices.length === 0
+            ? '<tr><td colspan="7">No slices found under codestudioSAA/slices.</td></tr>'
+            : dashboard.slices
+                .map(
+                  (slice) => `
+                    <tr>
+                      <td><strong>${escapeHtml(slice.sliceId)}</strong><p class="muted">${escapeHtml(slice.name)}</p></td>
+                      <td><span class="status ${cssKey(slice.status)}">${escapeHtml(slice.status)}</span></td>
+                      <td><span class="status ${cssKey(slice.readiness)}">${escapeHtml(slice.readiness)}</span></td>
+                      <td>${escapeHtml(slice.surface)}</td>
+                      <td>${escapeHtml(slice.stackToolFamilyStatus || 'not-recorded')}</td>
+                      <td>${escapeHtml(slice.owner)}</td>
+                      <td>${escapeHtml(slice.nextAction)}</td>
+                    </tr>
+                  `,
+                )
+                .join('');
+
+        byId('risks').innerHTML = renderEmptyAware(
+          dashboard.risks,
+          'No risks or gaps detected in this snapshot.',
+          (risk) => `
+            <article class="risk">
+              <span class="status warning">Risk</span>
+              <p>${escapeHtml(risk)}</p>
+            </article>
+          `,
+        );
+      }
+
+      function renderStackVisibility() {
+        const visibility = dashboard.stackVisibility || {};
+        const decisions = visibility.stackDecisions || [];
+        const summary = visibility.summary || {};
+        if (decisions.length === 0 && (visibility.qaTooling || []).length === 0) {
+          return;
+        }
+        byId('stack-visibility-panel').hidden = false;
+        byId('stack-summary').innerHTML = [
+          { name: 'Selected decisions', value: String(summary.selectedDecisions ?? 0), status: 'pass', detail: 'Confirmed stack decisions from HLD.' },
+          { name: 'Pending decisions', value: String(summary.pendingDecisions ?? 0), status: (summary.pendingDecisions ?? 0) > 0 ? 'pending' : 'pass', detail: 'Selection-pending stack decisions.' },
+          { name: 'Blocked decisions', value: String(summary.blockedDecisions ?? 0), status: (summary.blockedDecisions ?? 0) > 0 ? 'blocked' : 'pass', detail: 'Externally blocked stack decisions.' },
+          { name: 'Specialist coverage', value: String(summary.specialistCoverage ?? 0), status: (summary.specialistCoverage ?? 0) > 0 ? 'pass' : 'pending', detail: 'Components with specialist contributor coverage.' },
+          { name: 'Slice obligations', value: String(summary.sliceObligations ?? 0), status: (summary.sliceObligations ?? 0) > 0 ? 'pass' : 'pending', detail: 'Stack-aware Develop/Test capability rows.' },
+        ]
+          .map(
+            (item) => `
+              <article class="coverage">
+                <span class="status ${cssKey(item.status)}">${escapeHtml(item.value)}</span>
+                <h3>${escapeHtml(item.name)}</h3>
+                <p>${escapeHtml(item.detail)}</p>
+              </article>
+            `,
+          )
+          .join('');
+        byId('stack-decision-table').innerHTML =
+          decisions.length === 0
+            ? '<tr><td colspan="6">No stack decisions found in HLD.</td></tr>'
+            : decisions
+                .map(
+                  (item) => `
+                    <tr>
+                      <td><strong>${escapeHtml(item.component)}</strong><p class="muted">${escapeHtml(item.decisionClass)}</p></td>
+                      <td>${escapeHtml(item.recommendedOption || 'TBD')}</td>
+                      <td>${escapeHtml(item.toolNames || item.optionsConsidered || 'TBD')}</td>
+                      <td><span class="status ${cssKey(item.selectionStatus)}">${escapeHtml(item.selectionStatus)}</span></td>
+                      <td>${escapeHtml(item.specialistContributors || 'not-recorded')}</td>
+                      <td>${escapeHtml(item.downstreamImpact || 'not-recorded')}</td>
+                    </tr>
+                  `,
+                )
+                .join('');
+      }
+
+      function renderEmptyAware(items, emptyText, renderItem) {
+        return items.length === 0
+          ? `<article class="coverage"><p>${escapeHtml(emptyText)}</p></article>`
+          : items.map(renderItem).join('');
+      }
+
+      render();
+    </script>
+  </body>
+</html>

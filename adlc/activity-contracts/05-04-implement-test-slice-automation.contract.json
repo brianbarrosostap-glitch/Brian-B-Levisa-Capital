@@ -1,0 +1,155 @@
+{
+  "schema": "code-studio-activity-contract-v1",
+  "contractId": "EAC-05.04",
+  "name": "Implement Test Slice Automation Closure Contract",
+  "activityId": "05.04",
+  "activityKey": "05-4-implement-test-slice-automation",
+  "templateKind": "repeatable",
+  "parameterKey": "testSliceKey",
+  "purpose": "Executable Definition of Done for one repeatable Implement Test Slice Automation activity instance.",
+  "requiredOutputs": [
+    {
+      "key": "test-automation-record",
+      "path": "stages/test/test-slices/{testSliceKey}/test-automation-record.md",
+      "required": true,
+      "minBytes": 1500,
+      "description": "Per-test-slice automation readiness and asset record."
+    },
+    {
+      "key": "test-slice-index",
+      "path": "stages/test/test-slices/test-slice-index.md",
+      "required": true,
+      "minBytes": 1500,
+      "description": "Updated test slice index."
+    },
+    {
+      "key": "qa-status-dashboard",
+      "path": "stages/test/qa-status-dashboard.md",
+      "required": true,
+      "minBytes": 500,
+      "description": "QA status dashboard updated with automation readiness."
+    },
+    {
+      "key": "activity-latest-run",
+      "path": "stages/test/test-slices/automation/latest-run.md",
+      "required": true,
+      "minBytes": 50,
+      "description": "Implement Test Slice Automation latest run pointer."
+    }
+  ],
+  "requiredRunRecordTriplets": [
+    {
+      "key": "activity-run-record-triplet",
+      "root": "stages/test/test-slices/automation/agent-run-record",
+      "required": true,
+      "requiredSuffixes": [
+        "-worklog.md",
+        "-traceability.md",
+        "-handoff.md"
+      ],
+      "description": "Implement Test Slice Automation worklog, traceability, and handoff records."
+    }
+  ],
+  "requiredHeadings": [
+    {
+      "key": "slice-identity",
+      "path": "stages/test/test-slices/{testSliceKey}/test-automation-record.md",
+      "heading": "## Slice Identity"
+    },
+    {
+      "key": "automation-assets",
+      "path": "stages/test/test-slices/{testSliceKey}/test-automation-record.md",
+      "heading": "## Automation Assets"
+    },
+    {
+      "key": "capability-boundary",
+      "path": "stages/test/test-slices/{testSliceKey}/test-automation-record.md",
+      "heading": "## Capability Boundary"
+    },
+    {
+      "key": "automation-disposition-by-capability",
+      "path": "stages/test/test-slices/{testSliceKey}/test-automation-record.md",
+      "heading": "## Automation Disposition By Capability"
+    },
+    {
+      "key": "commands",
+      "path": "stages/test/test-slices/{testSliceKey}/test-automation-record.md",
+      "heading": "## Commands"
+    },
+    {
+      "key": "evidence-capture",
+      "path": "stages/test/test-slices/{testSliceKey}/test-automation-record.md",
+      "heading": "## Evidence Capture"
+    },
+    {
+      "key": "handoff-to-execution",
+      "path": "stages/test/test-slices/{testSliceKey}/test-automation-record.md",
+      "heading": "## Handoff To Execution"
+    }
+  ],
+  "requiredEvidenceSignals": [
+    {
+      "key": "selected-test-slice",
+      "path": "stages/test/test-slices/{testSliceKey}/test-automation-record.md",
+      "mustContainAll": [
+        "{testSliceKey}",
+        "Source Test Slice Plan",
+        "05.05 Execute Test Slice"
+      ]
+    },
+    {
+      "key": "capability-independence",
+      "path": "stages/test/test-slices/{testSliceKey}/test-automation-record.md",
+      "mustContainAll": [
+        "unit-validation",
+        "component-validation",
+        "browser-e2e-validation",
+        "visual-parity-validation"
+      ]
+    },
+    {
+      "key": "automation-disposition-vocabulary",
+      "path": "stages/test/test-slices/{testSliceKey}/test-automation-record.md",
+      "mustContainAny": [
+        "automated",
+        "manual",
+        "blocked",
+        "not-automatable",
+        "deferred",
+        "waived",
+        "not-applicable"
+      ]
+    }
+  ],
+  "forbiddenContent": [
+    {
+      "key": "template-placeholder-residue",
+      "path": "stages/test/test-slices/{testSliceKey}/test-automation-record.md",
+      "pattern": "<[^>\\n]+>",
+      "flags": "u",
+      "description": "Generated test-automation-record.md must not retain template placeholder tokens."
+    },
+    {
+      "key": "automation-claims-execution",
+      "path": "stages/test/test-slices/{testSliceKey}/test-automation-record.md",
+      "pattern": "\\b(all tests passed|test execution complete|qa execution complete|release certified)\\b",
+      "flags": "iu",
+      "description": "Automation implementation must not claim formal QA execution or release certification."
+    }
+  ],
+  "completionRules": [
+    "All requiredOutputs must exist and satisfy minBytes.",
+    "The stage-level automation run folder must include worklog, traceability, and handoff records.",
+    "The selected test slice automation record must preserve required template headings.",
+    "Automation disposition must be recorded per capability and per test case.",
+    "Commands and evidence capture paths must be documented for the selected testSliceKey.",
+    "The record may include smoke/list checks but must not claim 05.05 execution pass/fail."
+  ],
+  "validator": {
+    "command": "node codestudioSAA/scripts/validate-activity-contract.mjs --activity 05.04 --test-slice <testSliceKey>",
+    "resultStatus": {
+      "pass": "contract-passed",
+      "fail": "contract-failed"
+    }
+  }
+}

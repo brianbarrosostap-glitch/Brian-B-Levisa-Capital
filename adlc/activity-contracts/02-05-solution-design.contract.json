@@ -1,0 +1,226 @@
+{
+  "schema": "code-studio-activity-contract-v1",
+  "contractId": "EAC-02.05",
+  "name": "Solution Design Closure Contract",
+  "activityId": "02.05",
+  "activityKey": "06-solution",
+  "templateKind": "singleton",
+  "purpose": "Executable Definition of Done for the Solution Design activity.",
+  "requiredOutputs": [
+    {
+      "key": "solution",
+      "path": "stages/design/solution/solution.md",
+      "required": true,
+      "minBytes": 2500,
+      "description": "Implementation-governing solution architecture contract."
+    },
+    {
+      "key": "activity-latest-run",
+      "path": "stages/design/solution/latest-run.md",
+      "required": true,
+      "minBytes": 50,
+      "description": "Solution Design latest run pointer."
+    }
+  ],
+  "requiredRunRecordTriplets": [
+    {
+      "key": "activity-run-record-triplet",
+      "root": "stages/design/solution/agent-run-record",
+      "required": true,
+      "requiredSuffixes": [
+        "-worklog.md",
+        "-traceability.md",
+        "-handoff.md"
+      ],
+      "description": "Solution Design worklog, traceability, and handoff records."
+    }
+  ],
+  "requiredHeadings": [
+    {
+      "key": "solution-context",
+      "path": "stages/design/solution/solution.md",
+      "heading": "## 1. Solution Context"
+    },
+    {
+      "key": "delivery-engineering-architecture",
+      "path": "stages/design/solution/solution.md",
+      "heading": "## 2. Delivery & Engineering Architecture"
+    },
+    {
+      "key": "shared-platform-architecture",
+      "path": "stages/design/solution/solution.md",
+      "heading": "## 3. Shared Platform Architecture"
+    },
+    {
+      "key": "ui-experience-architecture",
+      "path": "stages/design/solution/solution.md",
+      "heading": "## 4. UI / Experience Architecture"
+    },
+    {
+      "key": "frontend-feature-architecture",
+      "path": "stages/design/solution/solution.md",
+      "heading": "## 5. Frontend Feature Architecture"
+    },
+    {
+      "key": "backend-service-architecture",
+      "path": "stages/design/solution/solution.md",
+      "heading": "## 6. Backend Service Architecture"
+    },
+    {
+      "key": "state-data-flow-architecture",
+      "path": "stages/design/solution/solution.md",
+      "heading": "## 7. State And Data Flow Architecture"
+    },
+    {
+      "key": "data-persistence-architecture",
+      "path": "stages/design/solution/solution.md",
+      "heading": "## 8. Data & Persistence Architecture"
+    },
+    {
+      "key": "integration-architecture",
+      "path": "stages/design/solution/solution.md",
+      "heading": "## 9. Integration Architecture"
+    },
+    {
+      "key": "security-architecture",
+      "path": "stages/design/solution/solution.md",
+      "heading": "## 10. Security Architecture"
+    },
+    {
+      "key": "observability-resilience-operations",
+      "path": "stages/design/solution/solution.md",
+      "heading": "## 11. Observability, Resilience, And Operational Architecture"
+    },
+    {
+      "key": "runtime-deployment-performance",
+      "path": "stages/design/solution/solution.md",
+      "heading": "## 12. Runtime, Deployment, And Performance Architecture"
+    },
+    {
+      "key": "testing-verification-architecture",
+      "path": "stages/design/solution/solution.md",
+      "heading": "## 13. Testing And Verification Architecture"
+    },
+    {
+      "key": "bootstrap-implications",
+      "path": "stages/design/solution/solution.md",
+      "heading": "## 14. Bootstrap Implications"
+    },
+    {
+      "key": "open-decisions-risks-constraints",
+      "path": "stages/design/solution/solution.md",
+      "heading": "## 15. Open Decisions, Risks, Constraints, And Deferred Items"
+    }
+  ],
+  "requiredEvidenceSignals": [
+    {
+      "key": "upstream-source-trace",
+      "path": "stages/design/solution/solution.md",
+      "mustContainAny": [
+        "REQ-",
+        "FLOW-",
+        "high-level-design.md",
+        "DESIGN.md",
+        "qa-strategy.md",
+        "security-strategy.md"
+      ]
+    },
+    {
+      "key": "implementation-governing-contract",
+      "path": "stages/design/solution/solution.md",
+      "mustContainAll": [
+        "implementation-governing",
+        "route",
+        "API",
+        "data",
+        "security",
+        "testing"
+      ]
+    },
+    {
+      "key": "shared-shell-and-design-system-adoption",
+      "path": "stages/design/solution/solution.md",
+      "mustContainAll": [
+        "global-shell.html",
+        "DESIGN.md",
+        "shared shell",
+        "design-system"
+      ]
+    },
+    {
+      "key": "review-focus-summary",
+      "path": "stages/design/solution/latest-run.md",
+      "mustContainAll": [
+        "Review Focus Summary",
+        "governanceMode: review-governed"
+      ]
+    }
+  ],
+  "requiredContentRows": [
+    {
+      "key": "decision-log",
+      "path": "stages/design/solution/solution.md",
+      "mustContain": "Decision Log"
+    },
+    {
+      "key": "frontend-architecture",
+      "path": "stages/design/solution/solution.md",
+      "mustContain": "Frontend"
+    },
+    {
+      "key": "backend-architecture",
+      "path": "stages/design/solution/solution.md",
+      "mustContain": "Backend"
+    },
+    {
+      "key": "persistence-architecture",
+      "path": "stages/design/solution/solution.md",
+      "mustContain": "Data & Persistence"
+    },
+    {
+      "key": "quality-architecture",
+      "path": "stages/design/solution/solution.md",
+      "mustContain": "QA Strategy"
+    }
+  ],
+  "forbiddenContent": [
+    {
+      "key": "template-placeholder-residue",
+      "path": "stages/design/solution/solution.md",
+      "pattern": "<(?!feature\\b)[^>\\n]+>",
+      "flags": "u",
+      "description": "Generated solution.md must not retain template placeholder tokens."
+    },
+    {
+      "key": "unexplained-solution-tbd",
+      "path": "stages/design/solution/solution.md",
+      "pattern": "\\bTBD\\b(?![^\\n]*(externally blocked|explicitly deferred|owner|resolution trigger|not applicable|not-applicable))",
+      "flags": "iu",
+      "description": "Solution-level TBDs must be externally blocked, explicitly deferred, owned, or not-applicable."
+    },
+    {
+      "key": "feature-end-to-end-overreach",
+      "path": "stages/design/solution/solution.md",
+      "pattern": "create feature end to end|generate feature end to end|overwrite feature end to end",
+      "flags": "iu",
+      "description": "Solution Design must not create or overwrite Feature End To End outputs."
+    }
+  ],
+  "completionRules": [
+    "All requiredOutputs must exist and satisfy minBytes.",
+    "The Solution Design activity run folder must include worklog, traceability, and handoff records.",
+    "solution.md must preserve the required solution template headings without collapse.",
+    "solution.md must be implementation-governing for route, API, service, data, integration, security, quality, bootstrap, and UI shell/design-system adoption decisions.",
+    "solution.md must include source trace to approved upstream artifacts.",
+    "solution.md must include a decision log and no unexplained implementation-shaping TBDs.",
+    "latest-run.md and the handoff must include the review-governed Review Focus Summary.",
+    "Solution Design must not create, overwrite, or substitute Feature End To End outputs."
+  ],
+  "validator": {
+    "command": "node codestudioSAA/scripts/validate-activity-contract.mjs --activity 02.05",
+    "resultStatus": {
+      "pass": "contract-passed",
+      "fail": "contract-failed"
+    }
+  }
+}

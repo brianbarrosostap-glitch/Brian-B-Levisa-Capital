@@ -1,0 +1,179 @@
+{
+  "schema": "code-studio-activity-contract-v1",
+  "contractId": "EAC-05.05",
+  "name": "Execute Test Slice Closure Contract",
+  "activityId": "05.05",
+  "activityKey": "05-5-execute-test-slice",
+  "templateKind": "repeatable",
+  "parameterKey": "testSliceKey",
+  "purpose": "Executable Definition of Done for one repeatable Execute Test Slice activity instance.",
+  "requiredOutputs": [
+    {
+      "key": "test-execution-record",
+      "path": "stages/test/test-slices/{testSliceKey}/test-execution-record.md",
+      "required": true,
+      "minBytes": 1800,
+      "description": "Per-test-slice execution and evidence reconciliation record."
+    },
+    {
+      "key": "test-slice-index",
+      "path": "stages/test/test-slices/test-slice-index.md",
+      "required": true,
+      "minBytes": 1500,
+      "description": "Updated test slice index with execution status."
+    },
+    {
+      "key": "qa-status-dashboard",
+      "path": "stages/test/qa-status-dashboard.md",
+      "required": true,
+      "minBytes": 500,
+      "description": "QA status dashboard updated with execution results."
+    },
+    {
+      "key": "activity-latest-run",
+      "path": "stages/test/test-slices/execution/latest-run.md",
+      "required": true,
+      "minBytes": 50,
+      "description": "Execute Test Slice latest run pointer."
+    }
+  ],
+  "requiredRunRecordTriplets": [
+    {
+      "key": "activity-run-record-triplet",
+      "root": "stages/test/test-slices/execution/agent-run-record",
+      "required": true,
+      "requiredSuffixes": [
+        "-worklog.md",
+        "-traceability.md",
+        "-handoff.md"
+      ],
+      "description": "Execute Test Slice worklog, traceability, and handoff records."
+    }
+  ],
+  "requiredHeadings": [
+    {
+      "key": "source-context",
+      "path": "stages/test/test-slices/{testSliceKey}/test-execution-record.md",
+      "heading": "## Source Context"
+    },
+    {
+      "key": "execution-summary",
+      "path": "stages/test/test-slices/{testSliceKey}/test-execution-record.md",
+      "heading": "## Execution Summary"
+    },
+    {
+      "key": "result-rollup",
+      "path": "stages/test/test-slices/{testSliceKey}/test-execution-record.md",
+      "heading": "## Result Rollup"
+    },
+    {
+      "key": "capability-result-rollup",
+      "path": "stages/test/test-slices/{testSliceKey}/test-execution-record.md",
+      "heading": "## Capability Result Rollup"
+    },
+    {
+      "key": "test-results",
+      "path": "stages/test/test-slices/{testSliceKey}/test-execution-record.md",
+      "heading": "## Test Results"
+    },
+    {
+      "key": "failed-checks-and-disposition",
+      "path": "stages/test/test-slices/{testSliceKey}/test-execution-record.md",
+      "heading": "## Failed Checks And Disposition"
+    },
+    {
+      "key": "evidence-inventory",
+      "path": "stages/test/test-slices/{testSliceKey}/test-execution-record.md",
+      "heading": "## Evidence Inventory"
+    },
+    {
+      "key": "rollup-updates",
+      "path": "stages/test/test-slices/{testSliceKey}/test-execution-record.md",
+      "heading": "## Rollup Updates"
+    }
+  ],
+  "requiredEvidenceSignals": [
+    {
+      "key": "selected-test-slice",
+      "path": "stages/test/test-slices/{testSliceKey}/test-execution-record.md",
+      "mustContainAll": [
+        "{testSliceKey}",
+        "Test Automation Record",
+        "QA Status Dashboard"
+      ]
+    },
+    {
+      "key": "capability-independence",
+      "path": "stages/test/test-slices/{testSliceKey}/test-execution-record.md",
+      "mustContainAll": [
+        "unit-validation",
+        "component-validation",
+        "browser-e2e-validation",
+        "visual-parity-validation"
+      ]
+    },
+    {
+      "key": "execution-result-vocabulary",
+      "path": "stages/test/test-slices/{testSliceKey}/test-execution-record.md",
+      "mustContainAny": [
+        "passed",
+        "failed",
+        "blocked",
+        "not-run",
+        "not-applicable",
+        "waived",
+        "deferred"
+      ]
+    },
+    {
+      "key": "evidence-disposition",
+      "path": "stages/test/test-slices/{testSliceKey}/test-execution-record.md",
+      "mustContainAny": [
+        "executed",
+        "reconciled",
+        "pending",
+        "blocked"
+      ]
+    },
+    {
+      "key": "defect-waiver-retest",
+      "path": "stages/test/test-slices/{testSliceKey}/test-execution-record.md",
+      "mustContainAll": [
+        "Defect",
+        "Waiver",
+        "Retest"
+      ]
+    }
+  ],
+  "forbiddenContent": [
+    {
+      "key": "template-placeholder-residue",
+      "path": "stages/test/test-slices/{testSliceKey}/test-execution-record.md",
+      "pattern": "<[^>\\n]+>",
+      "flags": "u",
+      "description": "Generated test-execution-record.md must not retain template placeholder tokens."
+    },
+    {
+      "key": "individual-slice-release-certification",
+      "path": "stages/test/test-slices/{testSliceKey}/test-execution-record.md",
+      "pattern": "\\b(release certified|production ready|go-live approved)\\b",
+      "flags": "iu",
+      "description": "A single test slice must not certify release or go-live readiness."
+    }
+  ],
+  "completionRules": [
+    "All requiredOutputs must exist and satisfy minBytes.",
+    "The stage-level execution run folder must include worklog, traceability, and handoff records.",
+    "The selected test slice execution record must preserve required template headings.",
+    "Execution results must be recorded by capability and by test case.",
+    "Evidence paths, defects, blockers, waivers, retest status, and release impact must be explicit.",
+    "The activity may update rollups but must not make the final Test exit recommendation."
+  ],
+  "validator": {
+    "command": "node codestudioSAA/scripts/validate-activity-contract.mjs --activity 05.05 --test-slice <testSliceKey>",
+    "resultStatus": {
+      "pass": "contract-passed",
+      "fail": "contract-failed"
+    }
+  }
+}

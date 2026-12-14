@@ -1,0 +1,59 @@
+{
+  "schema": "code-studio-activity-contract-v1",
+  "contractId": "EAC-01.02",
+  "name": "Change Impact Analysis Closure Contract",
+  "activityId": "01.02",
+  "activityKey": "change-impact-analysis",
+  "templateKind": "singleton",
+  "requiredOutputs": [
+    {
+      "key": "impact-analysis",
+      "path": "stages/change-control/impact-analysis/change-impact-analysis.md",
+      "required": true,
+      "minBytes": 700
+    },
+    {
+      "key": "latest-run",
+      "path": "stages/change-control/impact-analysis/latest-run.md",
+      "required": true,
+      "minBytes": 50
+    }
+  ],
+  "requiredRunRecordTriplets": [
+    {
+      "key": "run-record-triplet",
+      "root": "stages/change-control/impact-analysis/agent-run-record",
+      "required": true,
+      "requiredSuffixes": [
+        "-worklog.md",
+        "-traceability.md",
+        "-handoff.md"
+      ]
+    }
+  ],
+  "requiredHeadings": [
+    {
+      "key": "requirements",
+      "path": "stages/change-control/impact-analysis/change-impact-analysis.md",
+      "heading": "## Impacted Requirements"
+    },
+    {
+      "key": "replay-depth",
+      "path": "stages/change-control/impact-analysis/change-impact-analysis.md",
+      "heading": "## Recommended Replay Depth"
+    }
+  ],
+  "requiredEvidenceSignals": [
+    {
+      "key": "decision-checkpoint",
+      "path": "stages/change-control/impact-analysis/change-impact-analysis.md",
+      "mustContainAll": [
+        "Decision Checkpoint",
+        "Release Risk"
+      ]
+    }
+  ],
+  "validator": {
+    "command": "node codestudioSAA/scripts/validate-activity-contract.mjs --activity 01.02"
+  }
+}

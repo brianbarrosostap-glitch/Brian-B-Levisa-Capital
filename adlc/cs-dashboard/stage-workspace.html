@@ -1,0 +1,801 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Stage Workspace · CodeStudioSAA</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+    />
+    <link rel="stylesheet" href="./assets/saa-ui.css" />
+  </head>
+  <body>
+    <div id="app">
+      <main class="app-content">
+        <div class="loading-state" aria-busy="true" aria-label="Loading workspace">
+          <div class="skeleton" style="height: 150px"></div>
+          <div class="skeleton" style="height: 90px"></div>
+          <div class="skeleton" style="height: 260px"></div>
+        </div>
+      </main>
+    </div>
+
+    <script src="./workflow-dashboard.generated.js"></script>
+    <script src="./assets/saa-ui.js"></script>
+    <script>
+      (function () {
+        'use strict';
+
+        if (window.__SAA_WORKSPACE_INITIALIZED__) {
+          return;
+        }
+        window.__SAA_WORKSPACE_INITIALIZED__ = true;
+
+        const ui = window.SAAUI;
+        const { esc, icon, badge, tone, cssKey, humanize } = ui;
+        const dashboard = ui.data || { workspaces: {}, phases: [] };
+        // Same routing contract as before: ?stage=<stage-id>, defaulting to the Plan stage.
+        const stageId = new URLSearchParams(window.location.search).get('stage') || '01-plan';
+        const workspace = dashboard.workspaces?.[stageId];
+        const phases = ui.phases();
+        const phaseIndex = phases.findIndex((item) => item.id === stageId);
+        const phase = phases[phaseIndex] || null;
+
+        const content = ui.mountShell({
+          active: `phase:${stageId}`,
+          breadcrumbs: [
+            { label: 'Dashboard', href: ui.DASHBOARD },
+            { label: 'Lifecycle', href: `${ui.DASHBOARD}#lifecycle` },
+            { label: workspace ? `${workspace.displayId} ${workspace.name}` : 'Unknown stage' },
+          ],
+        });
+
+        if (!ui.data) {
+          content.innerHTML = ui.snapshotMissing();
+          return;
+        }
+
+        if (!workspace) {
+          document.title = 'Stage Workspace Unavailable · CodeStudioSAA';
+          content.innerHTML = `
+            <div class="page-header"><div class="page-header-main">
+              <h1 class="page-title">Stage workspace unavailable</h1>
+              <p class="page-desc">No workspace data was found for <span class="mono">${esc(stageId)}</span>. Regenerate the dashboard snapshot or pick a phase below.</p>
+            </div></div>
+            <div class="card">${phases
+              .map((item) => `<a class="action-item" href="${esc(ui.phaseHref(item))}"><span class="action-bar tone-${tone(item.status)}"></span><div class="action-title" style="margin:0"><span class="mono text-2">${esc(item.number)}</span> ${esc(item.name)}</div>${badge(item.status, item.readiness)}</a>`)
+              .join('')}</div>`;
+          return;
+        }
+
+        const stageTitle = `${workspace.displayId} ${workspace.name}`.trim();
+        document.title = `${stageTitle} Workspace · CodeStudioSAA`;
+
+        const activities = workspace.activities || [];
+        const artifacts = workspace.artifacts || [];
+        const gates = workspace.gates || [];
+
+        // artifact path -> activity display IDs, so the stage table can show ownership.
+        const activityByPath = new Map();
+        activities.forEach((activity) =>
+          (activity.artifacts || []).forEach((artifact) => {
+            const owners = activityByPath.get(artifact.path) || [];
+            owners.push(activity.displayId);
+            activityByPath.set(artifact.path, owners);
+          }),
+        );
+
+        /* ---------- Header ---------- */
+
+        function header() {
+          const total = Number(phase?.expectedArtifactCount);
+          const populated = Number(phase?.approvedArtifactCount);
+          const percent = total > 0 ? Math.round((populated / total) * 100) : null;
+          const prev = phaseIndex > 0 ? phases[phaseIndex - 1] : null;
+          const next = phaseIndex >= 0 && phaseIndex < phases.length - 1 ? phases[phaseIndex + 1] : null;
+          const statusValue = phase?.status ?? workspace.status;
+          const statusLabel = phase?.readiness ?? humanize(workspace.status);
+
+          return `
+            <section class="card">
+              <div class="ws-hero">
+                <div class="ws-num" aria-hidden="true">${esc(workspace.displayId)}</div>
+                <div style="min-width:0">
+                  <div class="page-eyebrow">${phaseIndex >= 0 ? `Phase ${phaseIndex + 1} of ${phases.length}` : 'Phase'} · Lifecycle workspace</div>
+                  <div class="ws-title-row">
+                    <h1 class="ws-title">${esc(workspace.name)}</h1>
+                    ${badge(statusValue, statusLabel, { large: true })}
+                  </div>
+                  <p class="ws-purpose">${esc(workspace.purpose || 'No purpose recorded for this stage in the methodology snapshot.')}</p>
+                  ${phase?.nextAction ? `<div class="next-step ${statusValue === 'blocked' ? 'tone-danger' : ''}" style="margin-top:14px;max-width:820px">${icon(statusValue === 'blocked' ? 'octagon' : 'target')}<div><strong>Next action:</strong> ${esc(phase.nextAction)}</div></div>` : ''}
+                </div>
+                ${ui.ring(percent, total > 0 ? `${populated}/${total} artifacts` : 'No artifacts', { className: 'ws-ring', stroke: 12 })}
+              </div>
+              <div class="ws-position">
+                <div class="mini-steps" aria-label="Lifecycle position">
+                  ${phases
+                    .map(
+                      (item) => `<a class="mini-step${item.id === stageId ? ' is-here' : ''}${item.status === 'approved' ? ' is-done' : ''}${item.status === 'blocked' ? ' is-blocked' : ''}" href="${esc(ui.phaseHref(item))}" title="${esc(`${item.number} ${item.name} · ${item.readiness}`)}"${item.id === stageId ? ' aria-current="step"' : ''}>${esc(item.number)}</a>`,
+                    )
+                    .join('')}
+                </div>
+                <div class="row">
+                  <a class="btn btn-sm btn-ghost" href="${ui.DASHBOARD}">${icon('left')}Dashboard</a>
+                  ${prev ? `<a class="btn btn-sm" href="${esc(ui.phaseHref(prev))}" title="Previous: ${esc(prev.name)}">${icon('left')}Prev</a>` : `<span class="btn btn-sm" aria-disabled="true">${icon('left')}Prev</span>`}
+                  ${next ? `<a class="btn btn-sm" href="${esc(ui.phaseHref(next))}" title="Next: ${esc(next.name)}">Next${icon('right')}</a>` : `<span class="btn btn-sm" aria-disabled="true">Next${icon('right')}</span>`}
+                </div>
+              </div>
+            </section>`;
+        }
+
+        /* ---------- Summary ---------- */
+
+        function summaryCards(metrics) {
+          return metrics
+            .map(
+              (metric) => `
+                <div class="summary-card">
+                  <span class="label">${esc(metric.label)}</span>
+                  <strong>${esc(metric.value)}</strong>
+                  ${metric.status ? badge(metric.status) : ''}
+                </div>`,
+            )
+            .join('');
+        }
+
+        function summary() {
+          const metrics = workspace.metrics || [];
+          const count = metrics.length + 1;
+          // Balanced rows: 8 cards -> 4 x 2, 9-10 cards -> 5 per row.
+          const cols = count <= 4 ? count : Math.ceil(count / 2);
+          return `
+            <section aria-label="Phase summary" class="summary-grid" style="--cols:${cols}">
+              <div class="summary-card">
+                <span class="label">Stage status</span>
+                <strong>${badge(phase?.status ?? workspace.status, phase?.readiness ?? humanize(workspace.status), { large: true })}</strong>
+              </div>
+              ${summaryCards(metrics)}
+            </section>`;
+        }
+
+        /* ---------- Activities ---------- */
+
+        function artifactTable(rows, options = {}) {
+          if (rows.length === 0) {
+            return `<div class="table-card">${ui.empty(options.emptyTitle || 'No artifacts declared', options.emptyText || '', 'file', true)}</div>`;
+          }
+          return `
+            <div class="table-card"><div class="table-wrap">
+              <table class="table responsive">
+                <thead><tr><th>Artifact</th>${options.showActivity ? '<th>Activity</th>' : ''}<th>Required</th><th>Status</th><th>File path</th><th style="text-align:right">Action</th></tr></thead>
+                <tbody>${rows
+                  .map(
+                    (artifact) => `
+                      <tr data-artifact-status="${esc(cssKey(artifact.status))}" data-artifact-required="${artifact.required === true}" data-search="${esc(`${artifact.artifactKey} ${artifact.fileName} ${artifact.path}`.toLowerCase())}">
+                        <td data-label="Artifact">
+                          <div class="file-cell">
+                            <span class="file-icon${cssKey(artifact.status) === 'present' ? ' tone-success' : ''}">${icon('file', 'icon-sm')}</span>
+                            <div style="min-width:0"><div class="cell-strong">${esc(artifact.artifactKey)}</div><div class="cell-sub">${esc(artifact.fileName || '')}</div></div>
+                          </div>
+                        </td>
+                        ${options.showActivity ? `<td data-label="Activity"><span class="mono" style="font-size:12px">${esc((activityByPath.get(artifact.path) || ['Stage']).join(', '))}</span></td>` : ''}
+                        <td data-label="Required"><span class="req${artifact.required ? ' is-required' : ''}">${artifact.required ? 'Required' : 'Optional'}</span></td>
+                        <td data-label="Status">${badge(artifact.status)}</td>
+                        <td data-label="File path">${ui.pathCell(artifact.path)}</td>
+                        <td class="cell-actions" data-label="">${ui.openFileButton(artifact.path, artifact.status) || '<span class="cell-sub">Not on disk yet</span>'}</td>
+                      </tr>`,
+                  )
+                  .join('')}</tbody>
+              </table>
+            </div></div>`;
+        }
+
+        function recordList(records) {
+          if (records.length === 0) {
+            return '';
+          }
+          return `
+            <div class="table-card"><div class="table-wrap"><table class="table responsive">
+              <thead><tr><th>Run record</th><th>Type</th><th>Status</th><th>Path</th><th style="text-align:right">Action</th></tr></thead>
+              <tbody>${records
+                .map(
+                  (record) => `
+                    <tr>
+                      <td data-label="Run record"><div class="cell-strong">${esc(record.fileName)}</div>${record.metrics?.elapsed ? `<div class="cell-sub">Elapsed ${esc(record.metrics.elapsed)}${record.metrics.totalTokens ? ` · ${esc(record.metrics.totalTokens)} tokens` : ''}</div>` : ''}</td>
+                      <td data-label="Type">${esc(record.kind)}</td>
+                      <td data-label="Status">${badge(record.status)}</td>
+                      <td data-label="Path">${ui.pathCell(record.path)}</td>
+                      <td class="cell-actions" data-label="">${ui.openFileButton(record.path, record.status)}</td>
+                    </tr>`,
+                )
+                .join('')}</tbody>
+            </table></div></div>`;
+        }
+
+        const tagRecords = (holder) => [
+          ...(holder.handoffs || []).map((record) => ({ ...record, kind: 'Handoff' })),
+          ...(holder.worklogs || []).map((record) => ({ ...record, kind: 'Worklog' })),
+          ...(holder.traceabilities || []).map((record) => ({ ...record, kind: 'Traceability' })),
+        ];
+
+        function gateList(items) {
+          return `<div class="gate-list">${items
+            .map((gate) => {
+              const gateTone = tone(gate.status);
+              const gateIcon = gateTone === 'success' ? 'check' : gateTone === 'danger' ? 'x' : 'clock';
+              return `
+                <div class="gate">
+                  <span class="gate-icon tone-${gateTone}">${icon(gateIcon, 'icon-sm')}</span>
+                  <div style="min-width:0">
+                    <div class="gate-title">${esc(gate.label)}</div>
+                    <div class="gate-meta">${badge(gate.status)}<span>${gate.required ? 'Required' : 'Optional'}</span><span class="mono" title="Evidence">${esc(gate.evidence)}</span></div>
+                  </div>
+                </div>`;
+            })
+            .join('')}</div>`;
+        }
+
+        function recordChips(activity) {
+          const chips = [
+            { label: 'Handoffs', value: activity.handoffs?.length ?? 0, icon: 'handoff' },
+            { label: 'Worklogs', value: activity.worklogs?.length ?? 0, icon: 'worklog' },
+            { label: 'Traceability', value: activity.traceabilities?.length ?? 0, icon: 'trace' },
+            { label: 'Complete triplets', value: activity.completeTriplets ?? 0, icon: 'checkCircle' },
+          ];
+          return `<div class="record-chips">${chips
+            .map(
+              (chip) => `
+                <div class="record-chip${Number(chip.value) > 0 ? ' has-records' : ''}">
+                  ${icon(chip.icon)}
+                  <div><strong>${esc(chip.value)}</strong><span>${esc(chip.label)}</span></div>
+                </div>`,
+            )
+            .join('')}</div>`;
+        }
+
+        function decisionCheckpoint(checkpoint) {
+          if (!checkpoint || !['awaiting-decision', 'checkpoint-required'].includes(checkpoint.status)) {
+            return '';
+          }
+          return `
+            <section class="checkpoint">
+              <div class="toolbar">
+                <div><div class="label">Decision checkpoint</div><h3 style="font-size:15px;margin-top:2px">${esc(checkpoint.checkpointId || 'Decision required')}</h3></div>
+                ${badge(checkpoint.status)}
+              </div>
+              <div class="checkpoint-body">${renderCheckpointMarkdown(checkpoint.markdown || '')}</div>
+              ${checkpoint.path ? `<div style="margin-top:10px">${ui.pathCell(checkpoint.path)}</div>` : ''}
+            </section>`;
+        }
+
+        function shouldOpen(activity, index) {
+          if (window.location.hash === `#activity-${encodeURIComponent(activity.id)}`) return true;
+          if (activities.length <= 4) return true;
+          const firstOpen = activities.findIndex((item) => item.status !== 'approved');
+          return index === (firstOpen === -1 ? 0 : firstOpen);
+        }
+
+        function activityCard(activity, index) {
+          const statusTone = tone(activity.status);
+          const records = tagRecords(activity);
+          const open = shouldOpen(activity, index);
+          const domId = `activity-${encodeURIComponent(activity.id)}`;
+          return `
+            <article class="activity-card" id="${esc(domId)}" data-open="${open}" data-activity-status="${esc(cssKey(activity.status))}" data-search="${esc(`${activity.displayId} ${activity.name} ${activity.purpose} ${(activity.artifacts || []).map((a) => a.fileName).join(' ')}`.toLowerCase())}">
+              <button class="activity-head" type="button" data-toggle-activity aria-expanded="${open}" aria-controls="${esc(domId)}-body">
+                <span class="activity-id">${esc(activity.displayId)}</span>
+                <span style="min-width:0">
+                  <span class="activity-name" style="display:block">${esc(activity.name)}</span>
+                  <span class="activity-purpose" style="display:block">${esc(activity.purpose)}</span>
+                </span>
+                <span class="activity-side">${badge(activity.status)}${icon('down', 'chevron')}</span>
+              </button>
+              <div class="activity-body" id="${esc(domId)}-body">
+                ${activity.nextAction ? `<div class="next-step ${statusTone === 'danger' ? 'tone-danger' : ''}">${icon(statusTone === 'danger' ? 'octagon' : 'arrow')}<div><strong>Next:</strong> ${esc(activity.nextAction)}</div></div>` : ''}
+                ${decisionCheckpoint(activity.decisionCheckpoint)}
+                <div>
+                  <div class="subhead">Artifacts · ${(activity.artifacts || []).length}</div>
+                  ${artifactTable(activity.artifacts || [], { emptyTitle: 'No activity artifacts declared' })}
+                </div>
+                <div>
+                  <div class="subhead">Run records</div>
+                  ${recordChips(activity)}
+                  ${records.length ? `<div style="margin-top:10px">${recordList(records)}</div>` : ''}
+                </div>
+                ${(activity.gates || []).length ? `<div><div class="subhead">Activity gates · ${activity.gates.length}</div>${gateList(activity.gates)}</div>` : ''}
+              </div>
+            </article>`;
+        }
+
+        function activitySection() {
+          if (activities.length === 0) {
+            return `
+              <section class="card section" id="activities">
+                <div class="card-header"><div><h2 class="card-title">${esc(workspace.name)} activities</h2><p class="card-sub">Activity status from the methodology snapshot</p></div></div>
+                ${ui.empty(`No ${workspace.name} activities are declared`, 'This phase is tracked through its stage artifacts and gates below.', 'list')}
+              </section>`;
+          }
+          const statusCounts = activities.reduce((counts, activity) => {
+            const key = cssKey(activity.status);
+            counts[key] = (counts[key] || 0) + 1;
+            return counts;
+          }, {});
+          return `
+            <section class="section" id="activities">
+              <div class="section-header">
+                <div>
+                  <h2 class="section-title">${esc(workspace.name)} activities</h2>
+                  <p class="section-sub">${activities.length} activit${activities.length === 1 ? 'y' : 'ies'} · ${Object.entries(statusCounts).map(([key, count]) => `${count} ${humanize(key).toLowerCase()}`).join(' · ')}</p>
+                </div>
+              </div>
+              <div class="toolbar" style="margin-bottom:12px">
+                <div class="filters" role="group" aria-label="Filter activities by status">
+                  <button class="filter" type="button" data-filter-activity="all" aria-pressed="true">All<span class="count">${activities.length}</span></button>
+                  ${Object.entries(statusCounts).map(([key, count]) => `<button class="filter" type="button" data-filter-activity="${esc(key)}" aria-pressed="false">${esc(humanize(key))}<span class="count">${count}</span></button>`).join('')}
+                </div>
+                <div class="row">
+                  <label class="search-input">${icon('search', 'icon-sm')}<input type="search" placeholder="Filter activities" aria-label="Filter activities" data-activity-search /></label>
+                  <button class="btn btn-sm" type="button" data-expand-all>Expand all</button>
+                  <button class="btn btn-sm" type="button" data-collapse-all>Collapse all</button>
+                </div>
+              </div>
+              <div class="stack-sm" id="activity-list">${activities.map(activityCard).join('')}</div>
+              <div id="activity-empty" hidden>${ui.empty('No activities match', 'Clear the filter to see every activity.', 'search', true)}</div>
+            </section>`;
+        }
+
+        /* ---------- Generated work items (Design, Test, Develop) ---------- */
+
+        function generatedWorkItems() {
+          const items = workspace.generatedWorkItems ?? [];
+          if (items.length === 0) {
+            return '';
+          }
+          const counts = {
+            total: items.length,
+            approved: items.filter((item) => ['approved', 'ready'].includes(item.readiness)).length,
+            reviewReady: items.filter((item) => item.readiness === 'review-ready').length,
+            generated: items.filter((item) => item.readiness === 'generated').length,
+            planned: items.filter((item) => item.readiness === 'planned').length,
+            blocked: items.filter((item) => item.readiness === 'blocked').length,
+          };
+          const heading =
+            stageId === '02-design'
+              ? 'Screen Mock Generation'
+              : stageId === '05-test'
+                ? 'Test Execution Workload'
+                : stageId === '03-develop'
+                  ? 'Change Control Workload'
+                  : 'Generated Work Items';
+          const source =
+            stageId === '02-design'
+              ? 'stages/design/ui-design/screen-mocks/screen-mock-inventory.md'
+              : stageId === '05-test'
+                ? 'stages/test/test-slices/test-slice-index.md'
+                : stageId === '03-develop'
+                  ? 'stages/change-control/change-slice-index.md'
+                  : 'repeatable activity template';
+          const headers =
+            stageId === '05-test'
+              ? ['Execution Set', 'Name', 'Trace / Scope', 'Capability', 'Stack / Tool Family', 'Status', 'Record Path', 'Next Action']
+              : stageId === '03-develop'
+                ? ['Change Slice', 'Name', 'CR', 'Replay Depth', 'Stack / Tool Family', 'Status', 'Package Path', 'Next Action']
+                : ['Mock', 'Screen / State', 'Feature', 'Role', 'Readiness', 'Path', 'Next Action'];
+
+          const row = (item) => {
+            const cells =
+              stageId === '05-test'
+                ? [
+                    `<div class="cell-strong">${esc(item.displayId || item.testSliceKey)}</div><div class="cell-sub mono">${esc(item.id)}</div>`,
+                    esc(item.name),
+                    esc(item.feature || 'TBD'),
+                    esc(item.role || 'TBD'),
+                    esc(item.selectedStackOrToolFamily || 'not-recorded'),
+                    badge(item.readiness),
+                    ui.pathCell(item.path || ''),
+                    esc(item.nextAction || ''),
+                  ]
+                : stageId === '03-develop'
+                  ? [
+                      `<div class="cell-strong">${esc(item.displayId || item.changeSliceKey)}</div><div class="cell-sub mono">${esc(item.id)}</div>`,
+                      esc(item.name),
+                      esc(item.changeRequestKey || 'TBD'),
+                      esc(item.replayDepth || 'TBD'),
+                      esc(item.selectedStackOrToolFamily || 'not-recorded'),
+                      badge(item.readiness),
+                      ui.pathCell(item.path || ''),
+                      esc(item.nextAction || ''),
+                    ]
+                  : [
+                      `<div class="cell-strong">${esc(item.displayId || item.mockId)}</div><div class="cell-sub mono">${esc(item.id)}</div>`,
+                      esc(item.screenOrState || item.name),
+                      esc(item.feature || 'TBD'),
+                      esc(item.role || 'TBD'),
+                      badge(item.readiness),
+                      ui.pathCell(item.path || ''),
+                      esc(item.nextAction || ''),
+                    ];
+            return `<tr>${cells.map((cell, index) => `<td data-label="${esc(headers[index])}">${cell}</td>`).join('')}</tr>`;
+          };
+
+          return `
+            <section class="card section" id="generated-work">
+              <div class="card-header">
+                <div><h2 class="card-title">${esc(heading)}</h2><p class="card-sub">Generated work items</p></div>
+                <span class="path" title="${esc(source)}">source: ${esc(source)}</span>
+              </div>
+              <div class="mini-metrics">${miniMetrics([
+                { label: 'work items', value: String(counts.total) },
+                { label: 'approved', value: String(counts.approved), status: counts.approved > 0 ? 'ready' : 'pending' },
+                { label: 'review-ready', value: String(counts.reviewReady), status: counts.reviewReady > 0 ? 'pending' : 'not-applicable' },
+                { label: 'generated', value: String(counts.generated), status: counts.generated > 0 ? 'pending' : 'not-applicable' },
+                { label: 'planned', value: String(counts.planned), status: counts.planned > 0 ? 'pending' : 'not-applicable' },
+                { label: 'blocked', value: String(counts.blocked), status: counts.blocked > 0 ? 'blocked' : 'ready' },
+              ])}</div>
+              <div class="table-wrap table-in-card"><table class="table table-wide responsive">
+                <thead><tr>${headers.map((label) => `<th>${esc(label)}</th>`).join('')}</tr></thead>
+                <tbody>${items.map(row).join('')}</tbody>
+              </table></div>
+            </section>`;
+        }
+
+        function miniMetrics(metrics) {
+          return metrics
+            .map(
+              (metric) => `
+                <div class="mini-metric">
+                  <span class="label">${esc(metric.label)}</span>
+                  <strong>${esc(metric.value)}</strong>
+                  ${metric.status ? badge(metric.status) : ''}
+                </div>`,
+            )
+            .join('');
+        }
+
+        /* ---------- Develop: implementation plan + slices ---------- */
+
+        function compareSlices(left, right) {
+          return (
+            String(left.tranche || '').localeCompare(String(right.tranche || ''), undefined, { numeric: true }) ||
+            String(left.sliceId || '').localeCompare(String(right.sliceId || ''), undefined, { numeric: true })
+          );
+        }
+
+        function implementationPlan() {
+          if (stageId !== '03-develop') {
+            return '';
+          }
+          const plan = artifacts.find((artifact) => artifact.artifactKey === 'implementation-plan');
+          const slices = [...(dashboard.slices ?? [])].sort(compareSlices);
+          const counts = {
+            total: slices.length,
+            ready: slices.filter((slice) => slice.readiness === 'ready').length,
+            blocked: slices.filter((slice) => slice.readiness === 'blocked').length,
+            implemented: slices.filter((slice) => slice.status === 'implemented').length,
+            verified: slices.filter((slice) => slice.status === 'verified').length,
+          };
+          const headers = ['Slice', 'Name', 'Tranche', 'Surface', 'Status', 'Readiness', 'QA / Capability', 'Stack / Tool Family', 'Screen Mocks', 'Owner', 'Next Action'];
+          const rows =
+            slices.length === 0
+              ? `<tr><td colspan="11">${ui.empty('No slices registered', 'No slices are registered under codestudioSAA/slices.', 'package', true)}</td></tr>`
+              : slices
+                  .map((slice) => {
+                    const cells = [
+                      `<div class="cell-strong">${esc(slice.sliceId)}</div><div class="cell-sub mono">${esc(slice.path)}</div>`,
+                      esc(slice.name),
+                      `<span class="mono">${esc(slice.tranche || 'Unassigned')}</span>`,
+                      esc(slice.surface),
+                      badge(slice.status),
+                      badge(slice.readiness),
+                      badge(slice.qaCapabilityStatus || 'not-recorded'),
+                      esc(slice.stackToolFamilyStatus || 'not-recorded'),
+                      `<span class="mono" style="font-size:12px">${esc(slice.mockIds || 'n/a')}</span>${slice.mockAuthority ? `<div class="cell-sub">${esc(slice.mockAuthority)}</div>` : ''}`,
+                      `<span class="mono" style="font-size:12px">${esc(slice.owner)}</span>`,
+                      esc(slice.nextAction),
+                    ];
+                    return `<tr>${cells.map((cell, index) => `<td data-label="${esc(headers[index])}">${cell}</td>`).join('')}</tr>`;
+                  })
+                  .join('');
+          return `
+            <section class="card section" id="implementation-plan">
+              <div class="card-header">
+                <div><h2 class="card-title">Develop execution workload</h2><p class="card-sub">Implementation plan and slices</p></div>
+                ${ui.pathCell(plan?.path ?? 'stages/develop/implementation-plan/implementation-plan.md')}
+              </div>
+              <div class="mini-metrics">${miniMetrics([
+                { label: 'active tranche', value: dashboard.summary?.activeTranche ?? 'No active tranche' },
+                { label: 'slices', value: String(counts.total) },
+                { label: 'ready', value: String(counts.ready), status: counts.ready > 0 ? 'ready' : 'pending' },
+                { label: 'blocked', value: String(counts.blocked), status: counts.blocked > 0 ? 'blocked' : 'ready' },
+                { label: 'implemented', value: String(counts.implemented + counts.verified) },
+              ])}</div>
+              <div class="table-wrap table-in-card"><table class="table table-wide responsive">
+                <thead><tr>${headers.map((label) => `<th>${esc(label)}</th>`).join('')}</tr></thead>
+                <tbody>${rows}</tbody>
+              </table></div>
+            </section>`;
+        }
+
+        /* ---------- Develop: defect remediation ---------- */
+
+        function remediationPlan() {
+          if (stageId !== '03-develop') {
+            return '';
+          }
+          const remediations = [...(workspace.remediationWorkItems ?? [])].sort((left, right) =>
+            String(left.remediationId || '').localeCompare(String(right.remediationId || ''), undefined, { numeric: true, sensitivity: 'base' }),
+          );
+          if (remediations.length === 0) {
+            return '';
+          }
+          const index = artifacts.find((artifact) => artifact.artifactKey === 'remediation-index');
+          const counts = {
+            total: remediations.length,
+            ready: remediations.filter((item) => item.status === 'ready').length,
+            inProgress: remediations.filter((item) => item.status === 'in-progress').length,
+            fixedPendingRetest: remediations.filter((item) => ['remediated', 'fixed-pending-retest'].includes(item.status)).length,
+            blocked: remediations.filter((item) => item.status === 'blocked').length,
+          };
+          const headers = ['Remediation', 'Defects', 'Affected Slice', 'Failed Tests', 'Capabilities', 'Stack / Tool Family', 'Decision', 'Status', 'Retest', 'Next Action'];
+          return `
+            <section class="card section" id="remediation">
+              <div class="card-header">
+                <div><h2 class="card-title">Defect remediation workload</h2><p class="card-sub">Remediation records for failed test slices</p></div>
+                ${ui.pathCell(index?.path ?? 'stages/develop/remediation-records/remediation-index.md')}
+              </div>
+              <div class="mini-metrics">${miniMetrics([
+                { label: 'remediations', value: String(counts.total) },
+                { label: 'ready', value: String(counts.ready), status: counts.ready > 0 ? 'ready' : 'pending' },
+                { label: 'in progress', value: String(counts.inProgress), status: counts.inProgress > 0 ? 'pending' : 'not-applicable' },
+                { label: 'fixed pending retest', value: String(counts.fixedPendingRetest), status: counts.fixedPendingRetest > 0 ? 'ready' : 'pending' },
+                { label: 'blocked', value: String(counts.blocked), status: counts.blocked > 0 ? 'blocked' : 'ready' },
+              ])}</div>
+              <div class="table-wrap table-in-card"><table class="table table-wide responsive">
+                <thead><tr>${headers.map((label) => `<th>${esc(label)}</th>`).join('')}</tr></thead>
+                <tbody>${remediations
+                  .map((item) => {
+                    const cells = [
+                      `<div class="cell-strong">${esc(item.displayId || item.remediationId)}</div><div class="cell-sub mono">${esc(item.path || '')}</div>`,
+                      esc(item.defectIds || 'TBD'),
+                      esc(item.affectedSlice || 'TBD'),
+                      esc(item.failedTestSlices || 'TBD'),
+                      esc(item.capabilities || 'TBD'),
+                      esc(item.selectedStackOrToolFamily || 'not-recorded'),
+                      esc(item.decision || 'TBD'),
+                      badge(item.status),
+                      `${esc(item.retestTestSlices || 'TBD')}${item.evidencePath ? `<div class="cell-sub mono">${esc(item.evidencePath)}</div>` : ''}`,
+                      esc(item.nextAction || ''),
+                    ];
+                    return `<tr>${cells.map((cell, cellIndex) => `<td data-label="${esc(headers[cellIndex])}">${cell}</td>`).join('')}</tr>`;
+                  })
+                  .join('')}</tbody>
+              </table></div>
+            </section>`;
+        }
+
+        /* ---------- Stage artifacts, run records, gates ---------- */
+
+        function stageArtifacts() {
+          const present = artifacts.filter((artifact) => cssKey(artifact.status) === 'present').length;
+          const missing = artifacts.length - present;
+          const required = artifacts.filter((artifact) => artifact.required).length;
+          return `
+            <section class="card section" id="stage-artifacts">
+              <div class="card-header">
+                <div><h2 class="card-title">Stage artifacts</h2><p class="card-sub">${artifacts.length} artifact${artifacts.length === 1 ? '' : 's'} tracked for ${esc(workspace.name)} · ${present} present · ${required} required</p></div>
+                ${artifacts.length
+                  ? `<div class="filters" role="group" aria-label="Filter stage artifacts">
+                      <button class="filter" type="button" data-filter-artifacts="all" aria-pressed="true">All<span class="count">${artifacts.length}</span></button>
+                      <button class="filter" type="button" data-filter-artifacts="missing" aria-pressed="false">Missing<span class="count">${missing}</span></button>
+                      <button class="filter" type="button" data-filter-artifacts="present" aria-pressed="false">Present<span class="count">${present}</span></button>
+                      <button class="filter" type="button" data-filter-artifacts="required" aria-pressed="false">Required<span class="count">${required}</span></button>
+                    </div>`
+                  : ''}
+              </div>
+              <div style="padding:16px 22px 20px" id="stage-artifact-table">
+                ${artifactTable(artifacts, { showActivity: activities.length > 0, emptyTitle: 'No stage artifacts tracked', emptyText: 'The methodology declares no artifacts for this stage and none were found on disk.' })}
+              </div>
+            </section>`;
+        }
+
+        function stageRecords() {
+          const records = tagRecords(workspace);
+          return `
+            <section class="card section" id="stage-records">
+              <div class="card-header"><div><h2 class="card-title">Run records</h2><p class="card-sub">Handoffs, worklogs and traceability under this stage's agent-run-record folders</p></div></div>
+              <div style="padding:16px 22px 20px">
+                ${records.length ? recordList(records) : ui.empty('No run records yet', 'Handoffs, worklogs and traceability files count only when they sit under an agent-run-record/<runId>/ folder in this stage.', 'worklog', true)}
+              </div>
+            </section>`;
+        }
+
+        function stageGates() {
+          return `
+            <section class="card section" id="gates">
+              <div class="card-header"><div><h2 class="card-title">Readiness checks</h2><p class="card-sub">Stage gates declared by the methodology</p></div></div>
+              <div style="padding:16px 22px 20px">
+                ${gates.length ? gateList(gates) : ui.empty(`No ${workspace.name} gates declared`, '', 'shield', true)}
+              </div>
+            </section>`;
+        }
+
+        function phaseNav() {
+          const prev = phaseIndex > 0 ? phases[phaseIndex - 1] : null;
+          const next = phaseIndex >= 0 && phaseIndex < phases.length - 1 ? phases[phaseIndex + 1] : null;
+          const card = (item, direction) =>
+            item
+              ? `<a class="${direction}" href="${esc(ui.phaseHref(item))}">
+                  ${direction === 'prev' ? icon('left') : ''}
+                  <span><span class="label">${direction === 'prev' ? 'Previous phase' : 'Next phase'}</span><strong><span class="mono text-2">${esc(item.number)}</span> ${esc(item.name)}</strong><span style="display:inline-block;margin-top:6px">${badge(item.status, item.readiness)}</span></span>
+                  ${direction === 'next' ? icon('right') : ''}
+                </a>`
+              : `<a class="${direction}" href="${ui.DASHBOARD}#lifecycle">
+                  ${direction === 'prev' ? icon('left') : ''}
+                  <span><span class="label">${direction === 'prev' ? 'Start of lifecycle' : 'End of lifecycle'}</span><strong>Back to lifecycle overview</strong></span>
+                  ${direction === 'next' ? icon('right') : ''}
+                </a>`;
+          return `<nav class="phase-nav" aria-label="Phase navigation">${card(prev, 'prev')}${card(next, 'next')}</nav>`;
+        }
+
+        /* ---------- Checkpoint markdown (unchanged parsing rules) ---------- */
+
+        function renderCheckpointMarkdown(markdown) {
+          const lines = String(markdown || '').split('\n');
+          const chunks = [];
+          let index = 0;
+          while (index < lines.length) {
+            const line = lines[index];
+            if (line.trim() === '') {
+              index += 1;
+              continue;
+            }
+            if (line.trim().startsWith('|')) {
+              const tableLines = [];
+              while (index < lines.length && lines[index].trim().startsWith('|')) {
+                tableLines.push(lines[index]);
+                index += 1;
+              }
+              chunks.push(renderMarkdownTable(tableLines));
+              continue;
+            }
+            if (/^#{1,3}\s+/u.test(line)) {
+              chunks.push(`<h3>${esc(line.replace(/^#{1,3}\s+/u, ''))}</h3>`);
+              index += 1;
+              continue;
+            }
+            if (/^\s*-\s+/u.test(line)) {
+              const items = [];
+              while (index < lines.length && /^\s*-\s+/u.test(lines[index])) {
+                items.push(lines[index].replace(/^\s*-\s+/u, ''));
+                index += 1;
+              }
+              chunks.push(`<ul>${items.map((item) => `<li>${esc(item)}</li>`).join('')}</ul>`);
+              continue;
+            }
+            chunks.push(`<p>${esc(line)}</p>`);
+            index += 1;
+          }
+          return chunks.join('');
+        }
+
+        function renderMarkdownTable(tableLines) {
+          const rows = tableLines
+            .filter((line) => !/^\s*\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)+\|?\s*$/u.test(line))
+            .map((line) => line.trim().replace(/^\|/u, '').replace(/\|$/u, '').split('|').map((cell) => cell.trim()));
+          if (rows.length === 0) {
+            return '';
+          }
+          const [headers, ...bodyRows] = rows;
+          return `
+            <div class="table-wrap"><table>
+              <thead><tr>${headers.map((cell) => `<th>${esc(cell)}</th>`).join('')}</tr></thead>
+              <tbody>${bodyRows.map((row) => `<tr>${headers.map((_, cellIndex) => `<td>${esc(row[cellIndex] || '')}</td>`).join('')}</tr>`).join('')}</tbody>
+            </table></div>`;
+        }
+
+        /* ---------- Render once ---------- */
+
+        content.innerHTML = `
+          <div class="stack">
+            ${header()}
+            ${summary()}
+            ${activitySection()}
+            ${generatedWorkItems()}
+            ${implementationPlan()}
+            ${remediationPlan()}
+            ${stageArtifacts()}
+            ${stageRecords()}
+            ${stageGates()}
+            ${phaseNav()}
+          </div>`;
+
+        /* ---------- Interactions (delegated, registered once) ---------- */
+
+        const activityState = { status: 'all', query: '' };
+
+        function applyActivityFilter() {
+          let shown = 0;
+          content.querySelectorAll('.activity-card').forEach((card) => {
+            const matchesStatus = activityState.status === 'all' || card.dataset.activityStatus === activityState.status;
+            const matchesQuery = !activityState.query || card.dataset.search.includes(activityState.query);
+            card.hidden = !(matchesStatus && matchesQuery);
+            if (!card.hidden) shown += 1;
+          });
+          const emptyState = document.getElementById('activity-empty');
+          if (emptyState) emptyState.hidden = shown !== 0;
+        }
+
+        function setOpen(card, open) {
+          card.dataset.open = String(open);
+          card.querySelector('[data-toggle-activity]')?.setAttribute('aria-expanded', String(open));
+        }
+
+        content.addEventListener('click', (event) => {
+          const toggle = event.target.closest('[data-toggle-activity]');
+          if (toggle) {
+            const card = toggle.closest('.activity-card');
+            setOpen(card, card.dataset.open !== 'true');
+            return;
+          }
+          if (event.target.closest('[data-expand-all]')) {
+            content.querySelectorAll('.activity-card').forEach((card) => setOpen(card, true));
+            return;
+          }
+          if (event.target.closest('[data-collapse-all]')) {
+            content.querySelectorAll('.activity-card').forEach((card) => setOpen(card, false));
+            return;
+          }
+          const activityFilter = event.target.closest('[data-filter-activity]');
+          if (activityFilter) {
+            activityState.status = activityFilter.dataset.filterActivity;
+            content.querySelectorAll('[data-filter-activity]').forEach((button) => button.setAttribute('aria-pressed', String(button === activityFilter)));
+            applyActivityFilter();
+            return;
+          }
+          const artifactFilter = event.target.closest('[data-filter-artifacts]');
+          if (artifactFilter) {
+            const value = artifactFilter.dataset.filterArtifacts;
+            content.querySelectorAll('[data-filter-artifacts]').forEach((button) => button.setAttribute('aria-pressed', String(button === artifactFilter)));
+            content.querySelectorAll('#stage-artifact-table tbody tr').forEach((row) => {
+              row.hidden =
+                value === 'all'
+                  ? false
+                  : value === 'required'
+                    ? row.dataset.artifactRequired !== 'true'
+                    : value === 'present'
+                      ? row.dataset.artifactStatus !== 'present'
+                      : row.dataset.artifactStatus === 'present';
+            });
+          }
+        });
+
+        content.addEventListener('input', (event) => {
+          if (event.target.matches('[data-activity-search]')) {
+            activityState.query = event.target.value.trim().toLowerCase();
+            applyActivityFilter();
+          }
+        });
+
+        // Deep links from search (#activity-<id>) highlight and reveal the activity.
+        if (window.location.hash) {
+          let target = null;
+          try {
+            target = document.querySelector(window.location.hash);
+          } catch (error) {
+            target = null;
+          }
+          if (target) {
+            if (target.classList.contains('activity-card')) {
+              setOpen(target, true);
+              target.classList.add('is-target');
+            }
+            target.scrollIntoView({ block: 'start' });
+          }
+        }
+      })();
+    </script>
+  </body>
+</html>

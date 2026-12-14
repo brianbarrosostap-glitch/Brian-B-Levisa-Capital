@@ -1,0 +1,61 @@
+{
+  "schema": "code-studio-activity-contract-v1",
+  "contractId": "EAC-00.02",
+  "name": "Change Intake Closure Contract",
+  "activityId": "00.02",
+  "activityKey": "change-intake",
+  "templateKind": "singleton",
+  "requiredOutputs": [
+    {
+      "key": "change-register",
+      "path": "stages/change-control/change-register.md",
+      "required": true,
+      "minBytes": 500
+    },
+    {
+      "key": "latest-run",
+      "path": "stages/change-control/latest-run.md",
+      "required": true,
+      "minBytes": 50
+    }
+  ],
+  "requiredRunRecordTriplets": [
+    {
+      "key": "run-record-triplet",
+      "root": "stages/change-control/agent-run-record",
+      "required": true,
+      "requiredSuffixes": [
+        "-worklog.md",
+        "-traceability.md",
+        "-handoff.md"
+      ]
+    }
+  ],
+  "requiredHeadings": [
+    {
+      "key": "register",
+      "path": "stages/change-control/change-register.md",
+      "heading": "## Change Request Register"
+    }
+  ],
+  "requiredEvidenceSignals": [
+    {
+      "key": "cr-key",
+      "path": "stages/change-control/change-register.md",
+      "mustContainAny": [
+        "CR-"
+      ]
+    },
+    {
+      "key": "status-disposition",
+      "path": "stages/change-control/change-register.md",
+      "mustContainAll": [
+        "Status",
+        "Disposition"
+      ]
+    }
+  ],
+  "validator": {
+    "command": "node codestudioSAA/scripts/validate-activity-contract.mjs --activity 00.02"
+  }
+}

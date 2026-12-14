@@ -1,0 +1,61 @@
+{
+  "schema": "code-studio-activity-contract-v1",
+  "contractId": "EAC-05.08",
+  "name": "Change Validation Closure Contract",
+  "activityId": "05.08",
+  "activityKey": "change-validation",
+  "templateKind": "singleton",
+  "requiredOutputs": [
+    {
+      "key": "change-validation-rollup",
+      "path": "stages/test/change-validation/change-validation-rollup.md",
+      "required": true,
+      "minBytes": 700
+    },
+    {
+      "key": "latest-run",
+      "path": "stages/test/change-validation/latest-run.md",
+      "required": true,
+      "minBytes": 50
+    }
+  ],
+  "requiredRunRecordTriplets": [
+    {
+      "key": "run-record-triplet",
+      "root": "stages/test/change-validation/agent-run-record",
+      "required": true,
+      "requiredSuffixes": [
+        "-worklog.md",
+        "-traceability.md",
+        "-handoff.md"
+      ]
+    }
+  ],
+  "requiredEvidenceSignals": [
+    {
+      "key": "validation-status",
+      "path": "stages/test/change-validation/change-validation-rollup.md",
+      "mustContainAll": [
+        "Direct Validation",
+        "Impacted Regression",
+        "Capability Evidence",
+        "Defects Waivers Blockers Retests",
+        "Release Impact"
+      ]
+    },
+    {
+      "key": "change-trace",
+      "path": "stages/test/change-validation/change-validation-rollup.md",
+      "mustContainAll": [
+        "CR ID",
+        "Change Slice",
+        "Test Slice Ref",
+        "Evidence Ref",
+        "Disposition"
+      ]
+    }
+  ],
+  "validator": {
+    "command": "node codestudioSAA/scripts/validate-activity-contract.mjs --activity 05.08"
+  }
+}

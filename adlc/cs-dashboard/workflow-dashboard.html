@@ -1,0 +1,739 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>SAA Project Dashboard · CodeStudioSAA</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+    />
+    <link rel="stylesheet" href="./assets/saa-ui.css" />
+  </head>
+  <body>
+    <div id="app">
+      <main class="app-content">
+        <div class="loading-state" aria-busy="true" aria-label="Loading dashboard">
+          <div class="skeleton" style="height: 40px; width: 320px"></div>
+          <div class="skeleton" style="height: 220px"></div>
+          <div class="skeleton" style="height: 132px"></div>
+        </div>
+      </main>
+    </div>
+
+    <script src="./workflow-dashboard.generated.js"></script>
+    <script src="./assets/saa-ui.js"></script>
+    <script>
+      (function () {
+        'use strict';
+
+        if (window.__SAA_DASHBOARD_INITIALIZED__) {
+          return;
+        }
+        window.__SAA_DASHBOARD_INITIALIZED__ = true;
+
+        const ui = window.SAAUI;
+        const { esc, icon, badge, tone, cssKey, humanize } = ui;
+        const dashboard = ui.data;
+
+        const content = ui.mountShell({
+          active: 'overview',
+          isDashboard: true,
+          breadcrumbs: [{ label: 'Dashboard', href: ui.DASHBOARD }, { label: 'Overview' }],
+        });
+
+        if (!dashboard) {
+          content.innerHTML = `
+            <div class="page-header"><div class="page-header-main"><h1 class="page-title">SAA Project Dashboard</h1></div></div>
+            ${ui.snapshotMissing()}`;
+          return;
+        }
+
+        const summary = dashboard.summary || {};
+        const phases = ui.phases();
+        const workspaces = ui.workspaces();
+        const slices = dashboard.slices || [];
+        const coverage = dashboard.coverage || [];
+        const actions = dashboard.nextActions || [];
+        const active = ui.activePhase();
+
+        /* ---------- Sections ---------- */
+
+        function pageHeader() {
+          const generated = ui.formatTimestamp(summary.snapshotGeneratedAt);
+          return `
+            <header class="page-header section" id="overview" data-nav-key="overview">
+              <div class="page-header-main">
+                <div class="page-eyebrow">${icon('dashboard', 'icon-sm')}Code Generator</div>
+                <h1 class="page-title">SAA Project Dashboard</h1>
+                <p class="page-desc">Monitor lifecycle readiness, delivery progress, operational blockers, and project evidence.</p>
+                <div class="page-meta">
+                  <span class="chip">${icon('folder')}Project <strong>${esc(summary.target || "Levisa Capital")}</strong></span>
+                  <span class="chip">${icon('flag')}Tranche <strong>${esc(summary.activeTranche || 'Unavailable')}</strong></span>
+                  <span class="chip" title="${esc(summary.snapshotGeneratedAt || '')}">${icon('clock')}Updated <strong>${esc(generated || 'Unavailable')}</strong></span>
+                </div>
+              </div>
+              <div class="page-actions">
+                <button class="btn" type="button" data-action="reload" title="Reloads this page so it picks up a regenerated snapshot. Run scripts/update-saa-dashboard.js first.">
+                  ${icon('refresh')}Reload snapshot
+                </button>
+              </div>
+            </header>`;
+        }
+
+        function executiveOverview() {
+          const decision = summary.decision || {};
+          const decisionTone = tone(decision.status);
+          const counts = { approved: 0, active: 0, pending: 0, blocked: 0 };
+          phases.forEach((phase) => {
+            if (phase.status in counts) counts[phase.status] += 1;
+          });
+          const nextAction = active?.nextAction || decision.reason || '';
+          const score = Number.isFinite(Number(decision.score)) ? Number(decision.score) : null;
+
+          return `
+            <section class="exec" aria-labelledby="exec-status">
+              <div class="exec-body">
+                <div>
+                  <div class="label">Delivery overview</div>
+                  <h2 class="exec-status tone-${decisionTone}" id="exec-status">${esc(decision.status || 'Unavailable')}</h2>
+                  <p class="exec-reason">${esc(decision.reason || 'No delivery decision was recorded in the snapshot.')}</p>
+                  <div class="exec-facts">
+                    <div class="fact">
+                      <div class="label">Active phase</div>
+                      <strong>${active ? `${esc(active.number)} · ${esc(active.name)}` : 'Unavailable'}</strong>
+                      ${active ? `<div style="margin-top:6px">${badge(active.status, active.readiness)}</div>` : ''}
+                    </div>
+                    <div class="fact">
+                      <div class="label">Next required action</div>
+                      <strong>${esc(nextAction || 'None recorded')}</strong>
+                    </div>
+                  </div>
+                  <div class="exec-cta">
+                    ${active ? `<a class="btn btn-primary" href="${esc(ui.phaseHref(active))}">Continue project ${icon('arrow')}</a>` : ''}
+                    <a class="btn" href="#actions">${icon('zap')}View all actions</a>
+                  </div>
+                </div>
+                ${ui.ring(score, 'Readiness score')}
+              </div>
+              <div class="exec-strip" aria-label="Phase status distribution">
+                <div><strong>${counts.approved}<span> / ${phases.length}</span></strong><span>Phases approved</span></div>
+                <div><strong>${counts.active}</strong><span>In progress</span></div>
+                <div><strong>${counts.pending}</strong><span>Pending upstream</span></div>
+                <div><strong style="color:${counts.blocked ? 'var(--c-danger-text)' : 'inherit'}">${counts.blocked}</strong><span>Blocked phases</span></div>
+              </div>
+            </section>`;
+        }
+
+        function kpis() {
+          const metrics = dashboard.metrics || [];
+          if (metrics.length === 0) {
+            return `<div class="card">${ui.empty('No KPIs in snapshot', 'Regenerate the dashboard snapshot to calculate KPIs.')}</div>`;
+          }
+          const approved = phases.filter((phase) => phase.status === 'approved').length;
+          const blockedPhases = phases.filter((phase) => phase.status === 'blocked').length;
+          const blockedSlices = slices.filter((slice) => slice.readiness === 'blocked').length;
+          const missingRequired = phases.reduce((total, phase) => total + (Number(phase.blockerCount) || 0), 0);
+          const worklogTotal = coverage.find((item) => item.name === 'Worklogs')?.value;
+
+          const config = {
+            'saa-phases-tracked': { icon: 'route', help: 'Lifecycle phases in the ADLC backbone' },
+            'approved-phases': { icon: 'checkCircle', help: `of ${phases.length} phases approved` },
+            'open-blockers': {
+              icon: 'octagon',
+              danger: true,
+              help: (value) =>
+                // Only show the breakdown when it reconciles exactly with the generator's total.
+                blockedPhases + blockedSlices + missingRequired === Number(value)
+                  ? `${blockedPhases} phases · ${missingRequired} missing artifacts · ${blockedSlices} slices`
+                  : 'Blocked phases, slices and missing required artifacts',
+            },
+            'ready-slices': { icon: 'package', help: `of ${slices.length} registered slice${slices.length === 1 ? '' : 's'}` },
+            'handoffs-populated': { icon: 'handoff', help: 'Populated handoffs in run records' },
+            'traceability-records': { icon: 'trace', help: 'Populated traceability run records' },
+            'worklogs-with-metrics': {
+              icon: 'timer',
+              help: worklogTotal !== undefined ? `of ${worklogTotal} populated worklogs` : 'Worklogs with run metrics',
+            },
+          };
+
+          return `<div class="kpi-grid">${metrics
+            .map((metric) => {
+              const item = config[cssKey(metric.label)] || { icon: 'chart', help: '' };
+              const numeric = Number(metric.value);
+              const iconTone = item.danger && numeric > 0 ? 'danger' : numeric === 0 ? 'neutral' : 'success';
+              const help = typeof item.help === 'function' ? item.help(metric.value) : item.help;
+              return `
+                <article class="kpi">
+                  <div class="kpi-top">
+                    <div class="kpi-icon tone-${iconTone}">${icon(item.icon)}</div>
+                  </div>
+                  <div class="kpi-value">${esc(metric.value)}</div>
+                  <div class="kpi-label">${esc(humanize(metric.label).replace(/^Saa/, 'SAA'))}</div>
+                  ${help ? `<div class="kpi-help">${esc(help)}</div>` : ''}
+                </article>`;
+            })
+            .join('')}</div>`;
+        }
+
+        function lifecycle() {
+          if (phases.length === 0) {
+            return `<section class="section" id="lifecycle" data-nav-key="lifecycle"><div class="card">${ui.empty('No lifecycle phases', 'The snapshot has no phases. Regenerate it from the ADLC backbone.')}</div></section>`;
+          }
+          const stateClass = (phase) =>
+            [
+              phase.status === 'approved' ? 'is-done' : '',
+              phase.id === active?.id ? 'is-current' : '',
+              phase.status === 'blocked' ? 'is-blocked' : '',
+            ]
+              .filter(Boolean)
+              .join(' ');
+
+          const steps = phases
+            .map(
+              (phase) => `
+                <a class="step ${stateClass(phase)}" href="${esc(ui.phaseHref(phase))}" title="${esc(`${phase.number} ${phase.name}: ${phase.readiness}`)}">
+                  <span class="step-node">${phase.status === 'approved' ? icon('check', 'icon-sm') : esc(phase.number)}</span>
+                  <span class="step-name">${esc(phase.name)}</span>
+                  <span class="step-state">${esc(phase.readiness)}</span>
+                </a>`,
+            )
+            .join('');
+
+          const cards = phases
+            .map((phase) => {
+              const activityCount = workspaces[phase.id]?.activities?.length;
+              const total = Number(phase.expectedArtifactCount);
+              const populated = Number(phase.approvedArtifactCount);
+              const percent = total > 0 ? Math.round((populated / total) * 100) : null;
+              return `
+                <a class="phase-card ${stateClass(phase)}" href="${esc(ui.phaseHref(phase))}">
+                  <div class="phase-head">
+                    <span class="phase-num">Phase ${esc(phase.number)}</span>
+                    ${badge(phase.status, phase.readiness)}
+                  </div>
+                  <h3 class="phase-name">${esc(phase.name)}</h3>
+                  <div class="phase-stats">
+                    <div class="phase-stat"><strong>${activityCount === undefined ? '—' : esc(activityCount)}</strong><span>Activities</span></div>
+                    <div class="phase-stat"><strong class="${phase.blockerCount > 0 ? 'is-danger' : ''}">${esc(phase.blockerCount ?? '—')}</strong><span>Blockers</span></div>
+                  </div>
+                  <div class="phase-progress">
+                    <div class="phase-progress-meta"><span>Artifacts populated</span><strong>${total > 0 ? `${populated}/${total}` : 'None declared'}</strong></div>
+                    ${ui.progress(percent, phase.status === 'blocked' ? 'warning' : 'success', `${phase.name} artifacts populated`)}
+                  </div>
+                  <p class="phase-next">${esc(phase.nextAction || '')}</p>
+                  <span class="phase-open">Open workspace ${icon('arrow', 'icon-sm')}</span>
+                </a>`;
+            })
+            .join('');
+
+          return `
+            <section class="section" id="lifecycle" data-nav-key="lifecycle">
+              <div class="section-header">
+                <div>
+                  <h2 class="section-title">Lifecycle overview</h2>
+                  <p class="section-sub">Ten ADLC phases from intake to governance. Select a phase to open its workspace.</p>
+                </div>
+                <div class="legend" aria-label="Legend">
+                  <span><i style="background:var(--c-primary)"></i>Approved</span>
+                  <span><i style="background:var(--c-surface);box-shadow:inset 0 0 0 2px var(--c-primary)"></i>Active phase</span>
+                  <span><i style="background:var(--c-danger)"></i>Blocked</span>
+                  <span><i style="background:var(--c-border-strong)"></i>Pending</span>
+                </div>
+              </div>
+              <div class="stack-sm">
+                <div class="card"><div class="stepper" style="--count:${phases.length}">${steps}</div></div>
+                <div class="phase-grid">${cards}</div>
+              </div>
+            </section>`;
+        }
+
+        /* ---------- Action Center ---------- */
+
+        const RECORD_VIEW_BY_COVERAGE = {
+          'required-artifacts': 'artifacts',
+          'artifact-population': 'artifacts',
+          handoffs: 'handoffs',
+          worklogs: 'worklogs',
+          'traceability-records': 'traceability',
+        };
+
+        function describeAction(action) {
+          const phase = ui.phaseByName(action.area);
+          const slice = slices.find((item) => item.sliceId === action.area);
+          const requiredMatch = String(action.item || '').match(/required artifact:\s*(.+?)\.?$/i);
+          const requiredFile = requiredMatch ? requiredMatch[1] : null;
+          const requiredArtifact =
+            requiredFile && phase
+              ? (workspaces[phase.id]?.artifacts || []).find((artifact) => artifact.fileName === requiredFile && artifact.required)
+              : null;
+          let target = null;
+          if (phase) {
+            target = { href: ui.phaseHref(phase), label: `Open ${phase.name} workspace` };
+          } else if (slice) {
+            target = { href: ui.fileHref(slice.path), label: 'Open slice folder', external: true };
+          } else if (RECORD_VIEW_BY_COVERAGE[cssKey(action.area)]) {
+            target = { href: ui.recordsHref(RECORD_VIEW_BY_COVERAGE[cssKey(action.area)]), label: `View ${action.area.toLowerCase()}` };
+          } else {
+            target = { href: '#evidence', label: 'View coverage' };
+          }
+          const priorityTone = action.priority === 'High' ? 'danger' : action.priority === 'Medium' ? 'warning' : 'neutral';
+          return { action, phase, slice, requiredFile, requiredArtifact, target, priorityTone };
+        }
+
+        function actionButton(described, primary) {
+          const { target } = described;
+          return `<a class="btn ${primary ? 'btn-primary' : 'btn-sm'}" href="${esc(target.href)}"${target.external ? ' target="_blank" rel="noopener"' : ''}>${esc(target.label)}${icon(target.external ? 'external' : 'arrow')}</a>`;
+        }
+
+        function actionMeta(described) {
+          const { action, phase } = described;
+          return `
+            <div class="action-meta">
+              <span class="priority tone-${described.priorityTone}">${esc(action.priority)} priority</span>
+              <span>${phase ? `<span class="mono">${esc(phase.number)}</span> · ${esc(phase.name)}` : esc(action.area)}</span>
+              ${badge(action.status)}
+            </div>`;
+        }
+
+        function actionPath(described) {
+          const path = described.requiredArtifact?.path || described.action.route;
+          return path ? `<div class="action-path" title="${esc(path)}">${icon('folder', 'icon-sm')} ${esc(path)}</div>` : '';
+        }
+
+        function actionCenter() {
+          if (actions.length === 0) {
+            return `
+              <section class="card section" id="actions" data-nav-key="actions">
+                <div class="card-header"><div><h2 class="card-title">Action Center</h2><p class="card-sub">Next best actions</p></div></div>
+                ${ui.empty('No next actions detected', 'The generator found nothing that needs attention right now.', 'checkCircle')}
+              </section>`;
+          }
+          const described = actions.map(describeAction);
+          const [featured, ...rest] = described;
+          const statusOrder = ['blocked', 'pending', 'ready'];
+          const statuses = Array.from(new Set(rest.map((item) => cssKey(item.action.status)))).sort(
+            (left, right) => (statusOrder.indexOf(left) + 1 || 99) - (statusOrder.indexOf(right) + 1 || 99),
+          );
+          const groupLabel = { blocked: 'Blockers', pending: 'Pending actions', ready: 'Ready to proceed' };
+
+          const list = statuses
+            .map((status) => {
+              const items = rest.filter((item) => cssKey(item.action.status) === status);
+              return `
+                <div data-action-group="${esc(status)}">
+                  <div class="action-group-label">${esc(groupLabel[status] || humanize(status))} · ${items.length}</div>
+                  ${items
+                    .map(
+                      (item) => `
+                        <div class="action-item">
+                          <span class="action-bar tone-${tone(item.action.status)}"></span>
+                          <div style="min-width:0">
+                            ${actionMeta(item)}
+                            <div class="action-title">${esc(item.action.item)}</div>
+                            ${actionPath(item)}
+                          </div>
+                          ${actionButton(item, false)}
+                        </div>`,
+                    )
+                    .join('')}
+                </div>`;
+            })
+            .join('');
+
+          const filterCounts = statuses.map((status) => [status, rest.filter((item) => cssKey(item.action.status) === status).length]);
+          const filters =
+            statuses.length > 1
+              ? `<div class="filters" role="group" aria-label="Filter actions">
+                  <button class="filter" type="button" data-filter-actions="all" aria-pressed="true">All<span class="count">${rest.length}</span></button>
+                  ${filterCounts
+                    .map(([status, count]) => `<button class="filter" type="button" data-filter-actions="${esc(status)}" aria-pressed="false">${esc(humanize(status))}<span class="count">${count}</span></button>`)
+                    .join('')}
+                </div>`
+              : '';
+
+          return `
+            <section class="card section" id="actions" data-nav-key="actions">
+              <div class="card-header">
+                <div><h2 class="card-title">Action Center</h2><p class="card-sub">${actions.length} next best action${actions.length === 1 ? '' : 's'}, ordered by the readiness engine</p></div>
+                ${filters}
+              </div>
+              <div class="action-featured">
+                <div class="feature-icon">${icon('target')}</div>
+                <div style="min-width:0">
+                  <div class="label" style="color:var(--c-primary-dark)">Next best action</div>
+                  ${actionMeta(featured)}
+                  <h3>${esc(featured.phase ? featured.phase.name + (featured.requiredFile ? ' · populate ' + featured.requiredFile : '') : featured.action.area)}</h3>
+                  <p>${esc(featured.action.item)}</p>
+                  ${actionPath(featured)}
+                </div>
+                ${actionButton(featured, true)}
+              </div>
+              ${rest.length ? `<div id="action-list">${list}</div>` : ''}
+            </section>`;
+        }
+
+        /* ---------- Evidence & Handoffs ---------- */
+
+        function evidence() {
+          const rows = coverage
+            .map((item) => {
+              const ratio = ui.parseRatio(item.value);
+              return `
+                <div class="metric-row">
+                  <div class="metric-row-name">${esc(item.name)} ${badge(item.status)}</div>
+                  <div class="metric-row-value">${esc(item.value)}${ratio && ratio.percent !== null ? `<small>${ratio.percent}%</small>` : ''}</div>
+                  ${ratio ? ui.progress(ratio.percent, tone(item.status) === 'danger' ? 'danger' : 'success', item.name) : ''}
+                  <div class="metric-row-detail">${esc(item.detail)}</div>
+                </div>`;
+            })
+            .join('');
+          return `
+            <section class="card section" id="evidence" data-nav-key="evidence">
+              <div class="card-header">
+                <div><h2 class="card-title">Evidence &amp; handoffs</h2><p class="card-sub">Artifact and run-record coverage across the workbench</p></div>
+                <a class="btn btn-sm" href="${ui.recordsHref('artifacts')}">${icon('file')}Browse records</a>
+              </div>
+              ${rows || ui.empty('No coverage signals detected', 'Regenerate the snapshot to calculate evidence coverage.')}
+            </section>`;
+        }
+
+        /* ---------- Project Health & Risks ---------- */
+
+        function health() {
+          const maxBlockers = Math.max(0, ...phases.map((phase) => Number(phase.blockerCount) || 0));
+          const blockerBars =
+            maxBlockers === 0
+              ? `<p class="section-sub">No phase has missing required artifacts.</p>`
+              : `<div class="bars">${phases
+                  .map(
+                    (phase) => `
+                      <div class="bar-row">
+                        <span title="${esc(phase.name)}"><span class="mono">${esc(phase.number)}</span> ${esc(phase.name)}</span>
+                        <div class="bar-track"><span style="--value:${((Number(phase.blockerCount) || 0) / maxBlockers) * 100}%"></span></div>
+                        <strong>${esc(phase.blockerCount ?? 0)}</strong>
+                      </div>`,
+                  )
+                  .join('')}</div>`;
+
+          const evidenceRatios = ['Required artifacts', 'Artifact population']
+            .map((name) => ({ name, item: coverage.find((entry) => entry.name === name) }))
+            .filter((entry) => entry.item)
+            .map(({ name, item }) => {
+              const ratio = ui.parseRatio(item.value);
+              return `
+                <div style="display:grid;gap:6px;margin-top:12px">
+                  <div class="phase-progress-meta"><span>${esc(name)}</span><strong>${esc(item.value)}${ratio?.percent !== null && ratio ? ` · ${ratio.percent}%` : ''}</strong></div>
+                  ${ratio ? ui.progress(ratio.percent, tone(item.status) === 'danger' ? 'danger' : 'success', name) : ''}
+                </div>`;
+            })
+            .join('');
+
+          const overlayRows = dashboard.overlays || [];
+          const overlayIds = overlayRows[0]?.cells?.map((cell) => ({ id: cell.overlayId, label: cell.label })) || [];
+          const overlayBars = overlayIds
+            .map(({ id, label }) => {
+              const cells = overlayRows.map((row) => row.cells.find((cell) => cell.overlayId === id)).filter(Boolean);
+              const groups = ['success', 'warning', 'danger', 'neutral', 'info']
+                .map((toneName) => [toneName, cells.filter((cell) => tone(cell.status) === toneName).length])
+                .filter(([, count]) => count > 0);
+              return `
+                <div class="bar-row">
+                  <span>${esc(label)}</span>
+                  <div class="stacked" style="margin-top:0;height:8px" title="${esc(groups.map(([t, c]) => `${c} ${t}`).join(', '))}">
+                    ${groups.map(([toneName, count]) => `<span style="width:${(count / cells.length) * 100}%;background:var(--c-${toneName === 'neutral' ? 'border-strong' : toneName})"></span>`).join('')}
+                  </div>
+                  <strong>${cells.length}</strong>
+                </div>`;
+            })
+            .join('');
+
+          return `
+            <section class="card section" id="health" data-nav-key="health">
+              <div class="card-header"><div><h2 class="card-title">Project health</h2><p class="card-sub">Where blockers sit and how complete the evidence is</p></div></div>
+              <div class="health-block">
+                <div class="subhead">Missing required artifacts by phase</div>
+                ${blockerBars}
+              </div>
+              <div class="health-block">
+                <div class="subhead">Evidence completeness</div>
+                ${evidenceRatios || '<p class="section-sub">Unavailable in this snapshot.</p>'}
+              </div>
+              ${overlayBars
+                ? `<div class="health-block">
+                    <div class="subhead">Overlay posture across phases</div>
+                    <div class="bars">${overlayBars}</div>
+                    <div class="legend">
+                      <span><i style="background:var(--c-success)"></i>Pass</span>
+                      <span><i style="background:var(--c-warning)"></i>Pending</span>
+                      <span><i style="background:var(--c-danger)"></i>Blocked</span>
+                    </div>
+                  </div>`
+                : ''}
+            </section>`;
+        }
+
+        function risks() {
+          const items = dashboard.risks || [];
+          return `
+            <section class="card section" id="risks" data-nav-key="risks">
+              <div class="card-header"><div><h2 class="card-title">Risks &amp; gaps</h2><p class="card-sub">What could block progress</p></div>${items.length ? badge('warning', `${items.length} open`) : ''}</div>
+              ${
+                items.length === 0
+                  ? ui.empty('No risks or gaps detected', 'This snapshot reports no open risks.', 'checkCircle')
+                  : items
+                      .map(
+                        (risk) => `
+                          <div class="action-item">
+                            <span class="action-bar tone-warning"></span>
+                            <div class="action-title" style="margin:0;font-weight:500">${esc(risk)}</div>
+                          </div>`,
+                      )
+                      .join('')
+              }
+            </section>`;
+        }
+
+        /* ---------- Run records (only when the snapshot has some) ---------- */
+
+        function runRecords() {
+          const records = [
+            ...ui.allRecords('worklogs').map((record) => ({ ...record, kind: 'Worklog' })),
+            ...ui.allRecords('handoffs').map((record) => ({ ...record, kind: 'Handoff' })),
+            ...ui.allRecords('traceability').map((record) => ({ ...record, kind: 'Traceability' })),
+          ];
+          if (records.length === 0) {
+            return '';
+          }
+          const rows = records
+            .slice(0, 12)
+            .map((record) => {
+              const phase = ui.phaseById(record.stageId);
+              const metrics = record.metrics
+                ? [record.metrics.elapsed && `Elapsed ${record.metrics.elapsed}`, record.metrics.totalTokens && `${record.metrics.totalTokens} tokens`]
+                    .filter(Boolean)
+                    .join(' · ')
+                : '';
+              return `
+                <tr>
+                  <td data-label="Record"><div class="cell-strong">${esc(record.fileName)}</div><div class="cell-sub">${esc(record.kind)}${metrics ? ` · ${esc(metrics)}` : ''}</div></td>
+                  <td data-label="Phase">${phase ? `<span class="mono">${esc(phase.number)}</span> ${esc(phase.name)}` : esc(record.stageId)}</td>
+                  <td data-label="Started">${esc(record.metrics?.startTime || '—')}</td>
+                  <td data-label="Status">${badge(record.status)}</td>
+                  <td class="cell-actions" data-label="">${ui.openFileButton(record.path, record.status)}</td>
+                </tr>`;
+            })
+            .join('');
+          return `
+            <section class="card section">
+              <div class="card-header"><div><h2 class="card-title">Recent run records</h2><p class="card-sub">Worklogs, handoffs and traceability files from stage run records</p></div><a class="btn btn-sm" href="${ui.recordsHref('worklogs')}">View all</a></div>
+              <div class="table-wrap"><table class="table responsive"><thead><tr><th>Record</th><th>Phase</th><th>Started</th><th>Status</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>
+            </section>`;
+        }
+
+        /* ---------- Stack visibility (only when HLD stack data exists) ---------- */
+
+        function stackVisibility() {
+          const visibility = dashboard.stackVisibility || {};
+          const decisions = visibility.stackDecisions || [];
+          const stackSummary = visibility.summary || {};
+          if (decisions.length === 0 && (visibility.qaTooling || []).length === 0) {
+            return '';
+          }
+          const value = (key) => (stackSummary[key] === undefined ? null : Number(stackSummary[key]));
+          const tiles = [
+            { name: 'Selected decisions', value: value('selectedDecisions'), status: 'pass' },
+            { name: 'Pending decisions', value: value('pendingDecisions'), status: value('pendingDecisions') > 0 ? 'pending' : 'pass' },
+            { name: 'Blocked decisions', value: value('blockedDecisions'), status: value('blockedDecisions') > 0 ? 'blocked' : 'pass' },
+            { name: 'Specialist coverage', value: value('specialistCoverage'), status: value('specialistCoverage') > 0 ? 'pass' : 'pending' },
+            { name: 'Slice obligations', value: value('sliceObligations'), status: value('sliceObligations') > 0 ? 'pass' : 'pending' },
+          ];
+          return `
+            <section class="card section" id="stack">
+              <div class="card-header"><div><h2 class="card-title">Selected stack &amp; specialist coverage</h2><p class="card-sub">Stack decisions recorded in the high-level design</p></div></div>
+              <div class="mini-metrics">${tiles
+                .map((tile) => `<div class="mini-metric"><span class="label">${esc(tile.name)}</span><strong>${tile.value === null ? '—' : esc(tile.value)}</strong>${tile.value === null ? '' : badge(tile.status)}</div>`)
+                .join('')}</div>
+              <div class="table-wrap table-in-card">
+                <table class="table responsive">
+                  <thead><tr><th>Component</th><th>Recommended / selected</th><th>Tools</th><th>Status</th><th>Specialists</th><th>Downstream impact</th></tr></thead>
+                  <tbody>${
+                    decisions.length === 0
+                      ? '<tr><td colspan="6">No stack decisions found in HLD.</td></tr>'
+                      : decisions
+                          .map(
+                            (item) => `
+                              <tr>
+                                <td data-label="Component"><div class="cell-strong">${esc(item.component)}</div><div class="cell-sub">${esc(item.decisionClass)}</div></td>
+                                <td data-label="Recommended / selected">${esc(item.recommendedOption || 'TBD')}</td>
+                                <td data-label="Tools">${esc(item.toolNames || item.optionsConsidered || 'TBD')}</td>
+                                <td data-label="Status">${badge(item.selectionStatus)}</td>
+                                <td data-label="Specialists">${esc(item.specialistContributors || 'not-recorded')}</td>
+                                <td data-label="Downstream impact">${esc(item.downstreamImpact || 'not-recorded')}</td>
+                              </tr>`,
+                          )
+                          .join('')
+                  }</tbody>
+                </table>
+              </div>
+            </section>`;
+        }
+
+        /* ---------- Overlay matrix ---------- */
+
+        function overlays() {
+          const rows = dashboard.overlays || [];
+          const headers = rows[0]?.cells?.map((cell) => cell.label) || [];
+          return `
+            <section class="card section" id="overlays" data-nav-key="overlays">
+              <div class="card-header">
+                <div><h2 class="card-title">Phase-aware overlays</h2><p class="card-sub">Quality, automation, security, risk and compliance posture by phase</p></div>
+                ${rows.length ? `<button class="btn btn-sm" type="button" data-toggle-overlay-detail aria-pressed="false">${icon('info')}Show details</button>` : ''}
+              </div>
+              ${
+                rows.length === 0
+                  ? ui.empty('No overlay posture recorded', 'Overlays are configured in adlc-config.json.')
+                  : `<div class="table-wrap"><table class="table responsive" id="overlay-table">
+                      <thead><tr><th>Phase</th>${headers.map((label) => `<th>${esc(label)}</th>`).join('')}</tr></thead>
+                      <tbody>${rows
+                        .map((row) => {
+                          const phase = ui.phaseById(row.stageId);
+                          return `
+                            <tr>
+                              <td data-label="Phase"><a class="cell-strong" href="${esc(ui.phaseHref(phase || { id: row.stageId }))}"><span class="mono text-2">${esc(phase?.number || '')}</span> ${esc(row.stageName)}</a></td>
+                              ${row.cells
+                                .map(
+                                  (cell) => `
+                                    <td data-label="${esc(cell.label)}">
+                                      <div class="overlay-cell" title="${esc(cell.detail)}">
+                                        ${badge(cell.status)}
+                                        <p data-overlay-detail hidden>${esc(cell.detail)}</p>
+                                      </div>
+                                    </td>`,
+                                )
+                                .join('')}
+                            </tr>`;
+                        })
+                        .join('')}</tbody>
+                    </table></div>`
+              }
+            </section>`;
+        }
+
+        /* ---------- Slices ---------- */
+
+        function slicesSection() {
+          const sorted = [...slices].sort(
+            (left, right) =>
+              String(left.tranche || '').localeCompare(String(right.tranche || ''), undefined, { numeric: true }) ||
+              String(left.sliceId || '').localeCompare(String(right.sliceId || ''), undefined, { numeric: true }),
+          );
+          return `
+            <section class="card section" id="slices" data-nav-key="slices">
+              <div class="card-header">
+                <div><h2 class="card-title">Tranche &amp; slice readiness</h2><p class="card-sub">${slices.length === 0 ? 'No registered slices' : `${slices.length} registered slice${slices.length === 1 ? '' : 's'} · active tranche ${esc(summary.activeTranche || 'unavailable')}`}</p></div>
+              </div>
+              ${
+                slices.length === 0
+                  ? ui.empty('No slices registered', 'No slices found under codestudioSAA/slices.', 'package')
+                  : `<div class="table-wrap"><table class="table responsive">
+                      <thead><tr><th>Slice</th><th>Tranche</th><th>Status</th><th>Readiness</th><th>Surface</th><th>Stack / tool family</th><th>Owner</th><th>Next action</th><th></th></tr></thead>
+                      <tbody>${sorted
+                        .map(
+                          (slice) => `
+                            <tr>
+                              <td data-label="Slice"><div class="cell-strong">${esc(slice.sliceId)}</div><div class="cell-sub">${esc(slice.name)}</div></td>
+                              <td data-label="Tranche"><span class="mono">${esc(slice.tranche || 'Unassigned')}</span></td>
+                              <td data-label="Status">${badge(slice.status)}</td>
+                              <td data-label="Readiness">${badge(slice.readiness)}</td>
+                              <td data-label="Surface">${esc(slice.surface)}</td>
+                              <td data-label="Stack / tool family">${esc(slice.stackToolFamilyStatus || 'not-recorded')}</td>
+                              <td data-label="Owner"><span class="mono" style="font-size:12px">${esc(slice.owner)}</span></td>
+                              <td data-label="Next action">${esc(slice.nextAction)}</td>
+                              <td class="cell-actions" data-label="">${slice.path ? `<a class="btn btn-sm" href="${esc(ui.fileHref(slice.path))}" target="_blank" rel="noopener">${icon('folder')}Open</a>` : ''}</td>
+                            </tr>`,
+                        )
+                        .join('')}</tbody>
+                    </table></div>`
+              }
+            </section>`;
+        }
+
+        /* ---------- Render once ---------- */
+
+        content.innerHTML = `
+          ${pageHeader()}
+          <div class="stack">
+            ${executiveOverview()}
+            <section aria-label="Key performance indicators">${kpis()}</section>
+            ${lifecycle()}
+            <div class="grid-2">
+              ${actionCenter()}
+              ${evidence()}
+            </div>
+            <div class="grid-2 even">
+              ${health()}
+              ${risks()}
+            </div>
+            ${runRecords()}
+            ${stackVisibility()}
+            ${overlays()}
+            ${slicesSection()}
+          </div>
+          <footer class="app-footer">
+            <strong>Source of truth:</strong> ${esc(summary.sourceOfTruth || 'Unavailable')}
+            ${summary.description ? `<br />${esc(summary.description)}` : ''}
+          </footer>`;
+
+        /* ---------- Page interactions (delegated, registered once) ---------- */
+
+        content.addEventListener('click', (event) => {
+          const filter = event.target.closest('[data-filter-actions]');
+          if (filter) {
+            const value = filter.dataset.filterActions;
+            content.querySelectorAll('[data-filter-actions]').forEach((button) =>
+              button.setAttribute('aria-pressed', String(button === filter)),
+            );
+            content.querySelectorAll('[data-action-group]').forEach((group) => {
+              group.hidden = value !== 'all' && group.dataset.actionGroup !== value;
+            });
+            return;
+          }
+          const overlayToggle = event.target.closest('[data-toggle-overlay-detail]');
+          if (overlayToggle) {
+            const show = overlayToggle.getAttribute('aria-pressed') !== 'true';
+            overlayToggle.setAttribute('aria-pressed', String(show));
+            overlayToggle.innerHTML = `${icon('info')}${show ? 'Hide details' : 'Show details'}`;
+            content.querySelectorAll('[data-overlay-detail]').forEach((element) => {
+              element.hidden = !show;
+            });
+          }
+        });
+
+        // Scroll-spy: highlight the sidebar entry for the section in view. Observer only, no polling.
+        if ('IntersectionObserver' in window) {
+          const visible = new Map();
+          const observer = new IntersectionObserver(
+            (entries) => {
+              entries.forEach((entry) => visible.set(entry.target.dataset.navKey, entry.isIntersecting ? entry.boundingClientRect.top : null));
+              const current = [...visible.entries()].filter(([, top]) => top !== null).sort((a, b) => a[1] - b[1])[0];
+              if (current) ui.setActiveNav(current[0]);
+            },
+            { rootMargin: '-72px 0px -55% 0px' },
+          );
+          content.querySelectorAll('[data-nav-key]').forEach((section) => observer.observe(section));
+        }
+
+        if (window.location.hash) {
+          try {
+            document.querySelector(window.location.hash)?.scrollIntoView();
+          } catch (error) {
+            /* Ignore hashes that are not valid selectors. */
+          }
+        }
+      })();
+    </script>
+  </body>
+</html>

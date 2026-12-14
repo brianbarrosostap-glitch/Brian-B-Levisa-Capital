@@ -1,0 +1,171 @@
+{
+  "schema": "code-studio-activity-contract-v1",
+  "contractId": "EAC-02.01",
+  "name": "Process And Experience Flow Design Closure Contract",
+  "activityId": "02.01",
+  "activityKey": "02-flow",
+  "templateKind": "singleton",
+  "purpose": "Executable Definition of Done for the Process And Experience Flow Design activity.",
+  "requiredOutputs": [
+    {
+      "key": "flow",
+      "path": "stages/design/flow/flow.md",
+      "required": true,
+      "minBytes": 1000,
+      "description": "Governed process and experience flow artifact."
+    },
+    {
+      "key": "activity-latest-run",
+      "path": "stages/design/flow/latest-run.md",
+      "required": true,
+      "minBytes": 50,
+      "description": "Process And Experience Flow Design latest run pointer."
+    }
+  ],
+  "requiredRunRecordTriplets": [
+    {
+      "key": "activity-run-record-triplet",
+      "root": "stages/design/flow/agent-run-record",
+      "required": true,
+      "requiredSuffixes": [
+        "-worklog.md",
+        "-traceability.md",
+        "-handoff.md"
+      ],
+      "description": "Process And Experience Flow Design worklog, traceability, and handoff records."
+    }
+  ],
+  "requiredHeadings": [
+    {
+      "key": "source-context",
+      "path": "stages/design/flow/flow.md",
+      "heading": "## Source Context"
+    },
+    {
+      "key": "flow-inventory",
+      "path": "stages/design/flow/flow.md",
+      "heading": "## Flow Inventory"
+    },
+    {
+      "key": "start-and-end-conditions",
+      "path": "stages/design/flow/flow.md",
+      "heading": "## Start And End Conditions"
+    },
+    {
+      "key": "main-flow",
+      "path": "stages/design/flow/flow.md",
+      "heading": "## Main Flow"
+    },
+    {
+      "key": "alternate-and-exception-flows",
+      "path": "stages/design/flow/flow.md",
+      "heading": "## Alternate And Exception Flows"
+    },
+    {
+      "key": "data-and-integration-touchpoints",
+      "path": "stages/design/flow/flow.md",
+      "heading": "## Data And Integration Touchpoints"
+    },
+    {
+      "key": "qa-and-evidence-touchpoints",
+      "path": "stages/design/flow/flow.md",
+      "heading": "## QA And Evidence Touchpoints"
+    },
+    {
+      "key": "validation-and-decision-rules",
+      "path": "stages/design/flow/flow.md",
+      "heading": "## Validation And Decision Rules"
+    },
+    {
+      "key": "warnings-confirmations-transactions",
+      "path": "stages/design/flow/flow.md",
+      "heading": "## Warnings, Confirmations, And Transactions"
+    },
+    {
+      "key": "dependencies-and-open-gaps",
+      "path": "stages/design/flow/flow.md",
+      "heading": "## Dependencies And Open Gaps"
+    },
+    {
+      "key": "downstream-notes",
+      "path": "stages/design/flow/flow.md",
+      "heading": "## Downstream Notes"
+    }
+  ],
+  "requiredEvidenceSignals": [
+    {
+      "key": "requirement-trace",
+      "path": "stages/design/flow/flow.md",
+      "mustContainAny": [
+        "REQ-"
+      ]
+    },
+    {
+      "key": "flow-identifiers",
+      "path": "stages/design/flow/flow.md",
+      "mustContainAny": [
+        "FLOW-"
+      ]
+    },
+    {
+      "key": "raw-source-path-citations",
+      "path": "stages/design/flow/flow.md",
+      "mustContainAny": [
+        "stages/00-project-intake/",
+        "Source"
+      ]
+    },
+    {
+      "key": "qa-evidence-classification",
+      "path": "stages/design/flow/flow.md",
+      "mustContainAll": [
+        "E2E Candidate",
+        "UAT Critical",
+        "Evidence To Capture"
+      ]
+    },
+    {
+      "key": "downstream-consumption",
+      "path": "stages/design/flow/flow.md",
+      "mustContainAll": [
+        "Architecture",
+        "UI design",
+        "Quality",
+        "Planning"
+      ]
+    }
+  ],
+  "forbiddenContent": [
+    {
+      "key": "template-placeholder-residue",
+      "path": "stages/design/flow/flow.md",
+      "pattern": "<[^>\\n]+>",
+      "flags": "u",
+      "description": "Generated Flow must not retain template placeholder tokens."
+    },
+    {
+      "key": "intake-classification-as-source-of-truth",
+      "path": "stages/design/flow/flow.md",
+      "pattern": "intake classification.*source of truth",
+      "flags": "iu",
+      "description": "Flow must cite raw intake sources and requirements, not treat Intake Classification as a workflow source of truth."
+    }
+  ],
+  "completionRules": [
+    "All requiredOutputs must exist and satisfy minBytes.",
+    "The Process And Experience Flow Design activity run folder must include worklog, traceability, and handoff records.",
+    "All required template headings must be present without renaming or collapse.",
+    "Flows must use durable flow identifiers such as FLOW-001 and cite related requirements such as REQ-001 where applicable.",
+    "Main flow, alternate paths, exception paths, start/end conditions, decision rules, warnings, confirmations, transactions, and data/integration touchpoints must be explicit.",
+    "E2E-candidate, UAT-critical, evidence, persona/role, test-data, and external dependency touchpoints must be explicit for downstream QA Strategy, Test, Develop, and Govern consumption.",
+    "Architecture, solution, UI design, QA strategy, planning, and implementation decisions must not be invented here; source-stated constraints may be preserved as flow constraints.",
+    "Template placeholder residue fails closure."
+  ],
+  "validator": {
+    "command": "node codestudioSAA/scripts/validate-activity-contract.mjs --activity 02.01",
+    "resultStatus": {
+      "pass": "contract-passed",
+      "fail": "contract-failed"
+    }
+  }
+}

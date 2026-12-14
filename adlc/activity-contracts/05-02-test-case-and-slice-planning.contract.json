@@ -1,0 +1,189 @@
+{
+  "schema": "code-studio-activity-contract-v1",
+  "contractId": "EAC-05.02",
+  "name": "Test Case And Slice Planning Closure Contract",
+  "activityId": "05.02",
+  "activityKey": "05-2-test-case-and-slice-planning",
+  "templateKind": "singleton",
+  "purpose": "Executable Definition of Done for independent QA test case cataloging and executable test slice planning.",
+  "requiredOutputs": [
+    {
+      "key": "test-case-catalog",
+      "path": "stages/test/test-case-design/test-case-catalog.md",
+      "required": true,
+      "minBytes": 2500,
+      "description": "Capability-organized independent QA test case catalog."
+    },
+    {
+      "key": "test-slice-index",
+      "path": "stages/test/test-slices/test-slice-index.md",
+      "required": true,
+      "minBytes": 1500,
+      "description": "Stable executable test slice inventory."
+    },
+    {
+      "key": "qa-status-dashboard",
+      "path": "stages/test/qa-status-dashboard.md",
+      "required": true,
+      "minBytes": 500,
+      "description": "QA status dashboard initialized or refreshed from planning state."
+    },
+    {
+      "key": "activity-latest-run",
+      "path": "stages/test/test-case-design/latest-run.md",
+      "required": true,
+      "minBytes": 50,
+      "description": "Test Case And Slice Planning latest run pointer."
+    }
+  ],
+  "requiredRunRecordTriplets": [
+    {
+      "key": "activity-run-record-triplet",
+      "root": "stages/test/test-case-design/agent-run-record",
+      "required": true,
+      "requiredSuffixes": [
+        "-worklog.md",
+        "-traceability.md",
+        "-handoff.md"
+      ],
+      "description": "Test Case And Slice Planning worklog, traceability, and handoff records."
+    }
+  ],
+  "requiredHeadings": [
+    {
+      "key": "test-case-source-context",
+      "path": "stages/test/test-case-design/test-case-catalog.md",
+      "heading": "## Source Context"
+    },
+    {
+      "key": "test-case-summary",
+      "path": "stages/test/test-case-design/test-case-catalog.md",
+      "heading": "## Test Case Summary"
+    },
+    {
+      "key": "capability-catalog",
+      "path": "stages/test/test-case-design/test-case-catalog.md",
+      "heading": "## Capability Catalog"
+    },
+    {
+      "key": "test-cases",
+      "path": "stages/test/test-case-design/test-case-catalog.md",
+      "heading": "## Test Cases"
+    },
+    {
+      "key": "coverage-gaps",
+      "path": "stages/test/test-case-design/test-case-catalog.md",
+      "heading": "## Coverage Gaps"
+    },
+    {
+      "key": "visual-parity-coverage",
+      "path": "stages/test/test-case-design/test-case-catalog.md",
+      "heading": "## Visual Parity And UI Contract Coverage"
+    },
+    {
+      "key": "test-slice-source-context",
+      "path": "stages/test/test-slices/test-slice-index.md",
+      "heading": "## Source Context"
+    },
+    {
+      "key": "test-slices",
+      "path": "stages/test/test-slices/test-slice-index.md",
+      "heading": "## Test Slices"
+    },
+    {
+      "key": "executable-validation-scope",
+      "path": "stages/test/test-slices/test-slice-index.md",
+      "heading": "## Executable Validation Scope"
+    }
+  ],
+  "requiredEvidenceSignals": [
+    {
+      "key": "test-case-source-trace",
+      "path": "stages/test/test-case-design/test-case-catalog.md",
+      "mustContainAll": [
+        "test-plan.md",
+        "qa-strategy.md",
+        "requirements.md",
+        "flow.md",
+        "implementation-plan.md",
+        "prompt-index.md"
+      ]
+    },
+    {
+      "key": "capability-independence",
+      "path": "stages/test/test-case-design/test-case-catalog.md",
+      "mustContainAll": [
+        "unit-validation",
+        "component-validation",
+        "browser-e2e-validation",
+        "visual-parity-validation"
+      ]
+    },
+    {
+      "key": "test-slice-index-columns",
+      "path": "stages/test/test-slices/test-slice-index.md",
+      "mustContainAll": [
+        "testSliceKey",
+        "capabilityFocus",
+        "testCaseIds",
+        "automationStatus",
+        "executionStatus",
+        "testSlicePath",
+        "automationRecordPath",
+        "executionRecordPath"
+      ]
+    }
+  ],
+  "testSliceIndexRules": {
+    "indexPath": "stages/test/test-slices/test-slice-index.md",
+    "sliceKeyColumn": "testSliceKey",
+    "slicePlanPathColumn": "testSlicePath",
+    "allowedPlanningStatuses": [
+      "planned",
+      "ready",
+      "blocked",
+      "deferred",
+      "waived"
+    ]
+  },
+  "forbiddenContent": [
+    {
+      "key": "catalog-template-placeholder-residue",
+      "path": "stages/test/test-case-design/test-case-catalog.md",
+      "pattern": "<[^>\\n]+>",
+      "flags": "u",
+      "description": "Generated test-case-catalog.md must not retain template placeholder tokens."
+    },
+    {
+      "key": "index-template-placeholder-residue",
+      "path": "stages/test/test-slices/test-slice-index.md",
+      "pattern": "<[^>\\n]+>",
+      "flags": "u",
+      "description": "Generated test-slice-index.md must not retain template placeholder tokens."
+    },
+    {
+      "key": "planning-claims-execution",
+      "path": "stages/test/test-case-design/test-case-catalog.md",
+      "pattern": "\\b(all tests passed|test execution complete|qa execution complete|release certified)\\b",
+      "flags": "iu",
+      "description": "Test Case And Slice Planning must not claim QA execution or release certification."
+    }
+  ],
+  "completionRules": [
+    "All requiredOutputs must exist and satisfy minBytes.",
+    "The run folder must include worklog, traceability, and handoff records.",
+    "test-case-catalog.md and test-slice-index.md must preserve required template headings.",
+    "The catalog must map cases to requirements, flows, slices, mocks, coverage IDs, and validation capabilities.",
+    "The catalog must preserve capability independence, especially unit-validation and component-validation.",
+    "The test-slice index must contain stable testSliceKey rows with automation and execution status columns.",
+    "Every planned or ready test slice row must point to an existing per-slice test-slice-plan.md.",
+    "No unexecuted test case or test slice may be represented as passed."
+  ],
+  "validator": {
+    "command": "node codestudioSAA/scripts/validate-activity-contract.mjs --activity 05.02",
+    "resultStatus": {
+      "pass": "contract-passed",
+      "fail": "contract-failed"
+    }
+  }
+}

@@ -1,0 +1,165 @@
+{
+  "schema": "code-studio-activity-contract-v1",
+  "contractId": "EAC-00.01",
+  "name": "Intake Classification Closure Contract",
+  "activityId": "00.01",
+  "activityKey": "01-intake-analysis",
+  "templateKind": "singleton",
+  "purpose": "Executable Definition of Done for the Project Intake Intake Classification activity.",
+  "requiredOutputs": [
+    {
+      "key": "intake-analysis",
+      "path": "stages/00-project-intake/intake-analysis/intake-analysis.md",
+      "required": true,
+      "minBytes": 1000,
+      "description": "Governed intake classification and source-routing artifact."
+    },
+    {
+      "key": "activity-latest-run",
+      "path": "stages/00-project-intake/intake-analysis/latest-run.md",
+      "required": true,
+      "minBytes": 50,
+      "description": "Intake Classification latest run pointer."
+    }
+  ],
+  "requiredRunRecordTriplets": [
+    {
+      "key": "activity-run-record-triplet",
+      "root": "stages/00-project-intake/intake-analysis/agent-run-record",
+      "required": true,
+      "requiredSuffixes": [
+        "-worklog.md",
+        "-traceability.md",
+        "-handoff.md"
+      ],
+      "description": "Intake Classification worklog, traceability, and handoff records."
+    }
+  ],
+  "requiredHeadings": [
+    {
+      "key": "source-inventory",
+      "path": "stages/00-project-intake/intake-analysis/intake-analysis.md",
+      "heading": "## Source Inventory"
+    },
+    {
+      "key": "classification-rules-applied",
+      "path": "stages/00-project-intake/intake-analysis/intake-analysis.md",
+      "heading": "## Classification Rules Applied"
+    },
+    {
+      "key": "downstream-relevance-matrix",
+      "path": "stages/00-project-intake/intake-analysis/intake-analysis.md",
+      "heading": "## Downstream Relevance Matrix"
+    },
+    {
+      "key": "requirements-relevant-sources",
+      "path": "stages/00-project-intake/intake-analysis/intake-analysis.md",
+      "heading": "## Requirements-Relevant Sources"
+    },
+    {
+      "key": "flow-relevant-sources",
+      "path": "stages/00-project-intake/intake-analysis/intake-analysis.md",
+      "heading": "## Flow-Relevant Sources"
+    },
+    {
+      "key": "architecture-hld-relevant-sources",
+      "path": "stages/00-project-intake/intake-analysis/intake-analysis.md",
+      "heading": "## Architecture-HLD-Relevant Sources"
+    },
+    {
+      "key": "qa-strategy-relevant-sources",
+      "path": "stages/00-project-intake/intake-analysis/intake-analysis.md",
+      "heading": "## QA-Strategy-Relevant Sources"
+    },
+    {
+      "key": "experience-design-relevant-sources",
+      "path": "stages/00-project-intake/intake-analysis/intake-analysis.md",
+      "heading": "## Experience-Design-Relevant Sources"
+    },
+    {
+      "key": "conflicts-and-ambiguities",
+      "path": "stages/00-project-intake/intake-analysis/intake-analysis.md",
+      "heading": "## Conflicts And Ambiguities"
+    },
+    {
+      "key": "change-summary",
+      "path": "stages/00-project-intake/intake-analysis/intake-analysis.md",
+      "heading": "## Change Summary"
+    },
+    {
+      "key": "downstream-source-read-plan",
+      "path": "stages/00-project-intake/intake-analysis/intake-analysis.md",
+      "heading": "## Downstream Source Read Plan"
+    }
+  ],
+  "requiredEvidenceSignals": [
+    {
+      "key": "source-path-citations",
+      "path": "stages/00-project-intake/intake-analysis/intake-analysis.md",
+      "mustContainAny": [
+        "stages/00-project-intake/",
+        "Source Path"
+      ]
+    },
+    {
+      "key": "source-routing-not-replacement",
+      "path": "stages/00-project-intake/intake-analysis/intake-analysis.md",
+      "mustContainAll": [
+        "source-routing",
+        "not a summarized substitute"
+      ]
+    },
+    {
+      "key": "downstream-activity-coverage",
+      "path": "stages/00-project-intake/intake-analysis/intake-analysis.md",
+      "mustContainAll": [
+        "Requirements Definition",
+        "Process And Experience Flow Design",
+        "Architecture Decisioning",
+        "Experience Design System",
+        "QA Strategy"
+      ]
+    },
+    {
+      "key": "authority-and-freshness",
+      "path": "stages/00-project-intake/intake-analysis/intake-analysis.md",
+      "mustContainAll": [
+        "Authority",
+        "Freshness",
+        "Confidence"
+      ]
+    }
+  ],
+  "forbiddenContent": [
+    {
+      "key": "template-placeholder-residue",
+      "path": "stages/00-project-intake/intake-analysis/intake-analysis.md",
+      "pattern": "<[^>\\n]+>",
+      "flags": "u",
+      "description": "Generated Intake Classification must not retain template placeholder tokens."
+    },
+    {
+      "key": "wrong-stage-output-path",
+      "path": "stages/00-project-intake/intake-analysis/intake-analysis.md",
+      "pattern": "stages/plan/intake-analysis",
+      "flags": "iu",
+      "description": "Intake Classification must use the Stage 00 artifact path, not the retired Plan path."
+    }
+  ],
+  "completionRules": [
+    "All requiredOutputs must exist and satisfy minBytes.",
+    "The Intake Classification activity run folder must include worklog, traceability, and handoff records.",
+    "All required template headings must be present without renaming or collapse.",
+    "Every material classification must cite source paths or locators from Project Intake.",
+    "The artifact must remain a source-routing map and must not become a lossy requirements, flow, architecture, design, QA, or implementation substitute.",
+    "Conflicts, ambiguities, stale sources, and excluded sources must be explicit rather than hidden.",
+    "Template placeholder residue and the retired Plan intake-analysis path fail closure."
+  ],
+  "validator": {
+    "command": "node codestudioSAA/scripts/validate-activity-contract.mjs --activity 00.01",
+    "resultStatus": {
+      "pass": "contract-passed",
+      "fail": "contract-failed"
+    }
+  }
+}

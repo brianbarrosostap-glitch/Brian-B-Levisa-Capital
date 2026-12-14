@@ -1,0 +1,173 @@
+{
+  "schema": "code-studio-activity-contract-v1",
+  "contractId": "EAC-01.01",
+  "name": "Requirements Definition Closure Contract",
+  "activityId": "01.01",
+  "activityKey": "01-requirements",
+  "templateKind": "singleton",
+  "purpose": "Executable Definition of Done for the Requirements Definition activity.",
+  "requiredOutputs": [
+    {
+      "key": "requirements",
+      "path": "stages/plan/requirements/requirements.md",
+      "required": true,
+      "minBytes": 1000,
+      "description": "Governed requirements artifact."
+    },
+    {
+      "key": "activity-latest-run",
+      "path": "stages/plan/requirements/latest-run.md",
+      "required": true,
+      "minBytes": 50,
+      "description": "Requirements Definition latest run pointer."
+    }
+  ],
+  "requiredRunRecordTriplets": [
+    {
+      "key": "activity-run-record-triplet",
+      "root": "stages/plan/requirements/agent-run-record",
+      "required": true,
+      "requiredSuffixes": [
+        "-worklog.md",
+        "-traceability.md",
+        "-handoff.md"
+      ],
+      "description": "Requirements Definition worklog, traceability, and handoff records."
+    }
+  ],
+  "requiredHeadings": [
+    {
+      "key": "source-context",
+      "path": "stages/plan/requirements/requirements.md",
+      "heading": "## Source Context"
+    },
+    {
+      "key": "business-goals",
+      "path": "stages/plan/requirements/requirements.md",
+      "heading": "## Business Goals"
+    },
+    {
+      "key": "actors-and-user-roles",
+      "path": "stages/plan/requirements/requirements.md",
+      "heading": "## Actors And User Roles"
+    },
+    {
+      "key": "in-scope-capabilities",
+      "path": "stages/plan/requirements/requirements.md",
+      "heading": "## In-Scope Capabilities"
+    },
+    {
+      "key": "out-of-scope",
+      "path": "stages/plan/requirements/requirements.md",
+      "heading": "## Out Of Scope"
+    },
+    {
+      "key": "functional-requirements",
+      "path": "stages/plan/requirements/requirements.md",
+      "heading": "## Functional Requirements"
+    },
+    {
+      "key": "ui-journey-qa-classification",
+      "path": "stages/plan/requirements/requirements.md",
+      "heading": "## UI, Journey, And QA Classification"
+    },
+    {
+      "key": "acceptance-criteria",
+      "path": "stages/plan/requirements/requirements.md",
+      "heading": "## Acceptance Criteria"
+    },
+    {
+      "key": "non-functional-requirements",
+      "path": "stages/plan/requirements/requirements.md",
+      "heading": "## Non-Functional Requirements"
+    },
+    {
+      "key": "assumptions-risks-tbds",
+      "path": "stages/plan/requirements/requirements.md",
+      "heading": "## Assumptions, Risks, And TBDs"
+    },
+    {
+      "key": "downstream-notes",
+      "path": "stages/plan/requirements/requirements.md",
+      "heading": "## Downstream Notes"
+    }
+  ],
+  "requiredEvidenceSignals": [
+    {
+      "key": "raw-source-path-citations",
+      "path": "stages/plan/requirements/requirements.md",
+      "mustContainAny": [
+        "stages/00-project-intake/",
+        "Source"
+      ]
+    },
+    {
+      "key": "requirement-identifiers",
+      "path": "stages/plan/requirements/requirements.md",
+      "mustContainAny": [
+        "REQ-"
+      ]
+    },
+    {
+      "key": "acceptance-criteria-identifiers",
+      "path": "stages/plan/requirements/requirements.md",
+      "mustContainAny": [
+        "AC-"
+      ]
+    },
+    {
+      "key": "ui-qa-classification",
+      "path": "stages/plan/requirements/requirements.md",
+      "mustContainAll": [
+        "UI-Bearing",
+        "Browser-Facing",
+        "Critical Journey",
+        "Regulated Evidence Needed"
+      ]
+    },
+    {
+      "key": "downstream-consumption",
+      "path": "stages/plan/requirements/requirements.md",
+      "mustContainAll": [
+        "Architecture",
+        "UI design",
+        "Quality",
+        "Planning"
+      ]
+    }
+  ],
+  "forbiddenContent": [
+    {
+      "key": "template-placeholder-residue",
+      "path": "stages/plan/requirements/requirements.md",
+      "pattern": "<[^>\\n]+>",
+      "flags": "u",
+      "description": "Generated Requirements must not retain template placeholder tokens."
+    },
+    {
+      "key": "intake-classification-as-source-of-truth",
+      "path": "stages/plan/requirements/requirements.md",
+      "pattern": "intake classification.*source of truth",
+      "flags": "iu",
+      "description": "Requirements must cite raw intake sources, not treat Intake Classification as a requirements source of truth."
+    }
+  ],
+  "completionRules": [
+    "All requiredOutputs must exist and satisfy minBytes.",
+    "The Requirements Definition activity run folder must include worklog, traceability, and handoff records.",
+    "All required template headings must be present without renaming or collapse.",
+    "Functional requirements must use durable requirement identifiers such as REQ-001.",
+    "Acceptance criteria must use durable acceptance identifiers such as AC-001.",
+    "Material requirements, constraints, acceptance criteria, and open questions must cite raw Project Intake source paths or approved source artifacts.",
+    "UI-bearing, browser-facing, critical-journey, regulated-evidence, and quality-sensitive requirements must be explicitly classified for downstream Design, QA Strategy, Develop, Test, and Govern consumption.",
+    "Architecture, solution, QA, planning, and implementation decisions must not be invented here; source-stated constraints may be preserved as requirements constraints.",
+    "Template placeholder residue fails closure."
+  ],
+  "validator": {
+    "command": "node codestudioSAA/scripts/validate-activity-contract.mjs --activity 01.01",
+    "resultStatus": {
+      "pass": "contract-passed",
+      "fail": "contract-failed"
+    }
+  }
+}

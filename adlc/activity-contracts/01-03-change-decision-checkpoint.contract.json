@@ -1,0 +1,47 @@
+{
+  "schema": "code-studio-activity-contract-v1",
+  "contractId": "EAC-01.03",
+  "name": "Change Decision Checkpoint Closure Contract",
+  "activityId": "01.03",
+  "activityKey": "change-decision-checkpoint",
+  "templateKind": "singleton",
+  "requiredOutputs": [
+    {
+      "key": "decision-checkpoint",
+      "path": "stages/change-control/decisions/decision-checkpoint.md",
+      "required": true,
+      "minBytes": 500
+    },
+    {
+      "key": "latest-run",
+      "path": "stages/change-control/decisions/latest-run.md",
+      "required": true,
+      "minBytes": 50
+    }
+  ],
+  "requiredRunRecordTriplets": [
+    {
+      "key": "run-record-triplet",
+      "root": "stages/change-control/decisions/agent-run-record",
+      "required": true,
+      "requiredSuffixes": [
+        "-worklog.md",
+        "-traceability.md",
+        "-handoff.md"
+      ]
+    }
+  ],
+  "requiredEvidenceSignals": [
+    {
+      "key": "decision",
+      "path": "stages/change-control/decisions/decision-checkpoint.md",
+      "mustContainAll": [
+        "Recorded Decision",
+        "Approved Replay Depth"
+      ]
+    }
+  ],
+  "validator": {
+    "command": "node codestudioSAA/scripts/validate-activity-contract.mjs --activity 01.03"
+  }
+}

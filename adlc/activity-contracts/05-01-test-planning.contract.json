@@ -1,0 +1,176 @@
+{
+  "schema": "code-studio-activity-contract-v1",
+  "contractId": "EAC-05.01",
+  "name": "Test Planning Closure Contract",
+  "activityId": "05.01",
+  "activityKey": "05-1-test-planning",
+  "templateKind": "singleton",
+  "purpose": "Executable Definition of Done for the Test Planning activity.",
+  "requiredOutputs": [
+    {
+      "key": "test-plan",
+      "path": "stages/test/test-planning/test-plan.md",
+      "required": true,
+      "minBytes": 2500,
+      "description": "Independent QA test-cycle plan."
+    },
+    {
+      "key": "activity-latest-run",
+      "path": "stages/test/test-planning/latest-run.md",
+      "required": true,
+      "minBytes": 50,
+      "description": "Test Planning latest run pointer."
+    }
+  ],
+  "requiredRunRecordTriplets": [
+    {
+      "key": "activity-run-record-triplet",
+      "root": "stages/test/test-planning/agent-run-record",
+      "required": true,
+      "requiredSuffixes": [
+        "-worklog.md",
+        "-traceability.md",
+        "-handoff.md"
+      ],
+      "description": "Test Planning worklog, traceability, and handoff records."
+    }
+  ],
+  "requiredHeadings": [
+    {
+      "key": "source-context",
+      "path": "stages/test/test-planning/test-plan.md",
+      "heading": "## Source Context"
+    },
+    {
+      "key": "test-cycle-scope",
+      "path": "stages/test/test-planning/test-plan.md",
+      "heading": "## Test Cycle Scope"
+    },
+    {
+      "key": "entry-criteria",
+      "path": "stages/test/test-planning/test-plan.md",
+      "heading": "## Entry Criteria"
+    },
+    {
+      "key": "capability-tool-scope",
+      "path": "stages/test/test-planning/test-plan.md",
+      "heading": "## Capability And Tool Scope"
+    },
+    {
+      "key": "develop-evidence-intake",
+      "path": "stages/test/test-planning/test-plan.md",
+      "heading": "## Develop Evidence Intake"
+    },
+    {
+      "key": "capability-scope-matrix",
+      "path": "stages/test/test-planning/test-plan.md",
+      "heading": "## Capability Scope Matrix"
+    },
+    {
+      "key": "risk-based-priorities",
+      "path": "stages/test/test-planning/test-plan.md",
+      "heading": "## Risk-Based Priorities"
+    },
+    {
+      "key": "exit-criteria",
+      "path": "stages/test/test-planning/test-plan.md",
+      "heading": "## Exit Criteria"
+    },
+    {
+      "key": "deferred-out-of-scope-validation",
+      "path": "stages/test/test-planning/test-plan.md",
+      "heading": "## Deferred Or Out-Of-Scope Validation"
+    }
+  ],
+  "requiredEvidenceSignals": [
+    {
+      "key": "upstream-source-trace",
+      "path": "stages/test/test-planning/test-plan.md",
+      "mustContainAll": [
+        "qa-strategy.md",
+        "implementation-plan.md",
+        "prompt-index.md"
+      ]
+    },
+    {
+      "key": "validation-capability-independence",
+      "path": "stages/test/test-planning/test-plan.md",
+      "mustContainAll": [
+        "Validation Capability Independence Rule",
+        "unit-validation",
+        "component-validation",
+        "browser-e2e-validation"
+      ]
+    },
+    {
+      "key": "qa-planning-non-execution",
+      "path": "stages/test/test-planning/test-plan.md",
+      "mustContainAll": [
+        "Develop evidence as source context",
+        "not independent QA certification"
+      ]
+    },
+    {
+      "key": "entry-exit-disposition",
+      "path": "stages/test/test-planning/test-plan.md",
+      "mustContainAll": [
+        "Entry Criteria",
+        "Exit Criteria",
+        "pending",
+        "blocked",
+        "waived",
+        "not-applicable"
+      ]
+    }
+  ],
+  "requiredContentRows": [
+    {
+      "key": "capability-matrix-unit-validation",
+      "path": "stages/test/test-planning/test-plan.md",
+      "mustContain": "unit-validation"
+    },
+    {
+      "key": "capability-matrix-component-validation",
+      "path": "stages/test/test-planning/test-plan.md",
+      "mustContain": "component-validation"
+    },
+    {
+      "key": "capability-matrix-visual-parity-validation",
+      "path": "stages/test/test-planning/test-plan.md",
+      "mustContain": "visual-parity-validation"
+    }
+  ],
+  "forbiddenContent": [
+    {
+      "key": "template-placeholder-residue",
+      "path": "stages/test/test-planning/test-plan.md",
+      "pattern": "<[^>\\n]+>",
+      "flags": "u",
+      "description": "Generated test-plan.md must not retain template placeholder tokens."
+    },
+    {
+      "key": "planning-claims-execution",
+      "path": "stages/test/test-planning/test-plan.md",
+      "pattern": "\\b(all tests passed|test execution complete|qa execution complete|release certified)\\b",
+      "flags": "iu",
+      "description": "Test Planning must not claim independent QA execution or release certification."
+    }
+  ],
+  "completionRules": [
+    "All requiredOutputs must exist and satisfy minBytes.",
+    "The Test Planning run folder must include worklog, traceability, and handoff records.",
+    "test-plan.md must preserve the required Test Plan template headings.",
+    "The plan must trace to QA Strategy, Develop Slice Execution Plan, and Slice Execution Records.",
+    "The plan must preserve validation capability independence, especially unit-validation and component-validation as first-class capabilities.",
+    "Develop evidence must be treated as source context, not independent QA certification.",
+    "Entry criteria, exit criteria, deferred validation, blockers, waivers, pending evidence, and not-applicable dispositions must be explicit.",
+    "The activity must not claim test execution or release certification."
+  ],
+  "validator": {
+    "command": "node codestudioSAA/scripts/validate-activity-contract.mjs --activity 05.01",
+    "resultStatus": {
+      "pass": "contract-passed",
+      "fail": "contract-failed"
+    }
+  }
+}

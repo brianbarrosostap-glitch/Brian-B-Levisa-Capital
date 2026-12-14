@@ -1,0 +1,207 @@
+{
+  "schema": "code-studio-activity-contract-v1",
+  "contractId": "EAC-03.01",
+  "name": "Develop Slice Execution Plan Closure Contract",
+  "activityId": "03.01",
+  "activityKey": "09-plan",
+  "templateKind": "singleton",
+  "purpose": "Executable Definition of Done for the Develop Slice Execution Plan activity.",
+  "requiredOutputs": [
+    {
+      "key": "implementation-plan",
+      "path": "stages/develop/implementation-plan/implementation-plan.md",
+      "required": true,
+      "minBytes": 1000,
+      "description": "Develop Slice Execution Plan artifact."
+    },
+    {
+      "key": "activity-latest-run",
+      "path": "stages/develop/implementation-plan/latest-run.md",
+      "required": true,
+      "minBytes": 50,
+      "description": "Develop Slice Execution Plan latest run pointer."
+    }
+  ],
+  "requiredRunRecordTriplets": [
+    {
+      "key": "activity-run-record-triplet",
+      "root": "stages/develop/implementation-plan/agent-run-record",
+      "required": true,
+      "requiredSuffixes": [
+        "-worklog.md",
+        "-traceability.md",
+        "-handoff.md"
+      ],
+      "description": "Develop Slice Execution Plan worklog, traceability, and handoff records."
+    }
+  ],
+  "requiredHeadings": [
+    {
+      "key": "planning-context",
+      "path": "stages/develop/implementation-plan/implementation-plan.md",
+      "heading": "## Planning Context"
+    },
+    {
+      "key": "delivery-phases",
+      "path": "stages/develop/implementation-plan/implementation-plan.md",
+      "heading": "## Delivery Phases"
+    },
+    {
+      "key": "implementation-slices",
+      "path": "stages/develop/implementation-plan/implementation-plan.md",
+      "heading": "## Implementation Slices"
+    },
+    {
+      "key": "project-tool-capability-plan",
+      "path": "stages/develop/implementation-plan/implementation-plan.md",
+      "heading": "## Project Tool Capability Plan"
+    },
+    {
+      "key": "shared-prerequisites",
+      "path": "stages/develop/implementation-plan/implementation-plan.md",
+      "heading": "## Shared Prerequisites"
+    },
+    {
+      "key": "dependency-sequencing",
+      "path": "stages/develop/implementation-plan/implementation-plan.md",
+      "heading": "## Dependency And Sequencing Model"
+    },
+    {
+      "key": "risks-blockers-tbd",
+      "path": "stages/develop/implementation-plan/implementation-plan.md",
+      "heading": "## Risks, Blockers, And `TBD` Gaps"
+    },
+    {
+      "key": "slice-id-reconciliation",
+      "path": "stages/develop/implementation-plan/implementation-plan.md",
+      "heading": "## Slice ID Reconciliation"
+    },
+    {
+      "key": "downstream-prompting-guidance",
+      "path": "stages/develop/implementation-plan/implementation-plan.md",
+      "heading": "## Downstream Prompting Guidance"
+    }
+  ],
+  "requiredEvidenceSignals": [
+    {
+      "key": "canonical-slice-id-convention",
+      "path": "stages/develop/implementation-plan/implementation-plan.md",
+      "mustContainAny": [
+        "S0",
+        "Slice ID"
+      ]
+    },
+    {
+      "key": "screen-mock-ui-contract-mapping",
+      "path": "stages/develop/implementation-plan/implementation-plan.md",
+      "mustContainAll": [
+        "Required Screen Mock IDs",
+        "Required Mock Paths",
+        "Required UI Contract Paths",
+        "Mock Authority"
+      ]
+    },
+    {
+      "key": "qa-capability-planning",
+      "path": "stages/develop/implementation-plan/implementation-plan.md",
+      "mustContainAll": [
+        "Project Tool Capability Plan",
+        "unit-validation",
+        "component-validation"
+      ]
+    },
+    {
+      "key": "stack-tool-family-propagation",
+      "path": "stages/develop/implementation-plan/implementation-plan.md",
+      "mustContainAny": [
+        "Selected Stack / Tool Family",
+        "Required Stack-Aware QA Tooling Matrix",
+        "qa-tooling-stack-matrix"
+      ]
+    },
+    {
+      "key": "capability-independence",
+      "path": "stages/develop/implementation-plan/implementation-plan.md",
+      "mustContainAny": [
+        "Validation Capability Independence Rule",
+        "Evidence from one validation capability must not be used to satisfy another capability"
+      ]
+    },
+    {
+      "key": "readiness-blocker-disposition",
+      "path": "stages/develop/implementation-plan/implementation-plan.md",
+      "mustContainAny": [
+        "ready",
+        "blocked",
+        "selection-pending",
+        "waived",
+        "not-applicable"
+      ]
+    }
+  ],
+  "requiredContentRows": [
+    {
+      "key": "unit-validation",
+      "path": "stages/develop/implementation-plan/implementation-plan.md",
+      "mustContain": "unit-validation"
+    },
+    {
+      "key": "component-validation",
+      "path": "stages/develop/implementation-plan/implementation-plan.md",
+      "mustContain": "component-validation"
+    },
+    {
+      "key": "api-contract-validation",
+      "path": "stages/develop/implementation-plan/implementation-plan.md",
+      "mustContain": "api-contract-validation"
+    },
+    {
+      "key": "browser-e2e-validation",
+      "path": "stages/develop/implementation-plan/implementation-plan.md",
+      "mustContain": "browser-e2e-validation"
+    },
+    {
+      "key": "visual-parity-validation",
+      "path": "stages/develop/implementation-plan/implementation-plan.md",
+      "mustContain": "visual-parity-validation"
+    },
+    {
+      "key": "accessibility-validation",
+      "path": "stages/develop/implementation-plan/implementation-plan.md",
+      "mustContain": "accessibility-validation"
+    }
+  ],
+  "forbiddenContent": [
+    {
+      "key": "template-placeholder-residue",
+      "path": "stages/develop/implementation-plan/implementation-plan.md",
+      "pattern": "<[^>\\n]+>",
+      "flags": "u",
+      "description": "Generated Develop Slice Execution Plan must not retain template placeholder tokens."
+    },
+    {
+      "key": "collapsed-unit-component-vocabulary",
+      "path": "stages/develop/implementation-plan/implementation-plan.md",
+      "pattern": "unit-and-component-validation",
+      "flags": "iu",
+      "description": "unit-validation and component-validation must remain separate capabilities."
+    }
+  ],
+  "completionRules": [
+    "All requiredOutputs must exist and satisfy minBytes.",
+    "The Develop Slice Execution Plan activity run folder must include worklog, traceability, and handoff records.",
+    "All required template headings must be present without renaming or collapse.",
+    "The plan must use canonical slice IDs such as S0, S1, S2 in the Implementation Slices table.",
+    "UI-bearing slices must carry required screen mock and UI contract mapping fields.",
+    "Every slice must carry Project Tool Capability Plan obligations, including unit-validation for every slice and component-validation for UI-bearing slices.",
+    "Project Tool Capability Plan rows must preserve selected stack/tool-family context from QA Strategy.",
+    "Template placeholder residue and collapsed unit/component vocabulary fail closure."
+  ],
+  "validator": {
+    "command": "node codestudioSAA/scripts/validate-activity-contract.mjs --activity 03.01",
+    "resultStatus": {
+      "pass": "contract-passed",
+      "fail": "contract-failed"
+    }
+  }
+}

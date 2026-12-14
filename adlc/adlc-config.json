@@ -1,0 +1,52 @@
+{
+  "configVersion": 4,
+  "process": {
+    "id": "code-studio-adlc",
+    "name": "Code Studio ADLC",
+    "description": "SDLC phase-aligned ADLC with extensible overlays.",
+    "methodologyPath": "code-studio-adlc-methodology.md",
+    "defaultStageOrder": [
+      "00-project-intake",
+      "01-plan",
+      "02-design",
+      "03-develop",
+      "04-build",
+      "05-test",
+      "06-deploy",
+      "07-operate",
+      "08-monitor"
+    ],
+    "overlays": [
+      {
+        "id": "quality",
+        "label": "Quality",
+        "phaseAware": true
+      },
+      {
+        "id": "automation",
+        "label": "Automation",
+        "phaseAware": true
+      },
+      {
+        "id": "security",
+        "label": "Security",
+        "phaseAware": true
+      },
+      {
+        "id": "risk",
+        "label": "Risk",
+        "phaseAware": true
+      },
+      {
+        "id": "compliance",
+        "label": "Compliance",
+        "phaseAware": true
+      }
+    ],
+    "compatibility": {
+      "previousVersion": "separate-prior-version",
+      "migrationBasis": "Code Studio stage-to-SDLC phase mapping",
+      "automaticProjectMigration": false
+    }
+  }
+}

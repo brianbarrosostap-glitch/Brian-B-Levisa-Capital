@@ -1,0 +1,123 @@
+{
+  "schemaVersion": 1,
+  "description": "Parity corpus for proving Platform ADLC Package and SAA Workbench Companion generated slice output against Reference Companion baselines.",
+  "requiredCoverage": [
+    "backend-slice-scaffold",
+    "methodology-package-contract",
+    "frontend-ui-implementation"
+  ],
+  "requiredVariants": [
+    "SAA Workbench Companion",
+    "Platform ADLC Package"
+  ],
+  "entries": [
+    {
+      "key": "s70-slice-registry-and-filesystem-scaffold",
+      "name": "S70 - Slice Registry And Filesystem Scaffold",
+      "coverage": [
+        "backend-slice-scaffold"
+      ],
+      "referenceSliceDir": "../../codestudio/feature-prompts/S70 - Slice Registry And Filesystem Scaffold",
+      "candidates": [
+        {
+          "variant": "SAA Workbench Companion",
+          "mode": "adlc",
+          "sliceDir": "../slices/s70-slice-registry-and-filesystem-scaffold",
+          "requiredEvidenceTerms": [
+            "Generated SAA Workbench Companion parity candidate artifacts for S70"
+          ],
+          "generationProof": {
+            "proofPath": "generation-proof.json",
+            "evidenceClass": "candidate-artifact-generation",
+            "requireRunRecordRefs": true
+          }
+        },
+        {
+          "variant": "Platform ADLC Package",
+          "mode": "adlc",
+          "sliceDir": "../../platform-storage/generated-parity-candidates/code-studio-adlc-2.1.0/s70-slice-registry-and-filesystem-scaffold",
+          "requiredEvidenceTerms": [
+            "Generated Platform ADLC Package parity candidate artifacts for S70"
+          ],
+          "generationProof": {
+            "proofPath": "generation-proof.json",
+            "evidenceClass": "candidate-artifact-generation",
+            "requireRunRecordRefs": true
+          }
+        }
+      ]
+    },
+    {
+      "key": "m17-package-and-evidence-contract-refactor",
+      "name": "M17 - Package And Evidence Contract Refactor",
+      "coverage": [
+        "methodology-package-contract"
+      ],
+      "referenceSliceDir": "../../codestudio/feature-prompts/M17 - Package And Evidence Contract Refactor",
+      "candidates": [
+        {
+          "variant": "SAA Workbench Companion",
+          "mode": "adlc",
+          "sliceDir": "../slices/m17-package-and-evidence-contract-refactor",
+          "requiredEvidenceTerms": [
+            "Generated SAA Workbench Companion parity candidate artifacts for M17"
+          ],
+          "generationProof": {
+            "proofPath": "generation-proof.json",
+            "evidenceClass": "candidate-artifact-generation",
+            "requireRunRecordRefs": true
+          }
+        },
+        {
+          "variant": "Platform ADLC Package",
+          "mode": "adlc",
+          "sliceDir": "../../platform-storage/generated-parity-candidates/code-studio-adlc-2.1.0/m17-package-and-evidence-contract-refactor",
+          "requiredEvidenceTerms": [
+            "Generated Platform ADLC Package parity candidate artifacts for M17"
+          ],
+          "generationProof": {
+            "proofPath": "generation-proof.json",
+            "evidenceClass": "candidate-artifact-generation",
+            "requireRunRecordRefs": true
+          }
+        }
+      ]
+    },
+    {
+      "key": "a2-agent-catalog-implementation",
+      "name": "A2 - Agent Catalog Implementation",
+      "coverage": [
+        "frontend-ui-implementation"
+      ],
+      "referenceSliceDir": "../../codestudio/feature-prompts/A2 - Agent Catalog Implementation",
+      "candidates": [
+        {
+          "variant": "SAA Workbench Companion",
+          "mode": "adlc",
+          "sliceDir": "../slices/a2-agent-catalog-implementation",
+          "requiredEvidenceTerms": [
+            "Generated SAA Workbench Companion parity candidate artifacts for A2"
+          ],
+          "generationProof": {
+            "proofPath": "generation-proof.json",
+            "evidenceClass": "candidate-artifact-generation",
+            "requireRunRecordRefs": true
+          }
+        },
+        {
+          "variant": "Platform ADLC Package",
+          "mode": "adlc",
+          "sliceDir": "../../platform-storage/generated-parity-candidates/code-studio-adlc-2.1.0/a2-agent-catalog-implementation",
+          "requiredEvidenceTerms": [
+            "Generated Platform ADLC Package parity candidate artifacts for A2"
+          ],
+          "generationProof": {
+            "proofPath": "generation-proof.json",
+            "evidenceClass": "candidate-artifact-generation",
+            "requireRunRecordRefs": true
+          }
+        }
+      ]
+    }
+  ]
+}

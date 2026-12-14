@@ -1,0 +1,198 @@
+{
+  "schema": "code-studio-activity-contract-v1",
+  "contractId": "EAC-02.07",
+  "name": "Screen Mock Planning Closure Contract",
+  "activityId": "02.07",
+  "activityKey": "screen-mocks",
+  "templateKind": "singleton",
+  "purpose": "Executable Definition of Done for the Screen Mock Planning activity.",
+  "requiredOutputs": [
+    {
+      "key": "screen-mock-inventory",
+      "path": "stages/design/ui-design/screen-mocks/screen-mock-inventory.md",
+      "required": true,
+      "minBytes": 2500,
+      "description": "Canonical screen-mock inventory and activity-instance planning artifact."
+    },
+    {
+      "key": "activity-latest-run",
+      "path": "stages/design/ui-design/screen-mocks/latest-run.md",
+      "required": true,
+      "minBytes": 50,
+      "description": "Screen Mock Planning latest run pointer."
+    }
+  ],
+  "requiredRunRecordTriplets": [
+    {
+      "key": "activity-run-record-triplet",
+      "root": "stages/design/ui-design/screen-mocks/agent-run-record",
+      "required": true,
+      "requiredSuffixes": [
+        "-worklog.md",
+        "-traceability.md",
+        "-handoff.md"
+      ],
+      "description": "Screen Mock Planning worklog, traceability, and handoff records."
+    }
+  ],
+  "requiredHeadings": [
+    {
+      "key": "source-context",
+      "path": "stages/design/ui-design/screen-mocks/screen-mock-inventory.md",
+      "heading": "## Source Context"
+    },
+    {
+      "key": "screen-inventory-summary",
+      "path": "stages/design/ui-design/screen-mocks/screen-mock-inventory.md",
+      "heading": "## Screen Inventory Summary"
+    },
+    {
+      "key": "feature-screen-set-decisions",
+      "path": "stages/design/ui-design/screen-mocks/screen-mock-inventory.md",
+      "heading": "## Feature Screen Set Decisions"
+    },
+    {
+      "key": "screen-mock-catalog",
+      "path": "stages/design/ui-design/screen-mocks/screen-mock-inventory.md",
+      "heading": "## Screen Mock Catalog"
+    },
+    {
+      "key": "required-parity-checklist",
+      "path": "stages/design/ui-design/screen-mocks/screen-mock-inventory.md",
+      "heading": "## Required-Parity Checklist"
+    },
+    {
+      "key": "not-applicable-feature-surfaces",
+      "path": "stages/design/ui-design/screen-mocks/screen-mock-inventory.md",
+      "heading": "## Not-Applicable Feature Surfaces"
+    },
+    {
+      "key": "deferred-blocked-coverage",
+      "path": "stages/design/ui-design/screen-mocks/screen-mock-inventory.md",
+      "heading": "## Deferred Or Blocked Mock Coverage"
+    },
+    {
+      "key": "design-adherence-summary",
+      "path": "stages/design/ui-design/screen-mocks/screen-mock-inventory.md",
+      "heading": "## Design Adherence Summary"
+    },
+    {
+      "key": "downstream-recommendations",
+      "path": "stages/design/ui-design/screen-mocks/screen-mock-inventory.md",
+      "heading": "## Downstream Recommendations"
+    }
+  ],
+  "requiredEvidenceSignals": [
+    {
+      "key": "upstream-source-trace",
+      "path": "stages/design/ui-design/screen-mocks/screen-mock-inventory.md",
+      "mustContainAll": [
+        "stages/plan/requirements/requirements.md",
+        "stages/design/flow/flow.md",
+        "stages/design/solution/feature-end-to-end-architecture.md",
+        "stages/design/ui-design/DESIGN.md",
+        "stages/design/ui-design/global-shell.html"
+      ]
+    },
+    {
+      "key": "inventory-row-contract",
+      "path": "stages/design/ui-design/screen-mocks/screen-mock-inventory.md",
+      "mustContainAll": [
+        "Mock ID",
+        "Feature / Source Reference",
+        "Screen Or State",
+        "Mock Path",
+        "UI Contract Path",
+        "Authority Level",
+        "Requirement References",
+        "Flow References",
+        "Candidate Slice Relevance"
+      ]
+    },
+    {
+      "key": "authority-and-readiness-vocabulary",
+      "path": "stages/design/ui-design/screen-mocks/screen-mock-inventory.md",
+      "mustContainAll": [
+        "Authority Level",
+        "Parity Readiness"
+      ],
+      "mustContainAny": [
+        "required parity",
+        "close reference",
+        "planned",
+        "generated",
+        "review-ready",
+        "approved",
+        "deferred",
+        "blocked",
+        "not-applicable"
+      ]
+    },
+    {
+      "key": "design-system-dependencies",
+      "path": "stages/design/ui-design/screen-mocks/screen-mock-inventory.md",
+      "mustContainAll": [
+        "Design-System Dependencies",
+        "DESIGN.md",
+        "global-shell.html"
+      ]
+    }
+  ],
+  "requiredContentRows": [
+    {
+      "key": "mock-id",
+      "path": "stages/design/ui-design/screen-mocks/screen-mock-inventory.md",
+      "mustContain": "SM-"
+    },
+    {
+      "key": "html-target-path",
+      "path": "stages/design/ui-design/screen-mocks/screen-mock-inventory.md",
+      "mustContain": ".html"
+    },
+    {
+      "key": "ui-contract-target-path",
+      "path": "stages/design/ui-design/screen-mocks/screen-mock-inventory.md",
+      "mustContain": ".ui-contract.md"
+    }
+  ],
+  "forbiddenContent": [
+    {
+      "key": "template-placeholder-residue",
+      "path": "stages/design/ui-design/screen-mocks/screen-mock-inventory.md",
+      "pattern": "<(?!feature\\b|screen-or-state\\b|file\\b)[^>\\n]+>",
+      "flags": "u",
+      "description": "Generated screen-mock-inventory.md must not retain template placeholder tokens except canonical path convention examples."
+    },
+    {
+      "key": "bulk-html-generation-overreach",
+      "path": "stages/design/ui-design/screen-mocks/screen-mock-inventory.md",
+      "pattern": "generated-screen-mock\\.html|bulk-generated html|consolidated screen catalog",
+      "flags": "iu",
+      "description": "Screen Mock Planning must not substitute a consolidated generated HTML mock for the inventory."
+    },
+    {
+      "key": "final-slice-id-overreach",
+      "path": "stages/design/ui-design/screen-mocks/screen-mock-inventory.md",
+      "pattern": "\\bS\\d+\\b",
+      "flags": "u",
+      "description": "Screen Mock Planning must not assign final Develop slice IDs; use Candidate Slice Relevance only."
+    }
+  ],
+  "completionRules": [
+    "All requiredOutputs must exist and satisfy minBytes.",
+    "The Screen Mock Planning activity run folder must include worklog, traceability, and handoff records.",
+    "screen-mock-inventory.md must preserve the required inventory template headings without collapse.",
+    "The inventory must derive screen coverage from Requirements and Flow first, then reconcile against Feature End To End Architecture.",
+    "Each generated-candidate mock row must include stable mock id, target HTML path, UI contract sidecar path, authority level, requirement references, flow references, design-system dependencies, parity readiness, and candidate slice relevance.",
+    "The activity must plan individual mock-generation activity instances and must not bulk-generate HTML mocks.",
+    "The activity must not assign final Develop slice IDs before 03.01.",
+    "Template placeholder residue fails closure except canonical path convention examples."
+  ],
+  "validator": {
+    "command": "node codestudioSAA/scripts/validate-activity-contract.mjs --activity 02.07",
+    "resultStatus": {
+      "pass": "contract-passed",
+      "fail": "contract-failed"
+    }
+  }
+}

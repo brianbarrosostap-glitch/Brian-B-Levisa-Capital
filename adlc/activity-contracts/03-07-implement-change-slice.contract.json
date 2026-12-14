@@ -1,0 +1,73 @@
+{
+  "schema": "code-studio-activity-contract-v1",
+  "contractId": "EAC-03.07",
+  "name": "Implement Change Slice Closure Contract",
+  "activityId": "03.07",
+  "activityKey": "implement-change-slice",
+  "templateKind": "multi-instance",
+  "requiredOutputs": [
+    {
+      "key": "low-level-design",
+      "path": "change-slices/{changeSliceKey}/low-level-design.md",
+      "required": true,
+      "minBytes": 500
+    },
+    {
+      "key": "prompt",
+      "path": "change-slices/{changeSliceKey}/prompt.md",
+      "required": true,
+      "minBytes": 500
+    },
+    {
+      "key": "implementation-evidence",
+      "path": "change-slices/{changeSliceKey}/implementation-evidence.md",
+      "required": true,
+      "minBytes": 500
+    },
+    {
+      "key": "latest-run",
+      "path": "change-slices/{changeSliceKey}/latest-run.md",
+      "required": true,
+      "minBytes": 50
+    }
+  ],
+  "requiredRunRecordTriplets": [
+    {
+      "key": "run-record-triplet",
+      "root": "change-slices/{changeSliceKey}/agent-run-record",
+      "required": true,
+      "requiredSuffixes": [
+        "-worklog.md",
+        "-traceability.md",
+        "-handoff.md"
+      ]
+    }
+  ],
+  "requiredEvidenceSignals": [
+    {
+      "key": "scope-guard",
+      "path": "change-slices/{changeSliceKey}/implementation-evidence.md",
+      "mustContainAll": [
+        "CR-",
+        "Scope Guard",
+        "Files And Artifacts Changed",
+        "Validation Evidence",
+        "Selected Stack / Tool Family",
+        "QA And Security Disposition"
+      ]
+    },
+    {
+      "key": "changed-artifacts-recorded",
+      "path": "change-slices/{changeSliceKey}/implementation-evidence.md",
+      "mustContainAll": [
+        "Path",
+        "Change Type",
+        "In Scope?",
+        "Source Trace"
+      ]
+    }
+  ],
+  "validator": {
+    "command": "node codestudioSAA/scripts/validate-activity-contract.mjs --activity 03.07 --change-slice <changeSliceKey>"
+  }
+}

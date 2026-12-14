@@ -1,0 +1,224 @@
+{
+  "schema": "code-studio-activity-contract-v1",
+  "contractId": "EAC-09.01",
+  "name": "Traceability Consolidation Closure Contract",
+  "activityId": "09.01",
+  "activityKey": "traceability-consolidation",
+  "templateKind": "singleton",
+  "purpose": "Executable Definition of Done for Govern-owned end-to-end traceability consolidation and run-record triplet audit.",
+  "requiredOutputs": [
+    {
+      "key": "traceability-matrix",
+      "path": "stages/govern/traceability/traceability-matrix.md",
+      "required": true,
+      "minBytes": 2500,
+      "description": "Authoritative human-readable traceability rollup."
+    },
+    {
+      "key": "traceability-index",
+      "path": "stages/govern/traceability/traceability-index.json",
+      "required": true,
+      "minBytes": 500,
+      "description": "Machine-readable traceability index."
+    },
+    {
+      "key": "activity-latest-run",
+      "path": "stages/govern/traceability/latest-run.md",
+      "required": true,
+      "minBytes": 50,
+      "description": "Traceability Consolidation latest run pointer."
+    }
+  ],
+  "requiredRunRecordTriplets": [
+    {
+      "key": "activity-run-record-triplet",
+      "root": "stages/govern/traceability/agent-run-record",
+      "required": true,
+      "requiredSuffixes": [
+        "-worklog.md",
+        "-traceability.md",
+        "-handoff.md"
+      ],
+      "description": "Govern traceability worklog, traceability, and handoff records."
+    }
+  ],
+  "requiredHeadings": [
+    {
+      "key": "executive-coverage-summary",
+      "path": "stages/govern/traceability/traceability-matrix.md",
+      "heading": "## Executive Coverage Summary"
+    },
+    {
+      "key": "source-inventory",
+      "path": "stages/govern/traceability/traceability-matrix.md",
+      "heading": "## Source Inventory"
+    },
+    {
+      "key": "qa-overlay-truth-view",
+      "path": "stages/govern/traceability/traceability-matrix.md",
+      "heading": "## QA Overlay Truth View"
+    },
+    {
+      "key": "stack-decision-trace",
+      "path": "stages/govern/traceability/traceability-matrix.md",
+      "heading": "## Stack Decision Trace"
+    },
+    {
+      "key": "specialist-coverage-trace",
+      "path": "stages/govern/traceability/traceability-matrix.md",
+      "heading": "## Specialist Coverage Trace"
+    },
+    {
+      "key": "requirement-to-evidence-trace",
+      "path": "stages/govern/traceability/traceability-matrix.md",
+      "heading": "## Requirement To Evidence Trace"
+    },
+    {
+      "key": "flow-to-evidence-trace",
+      "path": "stages/govern/traceability/traceability-matrix.md",
+      "heading": "## Flow To Evidence Trace"
+    },
+    {
+      "key": "slice-capability-obligation-trace",
+      "path": "stages/govern/traceability/traceability-matrix.md",
+      "heading": "## Slice Capability Obligation Trace"
+    },
+    {
+      "key": "mock-to-visual-parity-trace",
+      "path": "stages/govern/traceability/traceability-matrix.md",
+      "heading": "## Mock To Visual Parity Trace"
+    },
+    {
+      "key": "test-execution-trace",
+      "path": "stages/govern/traceability/traceability-matrix.md",
+      "heading": "## Test Case And Test Slice Execution Trace"
+    },
+    {
+      "key": "stack-specific-evidence-gap-trace",
+      "path": "stages/govern/traceability/traceability-matrix.md",
+      "heading": "## Stack-Specific Evidence Gap Trace"
+    },
+    {
+      "key": "tech-stack-extension-verification",
+      "path": "stages/govern/traceability/traceability-matrix.md",
+      "heading": "## Tech Stack Extension Verification"
+    },
+    {
+      "key": "defect-waiver-blocker-retest-trace",
+      "path": "stages/govern/traceability/traceability-matrix.md",
+      "heading": "## Defect Waiver Blocker Retest Trace"
+    },
+    {
+      "key": "run-record-triplet-audit",
+      "path": "stages/govern/traceability/traceability-matrix.md",
+      "heading": "## Run-Record Triplet Audit"
+    },
+    {
+      "key": "gap-register",
+      "path": "stages/govern/traceability/traceability-matrix.md",
+      "heading": "## Gap Register"
+    }
+  ],
+  "requiredEvidenceSignals": [
+    {
+      "key": "coverage-status-vocabulary",
+      "path": "stages/govern/traceability/traceability-matrix.md",
+      "mustContainAny": [
+        "ready",
+        "ready-with-gaps",
+        "blocked"
+      ]
+    },
+    {
+      "key": "capability-independence",
+      "path": "stages/govern/traceability/traceability-matrix.md",
+      "mustContainAll": [
+        "unit-validation",
+        "component-validation",
+        "browser-e2e-validation",
+        "visual-parity-validation"
+      ]
+    },
+    {
+      "key": "govern-truth-view",
+      "path": "stages/govern/traceability/traceability-matrix.md",
+      "mustContainAll": [
+        "Requirements to evidence",
+        "Flows to evidence",
+        "Slice capability obligations",
+        "Mock visual parity",
+        "Test cases to execution",
+        "Release Impact"
+      ]
+    },
+    {
+      "key": "stack-govern-truth-view",
+      "path": "stages/govern/traceability/traceability-matrix.md",
+      "mustContainAll": [
+        "Stack Decision Trace",
+        "Specialist Coverage Trace",
+        "Selected Stack / Tool Family",
+        "Stack-Specific Evidence Gap Trace",
+        "Tech Stack Extension Verification"
+      ]
+    },
+    {
+      "key": "traceability-index-schema",
+      "path": "stages/govern/traceability/traceability-index.json",
+      "mustContainAll": [
+        "\"schema\"",
+        "\"requirements\"",
+        "\"flows\"",
+        "\"slices\"",
+        "\"testCases\"",
+        "\"testSlices\"",
+        "\"capabilityObligations\"",
+        "\"stackDecisions\"",
+        "\"specialistContributions\"",
+        "\"stackEvidenceGaps\"",
+        "\"techStackExtensionVerification\"",
+        "\"traceLinks\"",
+        "\"gaps\""
+      ]
+    }
+  ],
+  "forbiddenContent": [
+    {
+      "key": "matrix-template-placeholder-residue",
+      "path": "stages/govern/traceability/traceability-matrix.md",
+      "pattern": "<[^>\\n]+>",
+      "flags": "u",
+      "description": "Generated traceability-matrix.md must not retain template placeholder tokens."
+    },
+    {
+      "key": "index-template-placeholder-residue",
+      "path": "stages/govern/traceability/traceability-index.json",
+      "pattern": "<[^>\\n]+>",
+      "flags": "u",
+      "description": "Generated traceability-index.json must not retain template placeholder tokens."
+    },
+    {
+      "key": "govern-claims-unexecuted-test-closure",
+      "path": "stages/govern/traceability/traceability-matrix.md",
+      "pattern": "\\b(all tests passed|all evidence complete|all defects closed)\\b",
+      "flags": "iu",
+      "description": "Govern must not overclaim test closure without explicit evidence."
+    }
+  ],
+  "completionRules": [
+    "All requiredOutputs must exist and satisfy minBytes.",
+    "The Govern traceability run folder must include worklog, traceability, and handoff records.",
+    "Traceability matrix must include QA truth view, requirement/flow/slice/mock/test/defect traces, run-record audit, and gap register.",
+    "Traceability matrix must include stack decision trace, specialist coverage trace, selected stack/tool-family context, stack-specific evidence gap trace, and tech stack extension verification when applicable.",
+    "Traceability index must include the required JSON collections and trace links.",
+    "Capability evidence must remain independent; missing evidence must be recorded as gap, pending, blocked, waived, or not-applicable.",
+    "Govern must report gaps and release impact without claiming unexecuted evidence or closing Test-owned defects."
+  ],
+  "validator": {
+    "command": "node codestudioSAA/scripts/validate-activity-contract.mjs --activity 09.01",
+    "resultStatus": {
+      "pass": "contract-passed",
+      "fail": "contract-failed"
+    }
+  }
+}

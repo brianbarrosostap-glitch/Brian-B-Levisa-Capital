@@ -1,0 +1,149 @@
+{
+  "schema": "code-studio-activity-contract-v1",
+  "contractId": "EAC-02.09",
+  "name": "Data Scripts Closure Contract",
+  "activityId": "02.09",
+  "activityKey": "data-scripts",
+  "templateKind": "singleton",
+  "purpose": "Executable Definition of Done for the Data Scripts activity.",
+  "requiredOutputs": [
+    {
+      "key": "data-script-manifest",
+      "path": "stages/design/solution/data-scripts/data-script-manifest.md",
+      "required": true,
+      "minBytes": 1000,
+      "description": "Canonical manifest of generated data setup scripts, execution readiness, or explicit no-scripts-required disposition."
+    },
+    {
+      "key": "activity-latest-run",
+      "path": "stages/design/solution/data-scripts/latest-run.md",
+      "required": true,
+      "minBytes": 50,
+      "description": "Data Scripts latest run pointer."
+    }
+  ],
+  "requiredRunRecordTriplets": [
+    {
+      "key": "activity-run-record-triplet",
+      "root": "stages/design/solution/data-scripts/agent-run-record",
+      "required": true,
+      "requiredSuffixes": [
+        "-worklog.md",
+        "-traceability.md",
+        "-handoff.md"
+      ],
+      "description": "Data Scripts worklog, traceability, and handoff records."
+    }
+  ],
+  "requiredHeadings": [
+    {
+      "key": "source-context",
+      "path": "stages/design/solution/data-scripts/data-script-manifest.md",
+      "heading": "## Source Context"
+    },
+    {
+      "key": "data-readiness-disposition",
+      "path": "stages/design/solution/data-scripts/data-script-manifest.md",
+      "heading": "## Data Readiness Disposition"
+    },
+    {
+      "key": "script-catalog",
+      "path": "stages/design/solution/data-scripts/data-script-manifest.md",
+      "heading": "## Script Catalog"
+    },
+    {
+      "key": "execution-readiness",
+      "path": "stages/design/solution/data-scripts/data-script-manifest.md",
+      "heading": "## Execution Readiness"
+    },
+    {
+      "key": "downstream-consumption",
+      "path": "stages/design/solution/data-scripts/data-script-manifest.md",
+      "heading": "## Downstream Consumption"
+    }
+  ],
+  "requiredEvidenceSignals": [
+    {
+      "key": "upstream-source-trace",
+      "path": "stages/design/solution/data-scripts/data-script-manifest.md",
+      "mustContainAll": [
+        "stages/design/architecture-hld/mongodb-data-architecture.md",
+        "stages/design/solution/solution.md"
+      ]
+    },
+    {
+      "key": "script-catalog-columns",
+      "path": "stages/design/solution/data-scripts/data-script-manifest.md",
+      "mustContainAll": [
+        "Script ID",
+        "Script Path",
+        "Purpose",
+        "Execution Status",
+        "Downstream Slice Impact"
+      ]
+    },
+    {
+      "key": "readiness-vocabulary",
+      "path": "stages/design/solution/data-scripts/data-script-manifest.md",
+      "mustContainAny": [
+        "executable-ready",
+        "not-applicable",
+        "blocked",
+        "deferred"
+      ]
+    }
+  ],
+  "dataScriptManifestRules": {
+    "manifestPath": "stages/design/solution/data-scripts/data-script-manifest.md",
+    "scriptIdColumn": "Script ID",
+    "scriptPathColumn": "Script Path",
+    "executionStatusColumn": "Execution Status",
+    "allowedCompletionStatuses": [
+      "executable-ready",
+      "not-applicable",
+      "blocked",
+      "deferred"
+    ],
+    "requiredExecutableExtensions": [
+      ".js",
+      ".mjs",
+      ".ts",
+      ".json",
+      ".sh",
+      ".ps1"
+    ]
+  },
+  "forbiddenContent": [
+    {
+      "key": "template-placeholder-residue",
+      "path": "stages/design/solution/data-scripts/data-script-manifest.md",
+      "pattern": "<[^>\\n]+>",
+      "flags": "u",
+      "description": "Generated data-script-manifest.md must not retain template placeholder tokens."
+    },
+    {
+      "key": "false-ready-without-manifest",
+      "path": "stages/design/solution/data-scripts/data-script-manifest.md",
+      "pattern": "ready\\s*$",
+      "flags": "imu",
+      "description": "Readiness must be recorded per script or with an explicit not-applicable, blocked, or deferred disposition."
+    }
+  ],
+  "completionRules": [
+    "All requiredOutputs must exist and satisfy minBytes.",
+    "The Data Scripts activity run folder must include worklog, traceability, and handoff records.",
+    "data-script-manifest.md must preserve the required manifest headings.",
+    "The manifest must trace to the backward-compatible data architecture artifact path and Solution Design.",
+    "The manifest must list every generated script with path, purpose, execution status, and downstream slice impact.",
+    "Every executable-ready script row must point to an existing script artifact under stages/design/solution/data-scripts/.",
+    "If no scripts are required, the manifest must explicitly record not-applicable with rationale and downstream impact.",
+    "Blocked or deferred script readiness must identify the blocker, owner, and downstream impact."
+  ],
+  "validator": {
+    "command": "node codestudioSAA/scripts/validate-activity-contract.mjs --activity 02.09",
+    "resultStatus": {
+      "pass": "contract-passed",
+      "fail": "contract-failed"
+    }
+  }
+}

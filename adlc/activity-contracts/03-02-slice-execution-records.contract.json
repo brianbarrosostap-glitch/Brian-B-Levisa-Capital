@@ -1,0 +1,180 @@
+{
+  "schema": "code-studio-activity-contract-v1",
+  "contractId": "EAC-03.02",
+  "name": "Slice Execution Records Closure Contract",
+  "activityId": "03.02",
+  "activityKey": "10-prompt-library",
+  "templateKind": "singleton",
+  "purpose": "Executable Definition of Done for the Slice Execution Records activity.",
+  "requiredOutputs": [
+    {
+      "key": "prompt-index",
+      "path": "stages/develop/prompt-library/prompt-index.md",
+      "required": true,
+      "minBytes": 1000,
+      "description": "Canonical slice execution records and prompt backlog."
+    },
+    {
+      "key": "activity-latest-run",
+      "path": "stages/develop/prompt-library/latest-run.md",
+      "required": true,
+      "minBytes": 50,
+      "description": "Slice Execution Records latest run pointer."
+    }
+  ],
+  "requiredRunRecordTriplets": [
+    {
+      "key": "activity-run-record-triplet",
+      "root": "stages/develop/prompt-library/agent-run-record",
+      "required": true,
+      "requiredSuffixes": [
+        "-worklog.md",
+        "-traceability.md",
+        "-handoff.md"
+      ],
+      "description": "Slice Execution Records worklog, traceability, and handoff records."
+    }
+  ],
+  "requiredHeadings": [
+    {
+      "key": "source-context",
+      "path": "stages/develop/prompt-library/prompt-index.md",
+      "heading": "## Source Context"
+    },
+    {
+      "key": "ownership-rules",
+      "path": "stages/develop/prompt-library/prompt-index.md",
+      "heading": "## Ownership Rules"
+    },
+    {
+      "key": "lifecycle-status-rules",
+      "path": "stages/develop/prompt-library/prompt-index.md",
+      "heading": "## Lifecycle Status Rules"
+    },
+    {
+      "key": "prompt-backlog",
+      "path": "stages/develop/prompt-library/prompt-index.md",
+      "heading": "## Prompt Backlog"
+    },
+    {
+      "key": "project-tool-capability-obligations",
+      "path": "stages/develop/prompt-library/prompt-index.md",
+      "heading": "## Project Tool Capability Obligations"
+    }
+  ],
+  "requiredEvidenceSignals": [
+    {
+      "key": "status-vocabulary",
+      "path": "stages/develop/prompt-library/prompt-index.md",
+      "mustContainAll": [
+        "ready",
+        "blocked",
+        "drafted",
+        "implemented",
+        "verified"
+      ]
+    },
+    {
+      "key": "screen-mock-ui-contract-mapping",
+      "path": "stages/develop/prompt-library/prompt-index.md",
+      "mustContainAll": [
+        "Required Screen Mock IDs",
+        "Required Mock Paths",
+        "Required UI Contract Paths",
+        "Mock Authority"
+      ]
+    },
+    {
+      "key": "qa-capability-obligations",
+      "path": "stages/develop/prompt-library/prompt-index.md",
+      "mustContainAll": [
+        "Project Tool Capability Obligations",
+        "unit-validation",
+        "component-validation"
+      ]
+    },
+    {
+      "key": "stack-tool-family-propagation",
+      "path": "stages/develop/prompt-library/prompt-index.md",
+      "mustContainAny": [
+        "Selected Stack / Tool Family",
+        "Required Stack-Aware QA Tooling Matrix",
+        "qa-tooling-stack-matrix"
+      ]
+    },
+    {
+      "key": "capability-independence",
+      "path": "stages/develop/prompt-library/prompt-index.md",
+      "mustContainAny": [
+        "Validation Capability Independence Rule",
+        "Evidence from one capability must not be used to satisfy another capability",
+        "Evidence from one validation capability must not be used to satisfy another capability"
+      ]
+    }
+  ],
+  "requiredContentRows": [
+    {
+      "key": "unit-validation",
+      "path": "stages/develop/prompt-library/prompt-index.md",
+      "mustContain": "unit-validation"
+    },
+    {
+      "key": "component-validation",
+      "path": "stages/develop/prompt-library/prompt-index.md",
+      "mustContain": "component-validation"
+    },
+    {
+      "key": "api-contract-validation",
+      "path": "stages/develop/prompt-library/prompt-index.md",
+      "mustContain": "api-contract-validation"
+    },
+    {
+      "key": "browser-e2e-validation",
+      "path": "stages/develop/prompt-library/prompt-index.md",
+      "mustContain": "browser-e2e-validation"
+    },
+    {
+      "key": "visual-parity-validation",
+      "path": "stages/develop/prompt-library/prompt-index.md",
+      "mustContain": "visual-parity-validation"
+    },
+    {
+      "key": "accessibility-validation",
+      "path": "stages/develop/prompt-library/prompt-index.md",
+      "mustContain": "accessibility-validation"
+    }
+  ],
+  "forbiddenContent": [
+    {
+      "key": "template-placeholder-residue",
+      "path": "stages/develop/prompt-library/prompt-index.md",
+      "pattern": "<[^>\\n]+>",
+      "flags": "u",
+      "description": "Generated Slice Execution Records must not retain template placeholder tokens."
+    },
+    {
+      "key": "collapsed-unit-component-vocabulary",
+      "path": "stages/develop/prompt-library/prompt-index.md",
+      "pattern": "unit-and-component-validation",
+      "flags": "iu",
+      "description": "unit-validation and component-validation must remain separate capabilities."
+    }
+  ],
+  "completionRules": [
+    "All requiredOutputs must exist and satisfy minBytes.",
+    "The Slice Execution Records activity run folder must include worklog, traceability, and handoff records.",
+    "All required prompt-index headings must be present without renaming or collapse.",
+    "The prompt backlog must use canonical slice IDs and status markers.",
+    "UI-bearing slice rows must preserve required screen mock and UI contract mapping fields.",
+    "Project Tool Capability Obligations must preserve unit-validation for every slice and component-validation for UI-bearing slices.",
+    "Project Tool Capability Obligations must preserve selected stack/tool-family context from the implementation plan and QA Strategy.",
+    "Template placeholder residue and collapsed unit/component vocabulary fail closure."
+  ],
+  "validator": {
+    "command": "node codestudioSAA/scripts/validate-activity-contract.mjs --activity 03.02",
+    "resultStatus": {
+      "pass": "contract-passed",
+      "fail": "contract-failed"
+    }
+  }
+}

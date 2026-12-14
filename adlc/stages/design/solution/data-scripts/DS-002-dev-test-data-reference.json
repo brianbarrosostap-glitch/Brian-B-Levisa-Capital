@@ -1,0 +1,50 @@
+{
+  "scriptId": "DS-002",
+  "purpose": "Reference manifest of the DEV test-data setup needed by UAT-critical flows FLOW-002..FLOW-010. Declarative only: it names the records and settings each flow needs on the DEV project; it contains no credentials, keys, or personal addresses.",
+  "environment": {
+    "project": "DEV zwvjkhtehkpdjjrfyhhv (git develop, Vercel Preview)",
+    "neverOn": "PROD fhmdtbvpjqftwsbdihcu",
+    "baselineFill": "scripts/clone-prod-to-dev.ps1 (PROD read-only; -Reset to refresh; dumps in git-ignored .dbclone/)",
+    "dataFixes": [
+      "supabase/migrations/BACKFILL_PROFILES.sql when auth users lack profiles rows",
+      "link clients.owner_id to the DEV customer auth user (charter Known data fixes)"
+    ]
+  },
+  "personas": [
+    { "id": "P-ADMIN", "role": "admin", "need": "profiles.role = admin" },
+    { "id": "P-CUSTOMER", "role": "customer", "need": "profiles.role = customer and a clients row with owner_id = this user" },
+    { "id": "P-NO-PROFILE", "role": "none", "need": "auth user without a profiles row (FLOW-001A)" },
+    { "id": "P-RZR-APPROVER", "role": "mailbox sender", "need": "test address listed in app_settings.rzr_reply_senders" },
+    { "id": "P-RYDER-CONFIRMER", "role": "mailbox sender", "need": "test address listed in app_settings.ryder_confirmation_senders" }
+  ],
+  "appSettingsOnDev": {
+    "rzr_email": "DEV test recipient (not the real RZR inbox)",
+    "ryder_ap_email": "DEV test recipient (not Ryder AP)",
+    "admin_alert_email": "DEV test recipient",
+    "payment_request_subject_phrase": "DEV Advance Approval for",
+    "auto_paid_hours": 12,
+    "ryder_wait_days": 7,
+    "resubmit_hours": 48,
+    "automation": {
+      "send_emails": "live",
+      "auto_advance_paid": "dry_run or live",
+      "submit_to_ryder": "dry_run or live",
+      "ryder_resubmit": "dry_run or live",
+      "poll_mailbox": "dry_run or live"
+    },
+    "devOnlyKeys": ["ryder_only_invoices", "mailbox_never_mark_read_from"],
+    "devOnlyFunctionSecrets": ["EMAIL_ALLOWED_DOMAINS", "EMAIL_REDIRECT_TO", "DISABLE_N8N_WEBHOOKS"]
+  },
+  "flowFixtures": [
+    { "flow": "FLOW-002", "records": ["clean invoice PDF", "invoice PDF with charges that do not add up", "Excel with =TODAY() date cell", "duplicate of an existing upload", "file of a deleted invoice"] },
+    { "flow": "FLOW-003", "records": ["two invoices at Uploaded owned by P-CUSTOMER"] },
+    { "flow": "FLOW-004", "records": ["invoices at Advance Confirmed whose numbers appear in the reply subject"], "timeShift": "set advance_agreed_at older than auto_paid_hours instead of waiting" },
+    { "flow": "FLOW-005", "records": ["invoice at Advance Paid with pdf_path set, listed in ryder_only_invoices"], "timeShift": "set advance_paid_at older than ryder_wait_days; set ryder_submitted_at older than resubmit_hours" },
+    { "flow": "FLOW-006", "records": ["invoices at Acknowledged", "cheque image with exact, misread-number and short-pay lines"] },
+    { "flow": "FLOW-007", "records": ["one needs_review invoice job", "one unreadable cheque job"] },
+    { "flow": "FLOW-008", "records": ["invoices in several statuses", "one deleted_invoices row"] },
+    { "flow": "FLOW-009", "records": ["invoices across several invoice_date months", "one cheque to-do", "one advance to-do", "one invoice with resubmit_count 3 and ryder_confirmed_at null"] },
+    { "flow": "FLOW-010", "records": ["forced failures: invalid Gemini model name in a DEV secret, failed email_outbox row, failed document_jobs row"] }
+  ],
+  "verification": "Run DS-001-schema-readiness-check.mjs against DEV before seeding fixtures; record results in the test evidence folder."
+}

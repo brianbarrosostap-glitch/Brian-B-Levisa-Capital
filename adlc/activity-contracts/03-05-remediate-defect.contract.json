@@ -1,0 +1,140 @@
+{
+  "schema": "code-studio-activity-contract-v1",
+  "contractId": "EAC-03.05",
+  "name": "Remediate Defect Closure Contract",
+  "activityId": "03.05",
+  "activityKey": "03-5-remediate-defect",
+  "templateKind": "repeatable",
+  "parameterKey": "remediationId",
+  "purpose": "Executable Definition of Done for one defect remediation activity instance.",
+  "requiredOutputs": [
+    {
+      "key": "remediation-low-level-design",
+      "path": "remediations/{remediationId}/low-level-design.md",
+      "required": true,
+      "minBytes": 200,
+      "description": "Remediation-local low-level design."
+    },
+    {
+      "key": "remediation-prompt",
+      "path": "remediations/{remediationId}/prompt.md",
+      "required": true,
+      "minBytes": 200,
+      "description": "Remediation-local executable prompt."
+    },
+    {
+      "key": "remediation-evidence",
+      "path": "remediations/{remediationId}/remediation-evidence.md",
+      "required": true,
+      "minBytes": 300,
+      "description": "Remediation implementation and verification evidence."
+    },
+    {
+      "key": "remediation-latest-run",
+      "path": "remediations/{remediationId}/latest-run.md",
+      "required": true,
+      "minBytes": 50,
+      "description": "Remediation-local latest run pointer."
+    },
+    {
+      "key": "activity-latest-run",
+      "path": "stages/develop/remediate-defect/latest-run.md",
+      "required": true,
+      "minBytes": 50,
+      "description": "Activity-level latest run pointer for Remediate Defect."
+    }
+  ],
+  "requiredRunRecordTriplets": [
+    {
+      "key": "remediation-run-record-triplet",
+      "root": "remediations/{remediationId}/agent-run-record",
+      "required": true,
+      "requiredSuffixes": [
+        "-worklog.md",
+        "-traceability.md",
+        "-handoff.md"
+      ],
+      "description": "Remediation-local worklog, traceability, and handoff records."
+    },
+    {
+      "key": "activity-run-record-triplet",
+      "root": "stages/develop/remediate-defect/agent-run-record",
+      "required": true,
+      "requiredSuffixes": [
+        "-worklog.md",
+        "-traceability.md",
+        "-handoff.md"
+      ],
+      "description": "Activity-level worklog, traceability, and handoff records."
+    }
+  ],
+  "requiredEvidenceSignals": [
+    {
+      "key": "source-traceability",
+      "path": "remediations/{remediationId}/remediation-evidence.md",
+      "mustContainAll": [
+        "{remediationId}",
+        "Defect",
+        "Affected"
+      ]
+    },
+    {
+      "key": "fixed-pending-retest",
+      "path": "remediations/{remediationId}/remediation-evidence.md",
+      "mustContainAny": [
+        "fixed-pending-retest",
+        "blocked",
+        "waived",
+        "deferred"
+      ]
+    },
+    {
+      "key": "retest-handoff",
+      "path": "remediations/{remediationId}/remediation-evidence.md",
+      "mustContainAny": [
+        "Retest",
+        "05.05 Execute Test Slice",
+        "retestTestSlices"
+      ]
+    },
+    {
+      "key": "stack-tool-family-evidence",
+      "path": "remediations/{remediationId}/remediation-evidence.md",
+      "mustContainAny": [
+        "Selected Stack / Tool Family",
+        "selected stack",
+        "tool family"
+      ]
+    }
+  ],
+  "forbiddenContent": [
+    {
+      "key": "template-placeholder-residue",
+      "path": "remediations/{remediationId}/remediation-evidence.md",
+      "pattern": "<[^>\\n]+>",
+      "flags": "u",
+      "description": "Generated remediation-evidence.md must not retain template placeholder tokens."
+    },
+    {
+      "key": "develop-closes-defect",
+      "path": "remediations/{remediationId}/remediation-evidence.md",
+      "pattern": "\\b(defect closed|closed defect|qa closed|retest passed)\\b",
+      "flags": "iu",
+      "description": "Develop remediation must not close defects or claim Test retest passed."
+    }
+  ],
+  "completionRules": [
+    "All requiredOutputs must exist and satisfy minBytes.",
+    "Remediation-local and activity-level run folders must include worklog, traceability, and handoff records.",
+    "Remediation evidence must link remediationId, defects, affected slice, changed files, validation results, and retest handoff.",
+    "Remediation evidence must preserve selected stack/tool-family context for validation and retest handoff.",
+    "Develop may mark the defect fixed-pending-retest, blocked, waived, or deferred; Test owns closure."
+  ],
+  "validator": {
+    "command": "node codestudioSAA/scripts/validate-activity-contract.mjs --activity 03.05 --remediation <remediationId>",
+    "resultStatus": {
+      "pass": "contract-passed",
+      "fail": "contract-failed"
+    }
+  }
+}

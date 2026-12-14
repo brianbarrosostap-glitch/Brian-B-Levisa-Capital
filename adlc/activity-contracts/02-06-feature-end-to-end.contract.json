@@ -1,0 +1,189 @@
+{
+  "schema": "code-studio-activity-contract-v1",
+  "contractId": "EAC-02.06",
+  "name": "Feature End To End Closure Contract",
+  "activityId": "02.06",
+  "activityKey": "feature-end-to-end",
+  "templateKind": "singleton",
+  "purpose": "Executable Definition of Done for the Feature End To End activity.",
+  "requiredOutputs": [
+    {
+      "key": "feature-end-to-end-architecture",
+      "path": "stages/design/solution/feature-end-to-end-architecture.md",
+      "required": true,
+      "minBytes": 2500,
+      "description": "Feature-by-feature end-to-end delivery blueprint."
+    },
+    {
+      "key": "activity-latest-run",
+      "path": "stages/design/solution/feature-end-to-end/latest-run.md",
+      "required": true,
+      "minBytes": 50,
+      "description": "Feature End To End latest run pointer."
+    }
+  ],
+  "requiredRunRecordTriplets": [
+    {
+      "key": "activity-run-record-triplet",
+      "root": "stages/design/solution/feature-end-to-end/agent-run-record",
+      "required": true,
+      "requiredSuffixes": [
+        "-worklog.md",
+        "-traceability.md",
+        "-handoff.md"
+      ],
+      "description": "Feature End To End worklog, traceability, and handoff records."
+    }
+  ],
+  "requiredHeadings": [
+    {
+      "key": "document-scope",
+      "path": "stages/design/solution/feature-end-to-end-architecture.md",
+      "heading": "## 1. Document Scope"
+    },
+    {
+      "key": "how-to-read",
+      "path": "stages/design/solution/feature-end-to-end-architecture.md",
+      "heading": "## 2. How To Read This Artifact"
+    },
+    {
+      "key": "cross-layer-reference-model",
+      "path": "stages/design/solution/feature-end-to-end-architecture.md",
+      "heading": "## 3. Cross-Layer Reference Model"
+    },
+    {
+      "key": "shared-platform-baseline",
+      "path": "stages/design/solution/feature-end-to-end-architecture.md",
+      "heading": "## 4. Shared Platform Baseline Used By Every Feature"
+    },
+    {
+      "key": "standard-artifact-pattern",
+      "path": "stages/design/solution/feature-end-to-end-architecture.md",
+      "heading": "## 5. Standard Artifact Pattern Per Feature"
+    },
+    {
+      "key": "feature-blueprint",
+      "path": "stages/design/solution/feature-end-to-end-architecture.md",
+      "heading": "## 6. Feature-By-Feature Blueprint"
+    },
+    {
+      "key": "required-blueprint-coverage",
+      "path": "stages/design/solution/feature-end-to-end-architecture.md",
+      "heading": "## 6.a Required Blueprint Coverage"
+    },
+    {
+      "key": "persistence-feature-map",
+      "path": "stages/design/solution/feature-end-to-end-architecture.md",
+      "heading": "## 7. Persistence-To-Feature Map"
+    },
+    {
+      "key": "dependency-summary",
+      "path": "stages/design/solution/feature-end-to-end-architecture.md",
+      "heading": "## 8. Dependency Summary By Feature"
+    },
+    {
+      "key": "planning-lld-guidance",
+      "path": "stages/design/solution/feature-end-to-end-architecture.md",
+      "heading": "## 9. Planning And LLD Guidance"
+    }
+  ],
+  "requiredEvidenceSignals": [
+    {
+      "key": "upstream-source-trace",
+      "path": "stages/design/solution/feature-end-to-end-architecture.md",
+      "mustContainAny": [
+        "REQ-",
+        "FLOW-",
+        "solution.md",
+        "high-level-design.md",
+        "DESIGN.md",
+        "qa-strategy.md"
+      ]
+    },
+    {
+      "key": "cross-layer-coverage",
+      "path": "stages/design/solution/feature-end-to-end-architecture.md",
+      "mustContainAll": [
+        "Frontend artifacts",
+        "Shared artifacts",
+        "Backend artifacts",
+        "Persistence artifacts",
+        "End-to-end read flow",
+        "End-to-end write flow"
+      ]
+    },
+    {
+      "key": "qa-security-integration-coverage",
+      "path": "stages/design/solution/feature-end-to-end-architecture.md",
+      "mustContainAll": [
+        "QA",
+        "security",
+        "integration"
+      ]
+    },
+    {
+      "key": "downstream-planning-consumption",
+      "path": "stages/design/solution/feature-end-to-end-architecture.md",
+      "mustContainAll": [
+        "Planning",
+        "Low-level design",
+        "Prompt authoring",
+        "Implementation"
+      ]
+    }
+  ],
+  "requiredContentRows": [
+    {
+      "key": "route-page-ownership",
+      "path": "stages/design/solution/feature-end-to-end-architecture.md",
+      "mustContain": "Route or page family"
+    },
+    {
+      "key": "api-family",
+      "path": "stages/design/solution/feature-end-to-end-architecture.md",
+      "mustContain": "API family"
+    },
+    {
+      "key": "implementation-slices",
+      "path": "stages/design/solution/feature-end-to-end-architecture.md",
+      "mustContain": "Primary implementation slices"
+    },
+    {
+      "key": "dependencies",
+      "path": "stages/design/solution/feature-end-to-end-architecture.md",
+      "mustContain": "Dependencies"
+    }
+  ],
+  "forbiddenContent": [
+    {
+      "key": "template-placeholder-residue",
+      "path": "stages/design/solution/feature-end-to-end-architecture.md",
+      "pattern": "<(?!feature\\b)[^>\\n]+>",
+      "flags": "u",
+      "description": "Generated feature-end-to-end-architecture.md must not retain template placeholder tokens except the canonical <feature> path notation."
+    },
+    {
+      "key": "solution-overwrite-overreach",
+      "path": "stages/design/solution/feature-end-to-end-architecture.md",
+      "pattern": "overwrite solution\\.md|create solution\\.md|replace solution design",
+      "flags": "iu",
+      "description": "Feature End To End must not create, overwrite, or substitute Solution Design."
+    }
+  ],
+  "completionRules": [
+    "All requiredOutputs must exist and satisfy minBytes.",
+    "The Feature End To End activity run folder must include worklog, traceability, and handoff records.",
+    "feature-end-to-end-architecture.md must preserve the required template headings without collapse.",
+    "Every material feature family must identify route/page, frontend, shared, backend, persistence, integration, security, QA, dependency, and read/write flow touchpoints where applicable.",
+    "The blueprint must trace to approved requirements, flows, Solution Design, HLD, Design System, QA Strategy, and specialist architecture sources where those sources shape feature boundaries.",
+    "The artifact must remain a project-level feature blueprint, not a slice-local LLD, implementation log, or replacement for Solution Design.",
+    "Template placeholder residue fails closure except the canonical <feature> path notation."
+  ],
+  "validator": {
+    "command": "node codestudioSAA/scripts/validate-activity-contract.mjs --activity 02.06",
+    "resultStatus": {
+      "pass": "contract-passed",
+      "fail": "contract-failed"
+    }
+  }
+}

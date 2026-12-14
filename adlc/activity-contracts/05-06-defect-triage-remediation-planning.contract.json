@@ -1,0 +1,133 @@
+{
+  "schema": "code-studio-activity-contract-v1",
+  "contractId": "EAC-05.06",
+  "name": "Defect Triage And Remediation Planning Closure Contract",
+  "activityId": "05.06",
+  "activityKey": "05-6-defect-triage-remediation-planning",
+  "templateKind": "singleton",
+  "purpose": "Executable Definition of Done for Test-owned defect triage and remediation planning.",
+  "requiredOutputs": [
+    {
+      "key": "remediation-plan",
+      "path": "stages/test/defect-triage/remediation-plan.md",
+      "required": true,
+      "minBytes": 1500,
+      "description": "Defect-to-remediation plan grouped by affected implementation slice and retest scope."
+    },
+    {
+      "key": "activity-latest-run",
+      "path": "stages/test/defect-triage/latest-run.md",
+      "required": true,
+      "minBytes": 50,
+      "description": "Defect Triage And Remediation Planning latest run pointer."
+    }
+  ],
+  "requiredRunRecordTriplets": [
+    {
+      "key": "activity-run-record-triplet",
+      "root": "stages/test/defect-triage/agent-run-record",
+      "required": true,
+      "requiredSuffixes": [
+        "-worklog.md",
+        "-traceability.md",
+        "-handoff.md"
+      ],
+      "description": "Defect triage worklog, traceability, and handoff records."
+    }
+  ],
+  "requiredHeadings": [
+    {
+      "key": "source-context",
+      "path": "stages/test/defect-triage/remediation-plan.md",
+      "heading": "## Source Context"
+    },
+    {
+      "key": "triage-summary",
+      "path": "stages/test/defect-triage/remediation-plan.md",
+      "heading": "## Triage Summary"
+    },
+    {
+      "key": "defect-to-remediation-map",
+      "path": "stages/test/defect-triage/remediation-plan.md",
+      "heading": "## Defect To Remediation Map"
+    },
+    {
+      "key": "remediation-decisions",
+      "path": "stages/test/defect-triage/remediation-plan.md",
+      "heading": "## Remediation Decisions"
+    },
+    {
+      "key": "retest-plan",
+      "path": "stages/test/defect-triage/remediation-plan.md",
+      "heading": "## Retest Plan"
+    },
+    {
+      "key": "handoff-to-develop",
+      "path": "stages/test/defect-triage/remediation-plan.md",
+      "heading": "## Handoff To Develop"
+    }
+  ],
+  "requiredEvidenceSignals": [
+    {
+      "key": "triage-columns",
+      "path": "stages/test/defect-triage/remediation-plan.md",
+      "mustContainAll": [
+        "remediationId",
+        "defectIds",
+        "affectedImplementationSlices",
+        "retestTestSlices"
+      ]
+    },
+    {
+      "key": "decision-vocabulary",
+      "path": "stages/test/defect-triage/remediation-plan.md",
+      "mustContainAny": [
+        "fix-existing-slice",
+        "new-remediation-slice",
+        "waive",
+        "accepted-risk",
+        "defer",
+        "blocked"
+      ]
+    },
+    {
+      "key": "no-implementation-claim",
+      "path": "stages/test/defect-triage/remediation-plan.md",
+      "mustContainAny": [
+        "Do not implement fixes",
+        "Handoff To Develop",
+        "03.04 Remediation Execution Records"
+      ]
+    }
+  ],
+  "forbiddenContent": [
+    {
+      "key": "template-placeholder-residue",
+      "path": "stages/test/defect-triage/remediation-plan.md",
+      "pattern": "<[^>\\n]+>",
+      "flags": "u",
+      "description": "Generated remediation-plan.md must not retain template placeholder tokens."
+    },
+    {
+      "key": "triage-claims-fix-complete",
+      "path": "stages/test/defect-triage/remediation-plan.md",
+      "pattern": "\\b(fix implemented|defect closed|all defects fixed)\\b",
+      "flags": "iu",
+      "description": "Triage must not claim implementation fixes or defect closure."
+    }
+  ],
+  "completionRules": [
+    "All requiredOutputs must exist and satisfy minBytes.",
+    "The activity run folder must include worklog, traceability, and handoff records.",
+    "Every open defect must have an explicit triage disposition.",
+    "Every fixable defect group must have a stable remediationId and retest test slice mapping.",
+    "This activity must not claim implementation fixes or close defects."
+  ],
+  "validator": {
+    "command": "node codestudioSAA/scripts/validate-activity-contract.mjs --activity 05.06",
+    "resultStatus": {
+      "pass": "contract-passed",
+      "fail": "contract-failed"
+    }
+  }
+}

@@ -1,0 +1,130 @@
+{
+  "schema": "code-studio-activity-contract-v1",
+  "contractId": "EAC-03.04",
+  "name": "Remediation Execution Records Closure Contract",
+  "activityId": "03.04",
+  "activityKey": "03-4-remediation-execution-records",
+  "templateKind": "singleton",
+  "purpose": "Executable Definition of Done for Develop-owned remediation execution records.",
+  "requiredOutputs": [
+    {
+      "key": "remediation-index",
+      "path": "stages/develop/remediation-records/remediation-index.md",
+      "required": true,
+      "minBytes": 1200,
+      "description": "Canonical remediation backlog and execution record index."
+    },
+    {
+      "key": "activity-latest-run",
+      "path": "stages/develop/remediation-records/latest-run.md",
+      "required": true,
+      "minBytes": 50,
+      "description": "Remediation Execution Records latest run pointer."
+    }
+  ],
+  "requiredRunRecordTriplets": [
+    {
+      "key": "activity-run-record-triplet",
+      "root": "stages/develop/remediation-records/agent-run-record",
+      "required": true,
+      "requiredSuffixes": [
+        "-worklog.md",
+        "-traceability.md",
+        "-handoff.md"
+      ],
+      "description": "Remediation records worklog, traceability, and handoff records."
+    }
+  ],
+  "requiredHeadings": [
+    {
+      "key": "source-context",
+      "path": "stages/develop/remediation-records/remediation-index.md",
+      "heading": "## Source Context"
+    },
+    {
+      "key": "ownership-rules",
+      "path": "stages/develop/remediation-records/remediation-index.md",
+      "heading": "## Ownership Rules"
+    },
+    {
+      "key": "remediation-backlog",
+      "path": "stages/develop/remediation-records/remediation-index.md",
+      "heading": "## Remediation Backlog"
+    },
+    {
+      "key": "capability-obligations",
+      "path": "stages/develop/remediation-records/remediation-index.md",
+      "heading": "## Capability Obligations"
+    },
+    {
+      "key": "retest-handoff",
+      "path": "stages/develop/remediation-records/remediation-index.md",
+      "heading": "## Retest Handoff"
+    }
+  ],
+  "requiredEvidenceSignals": [
+    {
+      "key": "remediation-index-columns",
+      "path": "stages/develop/remediation-records/remediation-index.md",
+      "mustContainAll": [
+        "remediationId",
+        "defectIds",
+        "affectedSlice",
+        "selectedStackOrToolFamily",
+        "status",
+        "evidencePath",
+        "retestTestSlices"
+      ]
+    },
+    {
+      "key": "stack-tool-family-propagation",
+      "path": "stages/develop/remediation-records/remediation-index.md",
+      "mustContainAny": [
+        "Selected Stack / Tool Family",
+        "selectedStackOrToolFamily",
+        "tool family"
+      ]
+    },
+    {
+      "key": "status-vocabulary",
+      "path": "stages/develop/remediation-records/remediation-index.md",
+      "mustContainAll": [
+        "ready",
+        "in-progress",
+        "remediated",
+        "fixed-pending-retest",
+        "blocked"
+      ]
+    }
+  ],
+  "forbiddenContent": [
+    {
+      "key": "template-placeholder-residue",
+      "path": "stages/develop/remediation-records/remediation-index.md",
+      "pattern": "<[^>\\n]+>",
+      "flags": "u",
+      "description": "Generated remediation-index.md must not retain template placeholder tokens."
+    },
+    {
+      "key": "records-claims-fix-complete",
+      "path": "stages/develop/remediation-records/remediation-index.md",
+      "pattern": "\\b(fix implemented|defect closed|all defects fixed)\\b",
+      "flags": "iu",
+      "description": "Remediation records must not claim implementation fixes or defect closure."
+    }
+  ],
+  "completionRules": [
+    "All requiredOutputs must exist and satisfy minBytes.",
+    "The activity run folder must include worklog, traceability, and handoff records.",
+    "The remediation backlog must preserve remediationId, defectIds, affectedSlice, status, paths, and retestTestSlices.",
+    "The remediation backlog must preserve selected stack/tool-family context for each executable remediation row.",
+    "This activity registers executable remediation work; it must not claim fixes were implemented."
+  ],
+  "validator": {
+    "command": "node codestudioSAA/scripts/validate-activity-contract.mjs --activity 03.04",
+    "resultStatus": {
+      "pass": "contract-passed",
+      "fail": "contract-failed"
+    }
+  }
+}

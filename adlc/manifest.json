@@ -1,0 +1,301 @@
+{
+  "schemaVersion": 1,
+  "assetKey": "code-studio-adlc",
+  "version": "2.1.0",
+  "assetType": "methodology-root",
+  "sourcePath": "codestudioSAA/",
+  "sourcePathMeaning": "SAA-native Code Studio workbench baseline copied from Code Studio ADLC 2.1.0 for direct Codex-in-VSCode use.",
+  "registryRelativePath": "codestudioSAA",
+  "packagePath": "codestudioSAA/",
+  "derivedPackage": false,
+  "contentHash": {
+    "algorithm": "sha256",
+    "value": "4621755c91e397ca5ded5e7983c3553e8d761c41efb03aa7bd8fe0c2b37db46c"
+  },
+  "assetCount": 216,
+  "status": "active",
+  "createdAt": "2026-09-08T00:00:00.000Z",
+  "updatedAt": "2026-09-26T17:20:29.571Z",
+  "registeredBy": "codestudioSAA-workbench-baseline",
+  "includedAssetFamilies": [
+    "README.md",
+    "adlc-config.json",
+    "agents.md",
+    "code-studio-adlc-methodology.md",
+    "agents",
+    "agent-guidelines",
+    "engineering-guidelines",
+    "techstack-guidelines",
+    "activity-prompts",
+    "templates",
+    "shared"
+  ],
+  "excludedSourceFamilies": [
+    "cs-dashboard",
+    "docs",
+    "stages",
+    "feature-prompts"
+  ],
+  "platformAdaptations": [
+    {
+      "sliceId": "SD2",
+      "sliceName": "ADLC 2.1.0 SDLC Alignment",
+      "adaptedAt": "2026-09-05T00:00:00.000Z",
+      "sourceImmutable": true,
+      "targetPath": "methodology.json",
+      "changes": [
+        "Created separate 2.1.0 methodology package.",
+        "Aligned top-level stages to Plan, Design, Develop, Build, Test, Deploy, Operate, and Monitor.",
+        "Moved QA, Automation, Security, Risk, and Compliance to phase-aware overlays.",
+        "Made integration architecture, data architecture, QA strategy, and security strategy required Design artifacts for greenfield delivery.",
+        "Replaced MongoDB-specific data architecture with datastore-agnostic data architecture and Design-time datastore decisioning.",
+        "Retired Prompt Library as a standalone ADLC 2.1.0 stage while preserving slice-local prompt/package assets."
+      ]
+    },
+    {
+      "sliceId": "SAA8",
+      "sliceName": "ADLC 2.1.0 Activity And Enterprise Architect Refactor",
+      "adaptedAt": "2026-09-06T00:00:00.000Z",
+      "sourceImmutable": true,
+      "targetPath": "methodology.json",
+      "changes": [
+        "Introduced Enterprise Architect as the Design stage coherence owner.",
+        "Added explicit Design activities for flow, integration, data, QA, security, global UX, high-level design, solution design, and feature end-to-end architecture.",
+        "Added explicit Develop activities for develop planning, slice records, implementation evidence, quality and automation evidence, and security/risk/compliance evidence.",
+        "Preserved legacy stage-level actions and artifacts for compatibility."
+      ]
+    },
+    {
+      "sliceId": "SAA-FOLLOWUP-PLAN-ACTIVITIES",
+      "sliceName": "ADLC 2.1.0 Plan Activity Visibility Follow-up",
+      "adaptedAt": "2026-09-06T00:00:00.000Z",
+      "sourceImmutable": true,
+      "targetPath": "methodology.json",
+      "changes": [
+        "Added explicit Plan activities for Plan Brief, Requirements, and Risk Register.",
+        "Preserved legacy stage-level Plan actions and artifacts for compatibility."
+      ]
+    },
+    {
+      "sliceId": "SAA-PARITY-FIRST-ACTIVITIES",
+      "sliceName": "ADLC 2.1.0 Parity-First Activity Contracts",
+      "adaptedAt": "2026-09-06T00:00:00.000Z",
+      "sourceImmutable": true,
+      "targetPath": "methodology.json",
+      "changes": [
+        "Replaced reimagined Plan activities with a single Requirements activity carrying forward the proven Code Studio contract.",
+        "Replaced reimagined Design activities with Flow, Architecture HLD, UI Design, and Solution activities carrying forward proven Code Studio contracts.",
+        "Replaced reimagined Develop activities with Implementation Plan and Prompt Library activities carrying forward proven Code Studio contracts.",
+        "Retained Data Scripts and Feature End to End Architecture through the cloned Solution activity contract.",
+        "Kept ADLC 2.1.0 SDLC stages as SAA containers while moving proven delivery contracts into activity scope."
+      ]
+    },
+    {
+      "sliceId": "SAA-ACTIVITY-ROLE-OWNERSHIP",
+      "sliceName": "Activity Role Ownership",
+      "adaptedAt": "2026-09-06T00:00:00.000Z",
+      "sourceImmutable": true,
+      "targetPath": "methodology.json",
+      "changes": [
+        "Added ownerRoles to stage and activity owners so accountability is role-based rather than agent-based.",
+        "Added appliesToRoles to methodology actions so action availability and display can be governed by project roles.",
+        "Retained primaryAgent, supportingAgents, allowedAgents, and personaAgents as execution routing metadata for prompt orchestration compatibility."
+      ]
+    },
+    {
+      "sliceId": "SAA-REQ-WORKBENCH-REMOVAL",
+      "sliceName": "Remove Workbench Reusability From Requirements Activity",
+      "adaptedAt": "2026-09-07T12:53:46.023Z",
+      "sourceImmutable": true,
+      "targetPath": "methodology.json",
+      "changes": [
+        "Removed Workbench Reusability Assessment from the ADLC 2.1.0 Plan/Requirements output contract.",
+        "Removed Workbench Reusability Assessment from Requirements draft and revise output targets, validators, workspace primary artifact keys, and orchestration companions.",
+        "Removed Workbench Reusability Assessment as a downstream HLD input reference."
+      ]
+    },
+    {
+      "sliceId": "SAA-ARCH-CURRENT-STATE-REMOVAL",
+      "sliceName": "Remove Current State From Architecture HLD Activity",
+      "adaptedAt": "2026-09-07T13:04:16.635Z",
+      "sourceImmutable": true,
+      "targetPath": "methodology.json",
+      "changes": [
+        "Removed Current State Architecture Template from the ADLC 2.1.0 Architecture HLD activity inputs.",
+        "Removed Current State Architecture from the Architecture HLD activity outputs, validators, and workspace primary artifact keys.",
+        "Removed Current State Architecture from the parent Design stage output list for greenfield ADLC 2.1.0 consistency.",
+        "Removed Current State Architecture expected-output language from the Architecture HLD prompt."
+      ]
+    },
+    {
+      "sliceId": "SAA-UI-DESIGN-INTAKE-CONVERSION",
+      "sliceName": "UI Design Intake Conversion Scope",
+      "adaptedAt": "2026-09-07T13:30:00.000Z",
+      "sourceImmutable": true,
+      "targetPath": "methodology.json",
+      "changes": [
+        "Added optional Project Intake Design Sources input to the ADLC 2.1.0 UI Design activity.",
+        "Clarified that intake design.md, DESIGN.md, global shell, wireframe, mock, or prototype material is raw source evidence, not approved output.",
+        "Updated the UI Design prompt so frontend-ui-designer converts intake design material into governed DESIGN.md and global-shell.html when present, and generates those outputs when intake design material is absent."
+      ]
+    },
+    {
+      "sliceId": "SAA-ACTIVITY-PROMPT-ROOT",
+      "sliceName": "Rename Stage Prompts To Activity Prompts",
+      "adaptedAt": "2026-09-07T14:00:00.000Z",
+      "sourceImmutable": true,
+      "targetPath": "methodology.json",
+      "changes": [
+        "Renamed ADLC 2.1.0 prompt asset root to activity-prompts.",
+        "Renamed ADLC 2.1.0 prompt files from *-stage-prompt.md to *-activity-prompt.md.",
+        "Updated ADLC 2.1.0 promptRef and methodology input assetRef values to point to activity-prompts.",
+        "Updated package metadata to expose activityPromptRoot for the SAA object model."
+      ]
+    },
+    {
+      "sliceId": "SAA-ACTIVITY-PROMPT-VERSION-ROOT",
+      "sliceName": "Correct ADLC 2.1 Activity Prompt Methodology Root",
+      "adaptedAt": "2026-09-07T14:10:00.000Z",
+      "sourceImmutable": true,
+      "targetPath": "activity-prompts",
+      "changes": [
+        "Replaced stale prior-version methodology asset root references in ADLC 2.1.0 activity prompts.",
+        "Clarified that ADLC 2.1.0 activity execution should read methodology assets from codestudioSAA/."
+      ]
+    },
+    {
+      "sliceId": "CR-2.1.0-01",
+      "sliceName": "Activity Naming Nomenclature Refresh",
+      "adaptedAt": "2026-09-08T00:00:00.000Z",
+      "sourceImmutable": true,
+      "targetPath": "methodology.json, activity-prompts",
+      "changes": [
+        "Renamed ADLC 2.1.0 user-facing activity names from ADLC 1.0.0 stage labels to phase-native, outcome-oriented activity names.",
+        "Normalized activity display IDs to the SAA stage.activity pattern, such as 02.01 and 03.02, while preserving stable activity ids.",
+        "Updated workspace titles, navigation labels, stage summaries, and activity prompt headings to use the refreshed activity nomenclature.",
+        "Preserved artifact names, file paths, template contracts, and stable activity ids so the proven ADLC 2.0.0 execution behavior remains intact."
+      ]
+    },
+    {
+      "sliceId": "CR-2.1.0-02",
+      "sliceName": "Standalone Feature End To End And Data Scripts Activities",
+      "adaptedAt": "2026-09-08T00:00:00.000Z",
+      "sourceImmutable": true,
+      "targetPath": "methodology.json, activity-prompts",
+      "changes": [
+        "Separated Feature End To End from Solution Design into its own Design activity after Solution Design.",
+        "Separated Data Scripts from Solution Design into its own Design activity after Feature End To End.",
+        "Trimmed Solution Design activity to own only solution.md while preserving stable artifact paths and the proven solution output contract.",
+        "Added a focused Feature End To End activity prompt and promoted the existing data scripts prompt from a branch prompt to a standalone activity prompt.",
+        "Preserved stage-level Design rollup artifacts so gate/readiness summaries can still see solution, feature, and data outputs together."
+      ]
+    },
+    {
+      "sliceId": "CR-2.1.0-03",
+      "sliceName": "Develop Slice Execution Plan Naming",
+      "adaptedAt": "2026-09-08T00:00:00.000Z",
+      "sourceImmutable": true,
+      "targetPath": "methodology.json, activity-prompts/03-01-develop-slice-execution-plan-activity-prompt.md",
+      "changes": [
+        "Renamed 03.01 from Develop Plan to Develop Slice Execution Plan.",
+        "Updated workspace title, navigation label, activity purpose, downstream input label, and activity prompt wording.",
+        "Preserved stable activity id 09-plan, artifact key implementation-plan, and existing artifact paths."
+      ]
+    },
+    {
+      "sliceId": "CR-2.1.0-04",
+      "sliceName": "Implement Slice Activity",
+      "adaptedAt": "2026-09-08T00:00:00.000Z",
+      "sourceImmutable": true,
+      "targetPath": "methodology.json, activity-prompts/03-03-implement-slice-activity-prompt.md, develop templates",
+      "changes": [
+        "Added 03.03 Implement Slice as a standalone ADLC 2.1.0 Develop activity.",
+        "Adapted the old single-slice execution prompt into an SAA-native activity prompt scoped to one selected ready slice.",
+        "Modeled platform slice execution outputs under project slices/<slice-key>/ rather than legacy workbench feature-prompts/Sx paths.",
+        "Added governed lifecycle actions for implement, revise, review, approve, request changes, and mark blocked.",
+        "Preserved Develop Slice Execution Plan and Slice Execution Records as separate prerequisite and reconciliation activities."
+      ]
+    },
+    {
+      "sliceId": "CR-2.1.0-05",
+      "sliceName": "SAA Slice Workspace Path Alignment",
+      "adaptedAt": "2026-09-10T00:00:00.000Z",
+      "sourceImmutable": true,
+      "targetPath": "platform-storage/methodology/code-studio-adlc/2.1.0/agents, activity-prompts, platform-storage/methodology/code-studio-adlc/2.1.0/templates/stage-artifacts/prompt-library/prompt-index-template.md",
+      "changes": [
+        "Aligned platform ADLC 2.1.0 prompt-librarian guidance to locate active slice prompts under project slices/<slice-key>/.",
+        "Aligned platform Angular, React, Node, and full-stack prompt authors to create slice-local prompt and agent-run-record artifacts under slices/<slice-key>/.",
+        "Aligned platform Angular, React, Node, and full-stack implementers to consume prompts and write implementation run records under slices/<slice-key>/.",
+        "Recorded the SAA Workbench Companion as the local Codex-in-VSCode equivalent of the Platform ADLC Package.",
+        "Made the Intake Analysis activity prompt explicitly require activity-local support records under stages/plan/intake-analysis/.",
+        "Made activity prompts explicitly enumerate their contract-defined latest-run, worklog, traceability, and handoff support-record paths so VSCode companion runs do not drift into alternate folders.",
+        "Normalized downstream agent, guideline, activity-prompt, and template references from the Reference Companion root solution.md artifact to the ADLC 2.1.0 canonical stages/design/solution/solution.md path.",
+        "Strengthened slice implementation evidence with a dedicated Review And Verification Evidence section so QA, security, defect, and prompt-library reconciliation outcomes remain separate from implementer build/test attempts.",
+        "Strengthened the Implement Slice activity with explicit low-level-design, prompt-authoring, implementation, test, evidence, and reconciliation gates so chained execution preserves the proven Reference Companion controls.",
+        "Added a shared ADLC 2.1.0 Reference Parity Rubric and required Implement Slice runs to record a rubric result in implementation evidence.",
+        "Changed Implement Slice activity support-record path patterns from the full-stack implementer name to {agentKey} so frontend-only, backend-only, and full-stack slice runs resolve to the actual selected owner."
+      ]
+    },
+    {
+      "sliceId": "CR-2.1.0-06",
+      "sliceName": "Intake Classification Source Routing",
+      "adaptedAt": "2026-09-10T00:00:00.000Z",
+      "sourceImmutable": true,
+      "targetPath": "methodology.json, activity-prompts, templates/stage-artifacts/plan/intake-analysis-template.md",
+      "changes": [
+        "Converted the former Intake Analysis activity behavior into Intake Classification/source routing while preserving stable artifact ids and paths for compatibility.",
+        "Changed the intake classification template to inventory raw Project Intake sources and classify relevance for Requirements Definition, Process And Experience Flow Design, Architecture Decisioning/HLD, and Experience Design System.",
+        "Updated downstream Requirements, Flow, Architecture HLD, and Experience Design prompts to read relevant raw Project Intake sources selected by the classification map instead of relying on a summarized interpretation.",
+        "Updated later Design and Develop prompts to treat approved generated artifacts as the interpreted source of truth and use Intake Classification only to locate raw evidence for provenance or unresolved gaps."
+      ]
+    }
+  ],
+  "notes": [
+    "Expanded explicit activity actions to include draft, revise, review, approve, request-changes, and mark-blocked lifecycle controls.",
+    "ADLC 2.1.0 Plan, Design, and Develop now use parity-first activity contracts contained within the 2.1.0 package.",
+    "Activity ownership is role-first in ADLC 2.1.0; agents remain execution personas.",
+    "Workbench Reusability Assessment is not produced by the ADLC 2.1.0 Requirements activity.",
+    "Current State Architecture is not produced by the ADLC 2.1.0 Architecture HLD activity.",
+    "UI Design converts optional intake design evidence into governed global design outputs, or generates those outputs when intake design evidence is absent.",
+    "ADLC 2.1.0 uses activity-prompts as its prompt asset root under the SAA model.",
+    "ADLC 2.1.0 activity prompts read methodology assets from the ADLC 2.1.0 package root.",
+    "CR-2.1.0-01 refreshes activity display names and numbering while preserving stable ids and artifact contracts.",
+    "CR-2.1.0-02 makes Feature End To End and Data Scripts standalone Design activities after Solution Design.",
+    "CR-2.1.0-03 renames 03.01 to Develop Slice Execution Plan while preserving stable id and artifact contracts.",
+    "CR-2.1.0-04 adds 03.03 Implement Slice as a governed one-slice-at-a-time platform execution activity.",
+    "CR-2.1.0-05 aligns platform and SAA companion path terminology around slices/<slice-key>/, stages/design/solution/solution.md, verification evidence, explicit support-record paths, and the Reference Parity Rubric for ADLC 2.1.0 execution.",
+    "codestudioSAA is a workbench copy of ADLC 2.1.0 reusable assets plus local stages/ and slices/ execution folders.",
+    "CR-2.1.0-06 converts Intake Analysis into Intake Classification/source routing, limiting raw-intake routing to Requirements, Flow, Architecture HLD, and Experience Design while preserving stable intake-analysis paths for compatibility.",
+    "CR-2.1.0-08 converts 03.03 Implement Slice into a repeatable activity template backed by slice execution records so each feature slice can become its own project activity instance.",
+    "CR-2.1.0-09 makes Screen Mocks generate per-slice/per-feature HTML mocks as primary outputs with screen-mock-inventory.md as the governed index, avoiding inventory-only or consolidated-catalog provider runs."
+  ],
+  "workbench": true,
+  "workbenchKind": "codex-vscode-saa",
+  "adaptedSlices": [
+    {
+      "sliceId": "CR-2.1.0-08",
+      "sliceName": "Methodology Activity Templates",
+      "adaptedAt": "2026-09-11T00:00:00.000Z",
+      "sourceImmutable": true,
+      "targetPath": "methodology.json, platform methodology contracts, methodology explorer",
+      "changes": [
+        "Added an activityTemplates contract so repeatable work can be represented once in a methodology and instantiated many times in projects.",
+        "Converted Develop 03.03 Implement Slice from a singleton activity into a repeatable activity template sourced from stages/develop/prompt-library/prompt-index.md.",
+        "Extended validators, generator review, normalization, and methodology explorer read models to surface and validate activity templates."
+      ]
+    },
+    {
+      "sliceId": "CR-2.1.0-09",
+      "sliceName": "Screen Mocks Output Targeting",
+      "adaptedAt": "2026-09-12T00:00:00.000Z",
+      "sourceImmutable": true,
+      "targetPath": "methodology.json, activity-prompts/02-07-screen-mock-planning-activity-prompt.md, direct LLM output target expansion",
+      "changes": [
+        "Changed Screen Mocks draft and revise actions so screen-mocks is the primary output artifact and screen-mock-inventory is generated alongside it.",
+        "Recorded that provider execution must target generated HTML mocks under stages/design/ui-design/screen-mocks/<slice-or-feature-key>/ instead of treating screen-mock-inventory.md as the only artifact.",
+        "Replaced the consolidated generated-screen-mock.html direct/default target with an internal screen-mock-bundle.json contract that materializes separate HTML files by slice, feature, screen, or state.",
+        "Aligned the SAA workbench history with the platform fix that expands root collection outputs before concrete file outputs."
+      ]
+    }
+  ]
+}

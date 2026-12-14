@@ -1,0 +1,196 @@
+{
+  "schema": "code-studio-activity-contract-v1",
+  "contractId": "EAC-02.04",
+  "name": "Experience Design System Closure Contract",
+  "activityId": "02.04",
+  "activityKey": "04-ui-design",
+  "templateKind": "singleton",
+  "purpose": "Executable Definition of Done for the Experience Design System activity.",
+  "requiredOutputs": [
+    {
+      "key": "design-system",
+      "path": "stages/design/ui-design/DESIGN.md",
+      "required": true,
+      "minBytes": 1500,
+      "description": "Authoritative project design-system contract."
+    },
+    {
+      "key": "global-shell",
+      "path": "stages/design/ui-design/global-shell.html",
+      "required": true,
+      "minBytes": 1500,
+      "description": "Authoritative global shell visual and functional parity artifact."
+    },
+    {
+      "key": "activity-latest-run",
+      "path": "stages/design/ui-design/latest-run.md",
+      "required": true,
+      "minBytes": 50,
+      "description": "Experience Design System latest run pointer."
+    }
+  ],
+  "requiredRunRecordTriplets": [
+    {
+      "key": "activity-run-record-triplet",
+      "root": "stages/design/ui-design/agent-run-record",
+      "required": true,
+      "requiredSuffixes": [
+        "-worklog.md",
+        "-traceability.md",
+        "-handoff.md"
+      ],
+      "description": "Experience Design System worklog, traceability, and handoff records."
+    }
+  ],
+  "requiredHeadings": [
+    {
+      "key": "source-context",
+      "path": "stages/design/ui-design/DESIGN.md",
+      "heading": "## Source Context"
+    },
+    {
+      "key": "design-principles",
+      "path": "stages/design/ui-design/DESIGN.md",
+      "heading": "## Design Principles"
+    },
+    {
+      "key": "token-families",
+      "path": "stages/design/ui-design/DESIGN.md",
+      "heading": "## Token Families"
+    },
+    {
+      "key": "layout-system",
+      "path": "stages/design/ui-design/DESIGN.md",
+      "heading": "## Layout System"
+    },
+    {
+      "key": "shared-experience-coverage",
+      "path": "stages/design/ui-design/DESIGN.md",
+      "heading": "## Shared Experience Coverage"
+    },
+    {
+      "key": "component-guidance",
+      "path": "stages/design/ui-design/DESIGN.md",
+      "heading": "## Component Guidance"
+    },
+    {
+      "key": "shared-shell-contract",
+      "path": "stages/design/ui-design/DESIGN.md",
+      "heading": "## Shared Shell Contract"
+    },
+    {
+      "key": "ui-contract-continuity",
+      "path": "stages/design/ui-design/DESIGN.md",
+      "heading": "## UI Contract Continuity"
+    },
+    {
+      "key": "component-layout-primitive-catalog",
+      "path": "stages/design/ui-design/DESIGN.md",
+      "heading": "## Component And Layout Primitive Catalog"
+    },
+    {
+      "key": "implementation-notes",
+      "path": "stages/design/ui-design/DESIGN.md",
+      "heading": "## Implementation Notes"
+    }
+  ],
+  "requiredEvidenceSignals": [
+    {
+      "key": "upstream-trace",
+      "path": "stages/design/ui-design/DESIGN.md",
+      "mustContainAny": [
+        "REQ-",
+        "FLOW-",
+        "Architecture",
+        "HLD"
+      ]
+    },
+    {
+      "key": "ui-contract-continuity-signals",
+      "path": "stages/design/ui-design/DESIGN.md",
+      "mustContainAll": [
+        "Design tokens",
+        "Shell regions",
+        "Layout primitives",
+        "Component patterns",
+        "Responsive behavior"
+      ]
+    },
+    {
+      "key": "global-shell-authority",
+      "path": "stages/design/ui-design/DESIGN.md",
+      "mustContainAll": [
+        "global-shell.html",
+        "Shared Shell Contract"
+      ]
+    },
+    {
+      "key": "global-shell-html-structure",
+      "path": "stages/design/ui-design/global-shell.html",
+      "mustContainAll": [
+        "<html",
+        "<style",
+        "<body",
+        "<main"
+      ]
+    },
+    {
+      "key": "global-shell-navigation-and-status",
+      "path": "stages/design/ui-design/global-shell.html",
+      "mustContainAny": [
+        "<nav",
+        "navigation",
+        "Navigation"
+      ]
+    },
+    {
+      "key": "global-shell-responsive-behavior",
+      "path": "stages/design/ui-design/global-shell.html",
+      "mustContainAny": [
+        "@media",
+        "max-width",
+        "min-width"
+      ]
+    }
+  ],
+  "forbiddenContent": [
+    {
+      "key": "design-template-placeholder-residue",
+      "path": "stages/design/ui-design/DESIGN.md",
+      "pattern": "<[^>\\n]+>",
+      "flags": "u",
+      "description": "Generated DESIGN.md must not retain template placeholder tokens."
+    },
+    {
+      "key": "shell-template-placeholder-residue",
+      "path": "stages/design/ui-design/global-shell.html",
+      "pattern": "\\b(TODO|TBD_PLACEHOLDER|PLACEHOLDER|Lorem ipsum)\\b",
+      "flags": "iu",
+      "description": "Generated global-shell.html must not retain obvious placeholder text."
+    },
+    {
+      "key": "screen-mock-overreach",
+      "path": "stages/design/ui-design/DESIGN.md",
+      "pattern": "generate screen mock|individual screen mock|slice mock",
+      "flags": "iu",
+      "description": "Experience Design System must not become screen mock generation or slice-local mock work."
+    }
+  ],
+  "completionRules": [
+    "All requiredOutputs must exist and satisfy minBytes.",
+    "The Experience Design System activity run folder must include worklog, traceability, and handoff records.",
+    "DESIGN.md must preserve the required design-system template headings without collapse.",
+    "DESIGN.md must define tokens, layout primitives, component guidance, shared shell contract, UI Contract Continuity, and Component And Layout Primitive Catalog.",
+    "DESIGN.md must make global-shell.html the canonical shell contract for downstream screen mocks and implementation.",
+    "global-shell.html must be a self-contained inspectable HTML shell with embedded CSS, main content region, navigation or explicit navigation treatment, and responsive behavior.",
+    "The activity must remain a shared design-system and global-shell activity, not a screen mock generation activity.",
+    "Template placeholder residue fails closure."
+  ],
+  "validator": {
+    "command": "node codestudioSAA/scripts/validate-activity-contract.mjs --activity 02.04",
+    "resultStatus": {
+      "pass": "contract-passed",
+      "fail": "contract-failed"
+    }
+  }
+}

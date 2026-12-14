@@ -87,7 +87,7 @@ Deno.serve(async (req) => {
     // ── Find the invoice by its number ────────────────────────
     const { data: inv, error: findErr } = await service
       .from('invoices')
-      .select('id, invoice_number, status')
+      .select('id, invoice_number, status, ryder_submitted_at')
       .eq('invoice_number', invoice_number)
       .single()
 
@@ -118,7 +118,8 @@ Deno.serve(async (req) => {
         update.status = 'Acknowledged'
         // Stamp ryder_submitted_at if it wasn't set, so "days out" / overdue
         // math has an anchor (the invoice reached Ryder at confirmation time).
-        update.ryder_submitted_at = now
+        // Keep the real submission time when it exists (DEF-009).
+        if (!inv.ryder_submitted_at) update.ryder_submitted_at = now
         // Ryder pays within 60 days of acknowledgement → due_date = now + 60d.
         const dueDate = new Date(now)
         dueDate.setDate(dueDate.getDate() + 60)

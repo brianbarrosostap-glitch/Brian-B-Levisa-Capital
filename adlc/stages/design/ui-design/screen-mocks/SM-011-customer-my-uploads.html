@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Levisa Capital — My Uploads</title>
+<style>
+:root{
+  --lc-primary:#007953;--lc-prim-dk:#005741;--lc-prim-lt:#eaf4ef;--lc-prim-md:#00a870;
+  --lc-sidebar:#072418;--lc-bg:#f2f5f8;--lc-card:#ffffff;--lc-border:#dde4ec;--lc-border-md:#c4cdd8;--lc-border-lt:#e9eef3;
+  --lc-text:#0d1b14;--lc-text-b:#162414;--lc-text-sm:#4a6070;--lc-text-mut:#8fa3b0;--lc-text-lbl:#6b7f8c;
+  --lc-red:#dc2626;--lc-red-lt:#fee2e2;--lc-amber:#b45309;--lc-amber-lt:#fef9c3;--lc-info:#0369a1;--lc-info-lt:#e0f2fe;
+  --lc-link:#1e40af;--lc-link-bg:#eff6ff;--lc-panel:#f8fafc;
+  --lc-r-sm:6px;--lc-r-md:8px;--lc-r-lg:12px;
+  --lc-shadow:0 1px 2px rgba(16,24,40,0.04),0 1px 3px rgba(16,24,40,0.05);
+  --lc-shadow-md:0 4px 16px rgba(16,24,40,0.09);
+  --lc-shadow-hover:0 2px 4px rgba(16,24,40,0.05),0 8px 20px rgba(16,24,40,0.07);
+  --lc-mono:ui-monospace,'SF Mono','Cascadia Mono','Segoe UI Mono',Consolas,monospace;
+  --lc-font:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;padding:0;height:100%}
+body{font-family:var(--lc-font);background:var(--lc-bg);color:var(--lc-text);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+button,input,select,textarea{font-family:inherit}
+.ic{display:inline-block;flex-shrink:0;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.mono{font-family:var(--lc-mono)}
+.num{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.muted{color:var(--lc-text-sm)}
+.dot{color:var(--lc-border-md);font-size:11px}
+.faint{color:var(--lc-text-mut)}
+.dash{color:var(--lc-border-md);font-weight:600}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0}
+:focus-visible{outline:2px solid var(--lc-prim-md);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* ── Shell region: app frame ── */
+.app{display:flex;height:100vh;background:var(--lc-bg)}
+.nav-toggle{position:absolute;opacity:0;pointer-events:none}
+.sidebar{width:224px;background:var(--lc-sidebar);border-right:1px solid rgba(255,255,255,0.04);padding:18px 12px 14px;display:flex;flex-direction:column;flex-shrink:0;height:100%;overflow-y:auto;overflow-x:hidden}
+.brand{display:flex;align-items:center;gap:12px;padding:2px 4px 18px;margin-bottom:14px;border-bottom:1px solid rgba(255,255,255,0.06)}
+.brand-tile{width:38px;height:38px;border-radius:10px;background:var(--lc-primary);display:flex;align-items:center;justify-content:center;color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,0.14),0 4px 10px rgba(0,0,0,0.28);flex-shrink:0}
+.brand-name{color:#fff;font-weight:700;font-size:16px;line-height:1.15;letter-spacing:-0.015em;white-space:nowrap}
+.brand-sub{color:rgba(255,255,255,0.45);font-size:10.5px;font-weight:600;text-transform:uppercase;letter-spacing:0.12em;margin-top:4px;white-space:nowrap}
+.nav{display:flex;flex-direction:column;gap:4px;flex:1}
+.nav-section{display:flex;flex-direction:column;gap:2px}
+.nav-section-label{font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:rgba(255,255,255,0.42);padding:12px 12px 5px}
+.nav-item{display:flex;align-items:center;gap:12px;width:100%;height:40px;padding:0 10px 0 12px;border-radius:9px;border:none;cursor:pointer;background:transparent;color:rgba(255,255,255,0.70);font-weight:500;font-size:14.5px;letter-spacing:-0.005em;position:relative;text-align:left;text-decoration:none;transition:background .18s ease,color .18s ease}
+.nav-item .ic{opacity:.85}
+.nav-item:hover{background:rgba(255,255,255,0.07);color:#fff}
+.nav-item.is-active{background:rgba(0,168,112,0.18);box-shadow:inset 0 0 0 1px rgba(0,168,112,0.28);color:#fff;font-weight:600}
+.nav-item.is-active::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:3px;border-radius:0 3px 3px 0;background:var(--lc-prim-md)}
+.nav-item.is-active .ic{color:var(--lc-prim-md);opacity:1}
+.nav-label{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nav-badge{background:var(--lc-red);color:#fff;border-radius:9999px;height:20px;min-width:20px;font-size:11.5px;font-weight:700;padding:0 6px;display:inline-flex;align-items:center;justify-content:center;font-variant-numeric:tabular-nums;box-shadow:0 0 0 2px var(--lc-sidebar)}
+.sidebar-foot{border-top:1px solid rgba(255,255,255,0.06);padding-top:14px;margin-top:14px}
+.user-card{display:flex;align-items:center;gap:11px;padding:9px 10px;margin-bottom:10px;border-radius:10px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.05)}
+.avatar{width:36px;height:36px;border-radius:50%;background:var(--lc-prim-lt);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:var(--lc-primary);letter-spacing:0.02em;box-shadow:0 0 0 2px rgba(0,168,112,0.35);flex-shrink:0}
+.avatar-sm{width:29px;height:29px;font-size:12px;box-shadow:none}
+.user-name{color:#fff;font-size:14.5px;font-weight:600;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.user-role{color:rgba(255,255,255,0.5);font-size:12px;line-height:1.35;margin-top:1px}
+.signout{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;height:38px;padding:0 12px;border-radius:9px;cursor:pointer;border:1px solid rgba(255,255,255,0.10);background:transparent;color:rgba(255,255,255,0.80);font-weight:500;font-size:14.5px}
+.signout:hover{border-color:rgba(255,255,255,0.22);background:rgba(255,255,255,0.07);color:#fff}
+.backdrop{display:none}
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0}
+.topbar{background:#fff;border-bottom:1px solid var(--lc-border);padding:0 26px;min-height:56px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-shrink:0;position:relative;z-index:20}
+.topbar-left{display:flex;align-items:center;gap:10px;min-width:0}
+.menu-btn{display:none;width:36px;height:36px;flex-shrink:0;border-radius:8px;border:1px solid var(--lc-border);background:#fff;align-items:center;justify-content:center;cursor:pointer;color:var(--lc-text-sm)}
+.topbar-title{font-size:17.5px;font-weight:700;color:var(--lc-text-b);letter-spacing:-0.015em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0}
+.topbar-sub{font-size:14px;color:var(--lc-text-mut);white-space:nowrap}
+.topbar-actions{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.icon-btn{position:relative;width:36px;height:36px;border-radius:9px;border:1px solid var(--lc-border);background:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--lc-text-sm);box-shadow:0 1px 2px rgba(16,24,40,0.04)}
+.icon-btn:hover{background:var(--lc-panel);border-color:var(--lc-border-md)}
+.bell-count{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;padding:0 4px;border-radius:9999px;background:var(--lc-red);color:#fff;border:2px solid #fff;font-size:11px;font-weight:700;line-height:1;display:flex;align-items:center;justify-content:center;font-variant-numeric:tabular-nums}
+.btn-install{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;height:34px;border-radius:8px;border:1px solid var(--lc-primary);background:var(--lc-primary);color:#fff;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap}
+.page{flex:1;overflow-y:auto;padding:24px 28px}
+
+/* ── Notification dropdown ── */
+.popover{position:absolute;right:0;top:42px;width:340px;max-width:90vw;background:#fff;border:1px solid var(--lc-border);border-radius:10px;box-shadow:0 8px 30px rgba(0,0,0,0.16);z-index:50;overflow:hidden;text-align:left}
+.popover-head{padding:11px 14px;border-bottom:1px solid var(--lc-border);display:flex;align-items:center;justify-content:space-between}
+.notif{padding:10px 14px;border-bottom:1px solid var(--lc-border);display:flex;gap:10px}
+.notif.is-unread{background:#f6fef9}
+.notif-dot{width:7px;height:7px;border-radius:50%;margin-top:6px;flex-shrink:0;background:transparent}
+.notif.is-unread .notif-dot{background:var(--lc-primary)}
+
+/* ── Layout primitives ── */
+.card{background:var(--lc-card);border:1px solid var(--lc-border);border-radius:12px;padding:20px;box-shadow:var(--lc-shadow)}
+.card.nopad{padding:0;overflow:hidden}
+.toolbar{padding:14px 16px;border-bottom:1px solid var(--lc-border);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.toolbar .push{margin-left:auto}
+.stack{display:flex;flex-direction:column;gap:16px}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.g5{grid-template-columns:repeat(5,minmax(0,1fr))}
+.section-head{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 10px;margin:28px 2px 12px}
+.section-title{font-size:14px;font-weight:700;color:var(--lc-text-b);text-transform:uppercase;letter-spacing:0.07em;margin:0}
+.section-hint{font-size:13px;color:var(--lc-text-mut)}
+.label-caps{font-size:11.5px;font-weight:600;color:var(--lc-text-lbl);text-transform:uppercase;letter-spacing:0.06em}
+
+/* ── Component patterns ── */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:8px;font-weight:600;letter-spacing:-0.01em;cursor:pointer;border:none;font-size:14.5px;min-height:36px;padding:7px 16px;white-space:nowrap;transition:background .15s ease,border-color .15s ease}
+.btn-sm{font-size:12.5px;min-height:28px;padding:4px 11px}
+.btn-primary{background:var(--lc-primary);color:#fff;box-shadow:0 1px 2px rgba(0,87,65,0.25),inset 0 1px 0 rgba(255,255,255,0.10)}
+.btn-primary:hover{background:var(--lc-prim-dk)}
+.btn-secondary{background:#fff;color:var(--lc-text);border:1px solid var(--lc-border-md);box-shadow:0 1px 2px rgba(16,24,40,0.04)}
+.btn-secondary:hover{background:var(--lc-panel);border-color:var(--lc-text-mut)}
+.btn-ghost{background:transparent;color:var(--lc-text-sm)}
+.btn-ghost:hover{background:#f1f5f9}
+.btn-danger{background:var(--lc-red);color:#fff;box-shadow:0 1px 2px rgba(153,27,27,0.25)}
+.btn-outline{background:transparent;color:var(--lc-primary);border:1.5px solid var(--lc-primary)}
+.btn-subtle{background:var(--lc-prim-lt);color:var(--lc-primary)}
+.btn[disabled],.btn.is-disabled{opacity:.45;cursor:not-allowed}
+.btn-clear{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 12px;border-radius:8px;border:1px solid var(--lc-red);background:var(--lc-red-lt);color:var(--lc-red);font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap}
+.search{background:#fff;border:1px solid var(--lc-border);border-radius:8px;height:36px;padding:0 10px 0 11px;display:flex;align-items:center;gap:8px;flex:1 1 320px;min-width:200px;max-width:440px;box-shadow:0 1px 2px rgba(16,24,40,0.04);color:var(--lc-text-mut)}
+.search:focus-within{border-color:var(--lc-primary);box-shadow:0 0 0 3px rgba(0,121,83,0.12)}
+.search input{border:none;outline:none;font-size:14.5px;color:var(--lc-text);background:transparent;width:100%;min-width:0;padding:0;height:100%}
+.chip{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 12px;border-radius:8px;border:1px solid var(--lc-border);background:#fff;white-space:nowrap;box-shadow:0 1px 2px rgba(16,24,40,0.04);font-size:14.5px;color:var(--lc-text-sm);font-weight:500;cursor:pointer}
+.chip.is-on{border-color:var(--lc-primary);background:#f0faf5;color:var(--lc-primary);font-weight:600}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tab{display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 8px 0 13px;border-radius:8px;font-size:14.5px;font-weight:600;cursor:pointer;white-space:nowrap;border:1px solid var(--lc-border);background:#fff;color:var(--lc-text-sm);box-shadow:0 1px 2px rgba(16,24,40,0.04)}
+.tab.is-on{border-color:var(--lc-primary);background:var(--lc-prim-lt);color:var(--lc-primary);box-shadow:0 0 0 3px rgba(0,121,83,0.08)}
+.tab-count{min-width:22px;height:20px;padding:0 6px;border-radius:9999px;background:#eef2f6;color:var(--lc-text-sm);font-size:12px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;font-variant-numeric:tabular-nums}
+.tab.is-on .tab-count{background:var(--lc-primary);color:#fff}
+.seg{display:inline-flex;gap:2px;padding:3px;border-radius:10px;background:#f1f5f9;border:1px solid var(--lc-border-lt)}
+.seg button{height:30px;padding:0 11px;border:none;border-radius:7px;cursor:pointer;font-size:14px;font-weight:600;background:transparent;color:var(--lc-text-sm);white-space:nowrap}
+.seg button.is-on{background:var(--lc-primary);color:#fff;box-shadow:0 1px 2px rgba(0,87,65,0.30)}
+.seg.light button.is-on{background:#fff;color:var(--lc-text);box-shadow:0 1px 2px rgba(16,24,40,0.08)}
+.table-wrap{overflow-x:auto}
+table.data{width:100%;border-collapse:collapse}
+table.data th{height:40px;padding:0 12px;font-size:12.5px;font-weight:600;color:var(--lc-text-lbl);letter-spacing:0.01em;background:var(--lc-panel);border-bottom:1px solid var(--lc-border);white-space:nowrap;text-align:left;vertical-align:middle}
+table.data td{padding:12px;font-size:14px;line-height:1.35;color:var(--lc-text);font-variant-numeric:tabular-nums;vertical-align:middle;border-bottom:1px solid var(--lc-border-lt)}
+table.data td.mono{font-size:13.5px;white-space:nowrap}
+table.data tbody tr:hover{background:#f4faf7}
+table.data tr.is-sel{background:#f1faf5}
+table.data tfoot td{background:#f0faf5;border-top:2px solid var(--lc-primary);color:var(--lc-primary);font-weight:700}
+.tfoot-label{font-size:12px;text-transform:uppercase;letter-spacing:0.06em}
+.cb{width:16px;height:16px;border-radius:4px;border:2px solid var(--lc-border-md);background:#fff;display:inline-flex;align-items:center;justify-content:center;color:#fff;vertical-align:middle}
+.cb.is-on{border-color:var(--lc-primary);background:var(--lc-primary)}
+.badge{display:inline-flex;align-items:center;justify-content:center;height:22px;padding:0 9px;border-radius:9999px;font-size:12px;font-weight:600;letter-spacing:0.005em;white-space:nowrap;line-height:1;box-shadow:inset 0 0 0 1px rgba(0,0,0,0.06)}
+.b-uploaded{background:#f1f5f9;color:#475569}.b-eligible{background:#dbeafe;color:#1e40af}
+.b-payment-requested{background:#fef9c3;color:#92400e}.b-ready{background:#dcfce7;color:#15803d}
+.b-advance-confirmed{background:#cffafe;color:#0e7490}.b-advance-agreed{background:#ccfbf1;color:#0f766e}
+.b-advance-paid{background:#d1fae5;color:#065f46}.b-submitted-ryder{background:#dbeafe;color:#1e3a8a}
+.b-acknowledged{background:#ede9fe;color:#5b21b6}.b-resubmitted{background:#ffedd5;color:#7c2d12}
+.b-paid{background:#d1fae5;color:#14532d}.b-cancelled{background:#f1f5f9;color:#475569}.b-void{background:#fee2e2;color:#991b1b}
+.b-submitted{background:#e0e7ff;color:#3730a3}.b-pending-confirmation{background:#fef9c3;color:#92400e}
+.resub{display:inline-flex;align-items:center;gap:3px;height:22px;padding:0 8px;border-radius:9999px;font-size:12px;font-weight:700;background:#fef3c7;color:#92400e;white-space:nowrap}
+.resub.is-high{background:var(--lc-red-lt);color:var(--lc-red)}
+.pill{display:inline-flex;align-items:center;gap:5px;border-radius:9999px;font-size:11.5px;font-weight:600;padding:3px 10px;white-space:nowrap;line-height:1.5}
+.pill.sm{font-size:11px;padding:1px 7px}
+.tone-success{background:var(--lc-prim-lt);color:var(--lc-primary)}
+.tone-warn{background:var(--lc-amber-lt);color:var(--lc-amber)}
+.tone-danger{background:var(--lc-red-lt);color:var(--lc-red)}
+.tone-info{background:var(--lc-info-lt);color:var(--lc-info)}
+.tone-muted{background:var(--lc-bg);color:var(--lc-text-sm)}
+.party{border-radius:5px;font-size:11px;font-weight:700;line-height:16px;padding:0 6px;text-transform:uppercase;letter-spacing:0.05em;white-space:nowrap;flex-shrink:0}
+.party-rzr{background:#eff6ff;color:#1e40af}.party-ryder{background:#f5f3ff;color:#6d28d9}.party-lavisa{background:#ecfdf5;color:#047857}
+.filelink{display:inline-flex;align-items:center;gap:4px;background:var(--lc-link-bg);border:1px solid var(--lc-border);border-radius:6px;color:var(--lc-link);font-size:12px;padding:2px 7px;text-decoration:none;white-space:nowrap;cursor:pointer}
+.filelink.btnlike{gap:6px;border-color:#cfdcf7;border-radius:7px;font-size:14px;height:30px;padding:0 11px;font-weight:600}
+.filelink.is-empty{color:var(--lc-text-mut)}
+.link{color:var(--lc-primary);font-weight:700;text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(0,121,83,0.35);background:none;border:none;padding:0;cursor:pointer;font:inherit}
+.kebab{width:30px;height:30px;border-radius:8px;border:1px solid var(--lc-border);background:#fff;display:flex;align-items:center;justify-content:center;color:var(--lc-text-sm);cursor:pointer;box-shadow:0 1px 2px rgba(16,24,40,0.04)}
+.kebab.is-open{border-color:var(--lc-primary);background:var(--lc-prim-lt);color:var(--lc-primary)}
+.menu{background:#fff;border:1px solid var(--lc-border);border-radius:10px;box-shadow:0 10px 30px rgba(16,24,40,0.12),0 2px 6px rgba(16,24,40,0.06);padding:4px;min-width:196px}
+.menu-item{display:flex;align-items:center;gap:8px;width:100%;height:32px;padding:0 10px;border-radius:6px;border:none;background:transparent;font-size:14.5px;font-weight:500;cursor:pointer;text-align:left;white-space:nowrap;color:var(--lc-text)}
+.menu-item:hover{background:#f1f5f9}
+.menu-item.is-danger{color:var(--lc-red)}
+.menu-item.is-danger:hover{background:var(--lc-red-lt)}
+.menu-sep{height:1px;background:var(--lc-border-lt);margin:4px 6px}
+.field{padding:10px 12px;background:var(--lc-panel);border-radius:8px;border:1px solid var(--lc-border-lt);min-height:60px;display:flex;flex-direction:column;justify-content:center;min-width:0}
+.field-label{font-size:11.5px;font-weight:600;color:var(--lc-text-lbl);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:5px;line-height:1.2}
+.field-value{font-size:15.5px;font-weight:600;line-height:1.3;color:var(--lc-text-b);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.field-value.accent{color:var(--lc-primary);font-weight:700}
+.field-value.red{color:var(--lc-red);font-weight:700}
+.field-value.mono{font-family:var(--lc-mono);font-size:15px}
+.input{width:100%;height:38px;padding:0 12px;border-radius:8px;border:1px solid var(--lc-border-md);font-size:14.5px;color:var(--lc-text);background:#fff;outline:none}
+.input:focus{border-color:var(--lc-primary);box-shadow:0 0 0 3px rgba(0,121,83,0.12)}
+.input.is-error{border-color:#fca5a5}
+.form-label{display:block;font-size:13px;font-weight:600;color:var(--lc-text-sm);margin-bottom:6px}
+.hint{font-size:12.5px;color:var(--lc-text-mut);margin-top:5px;line-height:1.4}
+.notice{display:flex;gap:10px;align-items:flex-start;border-radius:10px;padding:10px 14px;font-size:14px;line-height:1.5}
+.notice-info{background:var(--lc-info-lt);color:var(--lc-info)}
+.notice-warn{background:#fffbeb;border:1px solid #fde68a;color:#92400e}
+.notice-danger{background:#fef2f2;border:1px solid #fecaca;color:#991b1b}
+.notice-success{background:#f0faf5;border:1px solid #b6e8d0;color:var(--lc-primary)}
+.empty{padding:32px 16px;text-align:center;font-size:14.5px;color:var(--lc-text-mut)}
+.spin{animation:lc-spin 1s linear infinite}
+@keyframes lc-spin{to{transform:rotate(360deg)}}
+.pager{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 16px;border-top:1px solid var(--lc-border);background:#fff;font-size:14px;color:var(--lc-text-sm)}
+.pager-nav{display:flex;align-items:center;gap:4px}
+.pg{min-width:32px;height:32px;padding:0 8px;border-radius:8px;border:1px solid var(--lc-border);background:#fff;color:var(--lc-text-sm);font-size:14.5px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+.pg.is-on{background:var(--lc-primary);border-color:var(--lc-primary);color:#fff}
+.pg[disabled]{color:var(--lc-border-md);cursor:not-allowed}
+.select{height:30px;padding:0 6px;border-radius:7px;border:1px solid var(--lc-border);background:#fff;font-size:14px;color:var(--lc-text)}
+.toast-stack{position:fixed;right:20px;bottom:20px;z-index:2000;display:flex;flex-direction:column;gap:8px;width:min(420px,calc(100vw - 40px))}
+.toast{display:flex;align-items:flex-start;gap:10px;padding:11px 12px 11px 14px;border-radius:10px;box-shadow:0 8px 24px rgba(16,24,40,0.12);font-size:14px;line-height:1.45}
+.toast-success{background:#f0fdf4;border:1px solid #bbf7d0;color:#166534}
+.toast-warn{background:#fffbeb;border:1px solid #fde68a;color:#92400e}
+.toast-danger{background:#fef2f2;border:1px solid #fecaca;color:#991b1b}
+.modal-scrim{position:fixed;inset:0;background:rgba(7,36,24,0.46);display:flex;align-items:center;justify-content:center;z-index:1000;padding:30px;overflow-y:auto}
+.modal{background:#fff;border-radius:16px;width:520px;max-width:100%;box-shadow:0 24px 70px rgba(0,0,0,0.34);border:1px solid var(--lc-border);max-height:90vh;display:flex;flex-direction:column;overflow:hidden}
+.modal-head{padding:18px 20px 16px 24px;border-bottom:1px solid var(--lc-border);display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+.modal-head.accent{background:#f0faf5;border-bottom-color:#d6ede2}
+.modal-title{font-size:20px;font-weight:700;letter-spacing:-0.02em;color:var(--lc-text-b);line-height:1.25;margin:0}
+.modal-sub{font-size:14.5px;color:var(--lc-text-sm);margin-top:4px;line-height:1.4}
+.modal-close{width:32px;height:32px;flex-shrink:0;border-radius:8px;border:1px solid var(--lc-border);background:#fff;display:flex;align-items:center;justify-content:center;color:var(--lc-text-sm);cursor:pointer}
+.modal-body{padding:20px 24px;overflow-y:auto;flex:1}
+.modal-foot{padding:12px 24px;border-top:1px solid var(--lc-border);min-height:60px;background:var(--lc-panel);display:flex;justify-content:flex-end;align-items:center;gap:10px;flex-wrap:wrap}
+.kpi{height:100%;display:flex;flex-direction:column;background:#fff;border:1px solid var(--lc-border);border-left:3px solid var(--lc-primary);border-radius:12px;padding:16px 18px;box-shadow:var(--lc-shadow);cursor:pointer;text-align:left}
+.kpi:hover{border-color:var(--lc-border-md);box-shadow:var(--lc-shadow-hover)}
+.kpi-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:10px}
+.kpi-label{font-size:11.5px;font-weight:600;color:var(--lc-text-lbl);text-transform:uppercase;letter-spacing:0.06em;line-height:1.35}
+.kpi-value{font-size:26.5px;font-weight:700;line-height:1.1;letter-spacing:-0.025em;color:var(--lc-text-b);font-variant-numeric:tabular-nums}
+.kpi-value.big{font-size:clamp(23px,1.6vw,31px)}
+.kpi-amount{font-size:16.5px;font-weight:700;color:var(--lc-text);margin-top:6px;font-variant-numeric:tabular-nums}
+.kpi-count{font-size:12.5px;color:var(--lc-text-sm);margin-top:3px;font-weight:600}
+.kpi-sub{margin-top:auto;padding-top:6px;font-size:12.5px;line-height:1.4;color:var(--lc-text-mut)}
+.kpi.is-alert{background:#fff8f8;border-color:#f8d4d4;border-left-color:var(--lc-red)}
+.kpi.is-alert .kpi-label,.kpi.is-alert .kpi-value,.kpi.is-alert .kpi-amount{color:var(--lc-red)}
+.kpi.is-alert .kpi-sub{color:#e35d5d}
+.state-card{border:1px dashed var(--lc-border-md);border-radius:12px;padding:18px;background:#fff;display:flex;gap:12px;align-items:flex-start}
+.state-icon{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+
+/* ── Responsive behavior ── */
+@media (max-width:1200px){.g5{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:900px){.g3,.g4,.g5{grid-template-columns:repeat(2,minmax(0,1fr))}.page{padding:20px 20px}}
+@media (max-width:760px){
+  .sidebar{display:none;position:fixed;top:0;left:0;bottom:0;z-index:60;box-shadow:2px 0 24px rgba(0,0,0,0.35)}
+  .nav-toggle:checked ~ .sidebar{display:flex}
+  .nav-toggle:checked ~ .backdrop{display:block;position:fixed;inset:0;background:rgba(0,0,0,0.45);z-index:55}
+  .menu-btn{display:flex}
+  .topbar{padding:10px 12px;min-height:0}
+  .topbar-sub{display:none}
+  .page{padding:14px 12px}
+  .btn-install{display:none}
+  .modal-scrim{align-items:flex-start;padding:12px 8px}
+  .modal{max-height:none}
+  input,select,textarea{font-size:16px}
+}
+@media (max-width:560px){.g2,.g3,.g4,.g5{grid-template-columns:minmax(0,1fr)}.search{max-width:none}}
+
+.up-item{display:flex;gap:10px;align-items:flex-start;padding:11px 14px;border-top:1px solid var(--lc-border)}
+.up-item:first-child{border-top:none}
+.up-icon{width:18px;display:flex;justify-content:center;padding-top:2px;flex-shrink:0}
+.prev-btn{display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 9px;border-radius:7px;border:1px solid #cfdcf7;background:var(--lc-link-bg);color:var(--lc-link);font-size:12.5px;font-weight:600;cursor:pointer;white-space:nowrap;text-decoration:none}
+.dropzone{border:2px dashed var(--lc-border-md);border-radius:12px;background:var(--lc-panel);padding:26px 16px;text-align:center;cursor:pointer;color:var(--lc-primary)}
+</style>
+</head>
+<body>
+<div class="app">
+  <input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Open menu">
+  <aside class="sidebar" aria-label="Sidebar">
+    <div class="brand">
+      <div class="brand-tile"><svg class="ic" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/></svg></div>
+      <div><div class="brand-name">Levisa Capital</div><div class="brand-sub">Invoice Factoring</div></div>
+    </div>
+    <nav class="nav" aria-label="Main"><div class="nav-section"><a href="#invoices" class="nav-item" title="Invoices to Advance"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg><span class="nav-label">Invoices to Advance</span></a><a href="#advanced" class="nav-item" title="Advanced Invoices"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 11 3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span class="nav-label">Advanced Invoices</span></a><a href="#uploads" class="nav-item is-active" aria-current="page" title="My Uploads"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/></svg><span class="nav-label">My Uploads</span></a></div>
+    </nav>
+    <div class="sidebar-foot">
+      <div class="user-card">
+        <div class="avatar" aria-hidden="true">SM</div>
+        <div style="min-width:0"><div class="user-name">Sarah Mitchell</div><div class="user-role">RZR Inc</div></div>
+      </div>
+      <button type="button" class="signout"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg><span>Sign Out</span></button>
+    </div>
+  </aside>
+  <label for="nav-toggle" class="backdrop" aria-hidden="true"></label>
+  <div class="main">
+    <header class="topbar">
+      <div class="topbar-left">
+        <label for="nav-toggle" class="menu-btn" role="button" aria-label="Open menu"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16"/><path d="M4 6h16"/><path d="M4 18h16"/></svg></label>
+        <h1 class="topbar-title">My Uploads</h1>
+        
+      </div>
+      <div class="topbar-actions">
+        <button type="button" class="btn-install" title="Install app"><svg class="ic" width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg> Install app</button>
+        
+        <div style="position:relative">
+          <button type="button" class="icon-btn" aria-label="Notifications, 1 unread" aria-expanded="false"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span class="bell-count">1</span></button>
+          
+        </div>
+        <div class="avatar avatar-sm" aria-hidden="true">SM</div>
+      </div>
+    </header>
+    <main class="page" id="content">
+
+      <div class="card nopad">
+        <div class="toolbar" style="padding:12px 14px">
+          <div class="search"><svg class="ic" width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input aria-label="Search file name or invoice #" placeholder="Search file name or invoice #…"></div>
+          <button type="button" class="chip" aria-haspopup="listbox">Status <svg class="ic" width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+          <div class="push"><button type="button" class="btn btn-primary"><svg class="ic" width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/></svg> Upload invoice</button></div>
+        </div>
+        <div style="padding:8px 14px;border-bottom:1px solid var(--lc-border);background:var(--lc-info-lt);color:var(--lc-info);font-size:13px" role="status">Some files are still being read — this list refreshes automatically.</div>
+        <div class="table-wrap">
+          <table class="data" style="min-width:760px">
+            <thead><tr><th>File</th><th>Uploaded</th><th>Invoice #</th><th style="text-align:right">Amount</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr>
+                <td><div class="row" style="gap:8px;flex-wrap:nowrap"><span style="max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600">RZR_invoice_2215-7106.pdf</span><a href="#file" class="filelink"><svg class="ic" width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg> View</a></div></td>
+                <td class="muted" style="white-space:nowrap">12/14/2026 02:41 PM</td>
+                <td class="mono">—</td>
+                <td class="num">—</td>
+                <td><span class="pill tone-info">Processing</span><div style="font-size:12.5px;color:var(--lc-text-mut);margin-top:3px;max-width:260px">We are reading your file…</div></td>
+              </tr>
+              <tr>
+                <td><div class="row" style="gap:8px;flex-wrap:nowrap"><span style="max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600">RZR_invoice_2215-7105.pdf</span><a href="#file" class="filelink"><svg class="ic" width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg> View</a></div></td>
+                <td class="muted" style="white-space:nowrap">12/13/2026 04:12 PM</td>
+                <td class="mono">2215-7105</td>
+                <td class="num">$3,130.40</td>
+                <td><span class="pill tone-warn">Under review</span><div style="font-size:12.5px;color:var(--lc-text-mut);margin-top:3px;max-width:260px">Our team is checking this file</div></td>
+              </tr>
+              <tr>
+                <td><div class="row" style="gap:8px;flex-wrap:nowrap"><span style="max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600">Invoices Dec week 2.xlsx</span><a href="#file" class="filelink"><svg class="ic" width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg> View</a></div></td>
+                <td class="muted" style="white-space:nowrap">12/11/2026 09:30 AM</td>
+                <td class="mono">2215-7102</td>
+                <td class="num">$2,450.00</td>
+                <td><span class="pill tone-success">Added</span><div style="font-size:12.5px;color:var(--lc-text-mut);margin-top:3px;max-width:260px">Ready to advance</div></td>
+              </tr>
+              <tr>
+                <td><div class="row" style="gap:8px;flex-wrap:nowrap"><span style="max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600">Google Sheet link</span><a href="#file" class="filelink"><svg class="ic" width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg> Open link</a></div></td>
+                <td class="muted" style="white-space:nowrap">12/10/2026 05:48 PM</td>
+                <td class="mono">2215-7101</td>
+                <td class="num">$1,318.40</td>
+                <td><span class="pill tone-success">Added</span><div style="font-size:12.5px;color:var(--lc-text-mut);margin-top:3px;max-width:260px">Ready to advance</div></td>
+              </tr>
+              <tr>
+                <td><div class="row" style="gap:8px;flex-wrap:nowrap"><span style="max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600">2215-7085.pdf</span><a href="#file" class="filelink"><svg class="ic" width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg> View</a><a href="#file" class="filelink"><svg class="ic" width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg> View existing invoice</a></div></td>
+                <td class="muted" style="white-space:nowrap">12/09/2026 11:02 AM</td>
+                <td class="mono">2215-7085</td>
+                <td class="num">$5,120.00</td>
+                <td><span class="pill tone-muted">Already uploaded</span><div style="font-size:12.5px;color:var(--lc-text-mut);margin-top:3px;max-width:260px">This invoice number was uploaded before</div></td>
+              </tr>
+              <tr>
+                <td><div class="row" style="gap:8px;flex-wrap:nowrap"><span style="max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600">scan_0042.pdf</span><a href="#file" class="filelink"><svg class="ic" width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg> View</a></div></td>
+                <td class="muted" style="white-space:nowrap">12/05/2026 02:15 PM</td>
+                <td class="mono">2215-7093</td>
+                <td class="num">$611.20</td>
+                <td><span class="pill tone-danger">Not accepted</span><div style="font-size:12.5px;color:var(--lc-text-mut);margin-top:3px;max-width:260px">Duplicate of an invoice that was voided — please send a corrected invoice</div></td>
+              </tr>
+              <tr>
+                <td><div class="row" style="gap:8px;flex-wrap:nowrap"><span style="max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600">2215-7060.pdf</span><a href="#file" class="filelink"><svg class="ic" width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg> View</a></div></td>
+                <td class="muted" style="white-space:nowrap">11/22/2026 10:40 AM</td>
+                <td class="mono">2215-7060</td>
+                <td class="num">$1,480.00</td>
+                <td><span class="pill tone-muted">Deleted</span><div style="font-size:12.5px;color:var(--lc-text-mut);margin-top:3px;max-width:260px">This invoice was deleted — upload it again to add it back</div></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<div class="modal-scrim">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="up-title" style="width:600px">
+    <div class="modal-head accent">
+      <div><h2 id="up-title" class="modal-title">Upload invoices</h2><div class="modal-sub">PDF, Excel or CSV files — each one is read automatically</div></div>
+      <button type="button" class="modal-close" aria-label="Close"><svg class="ic" width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <div class="dropzone" role="button" tabindex="0">
+        <svg class="ic" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/></svg>
+        <div style="font-size:15px;font-weight:600;color:var(--lc-text);margin-top:8px">Click to choose invoice files, or drop them here</div>
+        <div style="font-size:12.5px;color:var(--lc-text-mut);margin-top:4px">PDF, XLSX, XLS or CSV · up to 25 MB each · multiple allowed</div>
+      </div>
+      <div style="margin-top:12px;border:1px solid var(--lc-border);border-radius:10px;overflow:hidden">
+        <div class="row" style="gap:8px;padding:8px 12px;font-size:14px;flex-wrap:nowrap"><span class="faint"><svg class="ic" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg></span><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">RZR_invoice_2215-7108.pdf</span><span class="faint" style="font-size:12.5px">0.4 MB</span><button type="button" class="prev-btn" title="Look at this file before uploading"><svg class="ic" width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg> Preview</button><button type="button" class="rm" aria-label="Remove" style="width:22px;height:22px;border-radius:5px;border:1px solid var(--lc-border);background:#fff;display:flex;align-items:center;justify-content:center;color:var(--lc-text-mut)"><svg class="ic" width="11" height="11" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div>
+        <div class="row" style="gap:8px;padding:8px 12px;font-size:14px;border-top:1px solid var(--lc-border);flex-wrap:nowrap"><span class="faint"><svg class="ic" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg></span><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Invoices Dec week 3.xlsx</span><span class="faint" style="font-size:12.5px">0.1 MB</span><button type="button" class="prev-btn" title="Look at this file before uploading"><svg class="ic" width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg> Preview</button><button type="button" class="rm" aria-label="Remove" style="width:22px;height:22px;border-radius:5px;border:1px solid var(--lc-border);background:#fff;display:flex;align-items:center;justify-content:center;color:var(--lc-text-mut)"><svg class="ic" width="11" height="11" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div>
+      </div>
+      <div style="margin-top:16px">
+        <label class="form-label" for="sheet-url">Or paste a Google Sheets link</label>
+        <div style="position:relative"><span class="faint" style="position:absolute;left:11px;top:50%;transform:translateY(-50%)"><svg class="ic" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17H7A5 5 0 0 1 7 7h2"/><path d="M15 7h2a5 5 0 1 1 0 10h-2"/><path d="M8 12h8"/></svg></span><input id="sheet-url" class="input" style="padding-left:32px" placeholder="https://docs.google.com/spreadsheets/d/…"></div>
+        <div class="hint">Make sure the link is shared so “anyone with the link” can view it.</div>
+      </div>
+    </div>
+    <div class="modal-foot"><button type="button" class="btn btn-secondary">Cancel</button><button type="button" class="btn btn-primary"><svg class="ic" width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/></svg> Upload 2 items</button></div>
+  </div>
+</div>
+</body>
+</html>

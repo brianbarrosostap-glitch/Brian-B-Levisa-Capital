@@ -1,0 +1,132 @@
+{
+  "schema": "code-studio-activity-contract-v1",
+  "contractId": "EAC-05.03",
+  "name": "Test Data And Environment Readiness Closure Contract",
+  "activityId": "05.03",
+  "activityKey": "05-3-test-data-environment-readiness",
+  "templateKind": "singleton",
+  "purpose": "Executable Definition of Done for QA test data, environment, tool, persona, and evidence-capture readiness.",
+  "requiredOutputs": [
+    {
+      "key": "test-data-environment-readiness",
+      "path": "stages/test/test-data-environment/test-data-environment-readiness.md",
+      "required": true,
+      "minBytes": 1500,
+      "description": "Readiness record for QA execution prerequisites."
+    },
+    {
+      "key": "activity-latest-run",
+      "path": "stages/test/test-data-environment/latest-run.md",
+      "required": true,
+      "minBytes": 50,
+      "description": "Test Data And Environment Readiness latest run pointer."
+    }
+  ],
+  "requiredRunRecordTriplets": [
+    {
+      "key": "activity-run-record-triplet",
+      "root": "stages/test/test-data-environment/agent-run-record",
+      "required": true,
+      "requiredSuffixes": [
+        "-worklog.md",
+        "-traceability.md",
+        "-handoff.md"
+      ],
+      "description": "Test Data And Environment Readiness worklog, traceability, and handoff records."
+    }
+  ],
+  "requiredHeadings": [
+    {
+      "key": "source-context",
+      "path": "stages/test/test-data-environment/test-data-environment-readiness.md",
+      "heading": "## Source Context"
+    },
+    {
+      "key": "environment-readiness",
+      "path": "stages/test/test-data-environment/test-data-environment-readiness.md",
+      "heading": "## Environment Readiness"
+    },
+    {
+      "key": "tool-capability-readiness",
+      "path": "stages/test/test-data-environment/test-data-environment-readiness.md",
+      "heading": "## Tool And Capability Readiness"
+    },
+    {
+      "key": "test-data-readiness",
+      "path": "stages/test/test-data-environment/test-data-environment-readiness.md",
+      "heading": "## Test Data Readiness"
+    },
+    {
+      "key": "persona-credential-readiness",
+      "path": "stages/test/test-data-environment/test-data-environment-readiness.md",
+      "heading": "## Persona And Credential Readiness"
+    },
+    {
+      "key": "blockers-follow-ups",
+      "path": "stages/test/test-data-environment/test-data-environment-readiness.md",
+      "heading": "## Blockers And Follow-Ups"
+    }
+  ],
+  "requiredEvidenceSignals": [
+    {
+      "key": "source-trace",
+      "path": "stages/test/test-data-environment/test-data-environment-readiness.md",
+      "mustContainAll": [
+        "test-plan.md",
+        "test-case-catalog.md",
+        "qa-strategy.md"
+      ]
+    },
+    {
+      "key": "capability-readiness",
+      "path": "stages/test/test-data-environment/test-data-environment-readiness.md",
+      "mustContainAll": [
+        "Capability",
+        "Tool",
+        "Readiness",
+        "Evidence Capture"
+      ]
+    },
+    {
+      "key": "readiness-dispositions",
+      "path": "stages/test/test-data-environment/test-data-environment-readiness.md",
+      "mustContainAny": [
+        "ready",
+        "blocked",
+        "partial",
+        "not-applicable",
+        "deferred"
+      ]
+    }
+  ],
+  "forbiddenContent": [
+    {
+      "key": "template-placeholder-residue",
+      "path": "stages/test/test-data-environment/test-data-environment-readiness.md",
+      "pattern": "<[^>\\n]+>",
+      "flags": "u",
+      "description": "Generated readiness artifact must not retain template placeholder tokens."
+    },
+    {
+      "key": "readiness-claims-execution",
+      "path": "stages/test/test-data-environment/test-data-environment-readiness.md",
+      "pattern": "\\b(all tests passed|test execution complete|qa execution complete|release certified)\\b",
+      "flags": "iu",
+      "description": "Readiness must not claim QA execution or release certification."
+    }
+  ],
+  "completionRules": [
+    "All requiredOutputs must exist and satisfy minBytes.",
+    "The run folder must include worklog, traceability, and handoff records.",
+    "Readiness must be recorded for environment, tools/capabilities, test data, personas/credentials, and blockers/follow-ups.",
+    "Every readiness gap must have owner, disposition, and follow-up.",
+    "The activity must not claim QA execution completion."
+  ],
+  "validator": {
+    "command": "node codestudioSAA/scripts/validate-activity-contract.mjs --activity 05.03",
+    "resultStatus": {
+      "pass": "contract-passed",
+      "fail": "contract-failed"
+    }
+  }
+}
